@@ -1,6 +1,6 @@
 # Tasks
 
-Work one task at a time: Implement → Test → Review → Mark complete → next.
+Work one task at a time: Implement → Mark complete → next. Testing is one combined pass later (see docs/RULES.md).
 
 ## Phase 0: Planning (done)
 - [x] TASK-001 Product context (PRODUCT.md, via /impeccable init)
@@ -42,6 +42,10 @@ Work one task at a time: Implement → Test → Review → Mark complete → nex
 - [ ] TASK-502 Roles: admin / supervisor (linked to supervisor name); user list from user
 - [ ] TASK-503 Row-level security + server-side checks; supervisor sees only own figures
 - [ ] TASK-504 Auth tests (incl. supervisor cannot see another supervisor)
+
+## Phase 5b: Full testing pass (before deploy, or when the user asks)
+- [ ] TASK-551 Lint, typecheck, unit and E2E over the whole code; fix failures
+- [ ] TASK-552 Review against PRD, ARCHITECTURE, DESIGN, SECURITY; fix issues one by one
 
 ## Phase 6: Deploy
 - [ ] TASK-601 Security review (SECURITY.md checklist)

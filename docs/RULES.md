@@ -30,12 +30,11 @@
 
 ## Testing
 - Add tests for important functionality (parsers first).
-- Run lint, typecheck and tests after each task.
-- Fix failing tests before continuing.
+- **Do not run tests after each task** (user, 2026-11-15). Build the features first; run one full testing pass (lint, typecheck, unit, E2E, review) over the whole code later, when the user asks or before deploy.
 
 ## Git
 - Small commits with descriptive messages (`feat:`, `fix:`, `docs:`).
 - One branch per feature once on GitHub.
 
 ## Workflow per task
-READ → UNDERSTAND → PLAN → IMPLEMENT → TEST → REVIEW → FIX → COMMIT → UPDATE DOCS (TASKS.md, MEMORY.md, DECISIONS.md).
+READ → UNDERSTAND → PLAN → IMPLEMENT → COMMIT → UPDATE DOCS (TASKS.md, MEMORY.md, DECISIONS.md). Testing, review and fixes happen in one combined pass later (see Testing).
