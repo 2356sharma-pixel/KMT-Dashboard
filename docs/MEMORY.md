@@ -40,6 +40,7 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 - Original dashboard HTML converted to `public/legacy/supervisor.html` without its embedded data; it fetches `/api/supervisor`.
 
 ## Known Issues
+- Light-mode text contrast below WCAG AA in the original design (TASK-209), awaiting user OK to darken colours.
 - Manish Jha (GDNI) appears in the October report although the original notes say he left — ask the user.
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.

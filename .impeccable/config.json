@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-15T11:56:21.974Z",
+        "reason": "Incumbent design: Inter comes from the user's own Supervisor dashboard, reused per ADR-003 and recorded in docs/DESIGN.md"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/legacy/supervisor.html"
+        ],
+        "createdAt": "2026-11-15T11:56:22.303Z",
+        "reason": "Incumbent design: #e9e9e1 background is the user's own Supervisor dashboard palette, reused per ADR-003 and recorded in docs/DESIGN.md"
+      }
+    ]
+  }
+}

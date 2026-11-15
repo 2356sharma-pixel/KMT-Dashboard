@@ -23,6 +23,9 @@ Work one task at a time: Implement → Test → Review → Mark complete → nex
 - [x] TASK-207 Vehicle model/year section (kept, ADR-008): parse Jobsheet Register + Vehicle Listing, join by vehicle number, serve to the page
 - [x] TASK-208 Check totals against Excel; responsive check 375/768/1440; E2E test
 
+## Phase 2b: Polish (needs user OK on colours)
+- [ ] TASK-209 Light-mode text contrast below WCAG AA 4.5:1 in the original design: warn #c07f0a on white 3.34, muted #757970 on page bg 3.64, bad #d4523b 4.14, ok #3f8a5a 4.20. Darken those light-mode tokens slightly; dark mode already passes.
+
 ## Phase 3: Part Life
 - [ ] TASK-301 Parser for Vehiclewise Spare Detail files; define "part life" (KM between replacements per vehicle) with user
 - [ ] TASK-302 Tables + service + API

@@ -28,6 +28,9 @@ Chart series (light): `#4f7a5f #3f6fa8 #d9993a #c9604d #7a67b8 #2f9a93 #c4528a #
 Chart series (dark): `#b9e17f #f3e7c9 #8fd3e8 #f29a86 #c7b3f0 #7fe3c5 #f2c96b #f0a9cb #6fc7c2 #f5b98a`
 Target line: `#c07f0a` light / `#f2c96b` dark.
 
+## Design-check exceptions
+Impeccable flags Inter as an "overused font" and the `#e9e9e1` background as a "cream palette". Both are this dashboard's existing identity (ADR-003), so they are recorded as ignores in `.impeccable/config.json`.
+
 ## Shape
 - Cards and panels: radius `24px` (`--r`); smaller inner elements 10–18px.
 - Pills, badges, chips: `999px`.
