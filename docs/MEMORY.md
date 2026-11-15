@@ -35,14 +35,14 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 
 ## Phase 2 facts worth keeping
 - Vehicle section rule (verified 1,765/1,765 rows vs original): jobsheets by In Date month, TAT = Completion Date − In Date, late = > 3 days, all JS types.
-- "Sandeep Kumar (GDNI)" = Manish Jha (GDNI) (alias, from the original dashboard's notes); both excluded with Upendra Singh.
+- The "Sandeep Kumar (GDNI)" → Manish Jha alias came from the original dashboard; it no longer fits the Jan–Oct data (see Next Step 3).
 - ExcelJS normal loader takes minutes on these exports (~30k merged cells); `readRows` streams instead (~2 s).
 - Jan–Oct combined report: ORM pending and breakdowns do not equal the sum of the monthly reports (snapshot values); jobs, red, >3 days do. The page's data check lists the differences.
 - Original dashboard HTML converted to `public/legacy/supervisor.html` without its embedded data; it fetches `/api/supervisor`.
 
 ## Known Issues
 - Light-mode text contrast below WCAG AA in the original design (TASK-209), awaiting user OK to darken colours.
-- Manish Jha (GDNI) appears in the October report although the original notes say he left — ask the user.
+- Sandeep Kumar (GDNI) is wrongly renamed to Manish Jha and hidden; awaiting user answer (Next Step 3).
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
 
@@ -50,4 +50,4 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 Ask the user, then continue:
 1. TASK-209 contrast fix: yes/no?
 2. Next phase: Part Life (Phase 3) or sync program + upload page (Phase 4)?
-3. Is the Manish Jha (GDNI) row in the October report really him (he reportedly left)?
+3. Show **Sandeep Kumar (GDNI)** as a normal supervisor, or keep him hidden? Facts: current files never say "Manish Jha"; Sandeep Kumar (GDNI) is in master Jan 47, Feb 77, Oct 25, combined Jan–Oct 150, register 149. The old Jan–Sep combined called him "Manish Jha (GDNI)", so the original dashboard aliased the two and excluded him. User confirmed (2026-11-15) Manish Jha appeared only in the combined report, not the monthly ones. Fix after the answer: remove the ALIASES entry in `src/features/supervisor/parse.ts`, update EXCLUDED and the Manish note in `public/legacy/supervisor.html`, re-run import.
