@@ -15,7 +15,7 @@
 ## Data
 - Every number must trace back to a row in a source Excel file. Never invent figures, targets or benchmarks.
 - Parse ERP quirks in one place (`src/utils/`): title rows above the header, `Grand Total :-` rows, `SCRAPED`-style group rows, TAT text (`3 Days 0 : 33`), percent text (`28.01 %`).
-- Keep the existing exclusions (Upendra Singh (Gidhani), Manish Jha (GDNI)) and the 3-day TAT target unless the user changes them.
+- Keep the existing exclusion (Upendra Singh (Gidhani)) and the 3-day TAT target unless the user changes them. Sandeep Kumar (GDNI) is shown (ADR-010).
 - Company Excel files never go into Git.
 
 ## UI

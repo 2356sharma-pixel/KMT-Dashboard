@@ -371,7 +371,7 @@ document.getElementById("subtitle").textContent="Gidhani workshop, "+MONTHS.leng
 document.getElementById("updatedBadge").textContent="Data updated "+new Date(DATA.updatedAt).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
 document.getElementById("checkSub").textContent="How the "+MONTHS.length+" monthly reports compare with the combined "+SPAN+" report";
 const TARGET_MIN=3*1440;
-const EXCLUDED=["Upendra Singh (Gidhani)","Manish Jha (GDNI)"];
+const EXCLUDED=["Upendra Singh (Gidhani)"];
 const THEMES={
  light:{colors:["#4f7a5f","#3f6fa8","#d9993a","#c9604d","#7a67b8","#2f9a93","#c4528a","#6b7468","#9aa03a","#a9683f"],grid:"rgba(20,22,20,.08)",axisSel:"#141614",band:"#141614",bandOp:.05,target:"#c07f0a",targetText:"#a06a08",ptStroke:"#ffffff",low:"rgba(20,22,20,.25)",gaugeBg:"rgba(20,22,20,.08)",gaugeOk:"#5f806b",gaugeBad:"#d4523b",gaugeText:"#141614",gaugeMuted:"rgba(20,22,20,.6)",gaugeDim:"rgba(20,22,20,.45)",dotStroke:"#141614",heatBad:"217,87,63",heatNeu:"20,22,20",heatNeuK:.14,heatBadK:.36},
  dark:{colors:["#b9e17f","#f3e7c9","#8fd3e8","#f29a86","#c7b3f0","#7fe3c5","#f2c96b","#f0a9cb","#6fc7c2","#f5b98a"],grid:"rgba(255,255,255,.09)",axisSel:"#ffffff",band:"#ffffff",bandOp:.06,target:"#f2c96b",targetText:"#f2c96b",ptStroke:"#141414",low:"rgba(255,255,255,.3)",gaugeBg:"rgba(255,255,255,.1)",gaugeOk:"#b9e17f",gaugeBad:"#f29a86",gaugeText:"#f3f3f3",gaugeMuted:"rgba(243,243,243,.65)",gaugeDim:"rgba(243,243,243,.45)",dotStroke:"#ffffff",heatBad:"242,154,134",heatNeu:"255,255,255",heatNeuK:.18,heatBadK:.4}
@@ -424,7 +424,7 @@ function compareMode(){const k=selNames().length;return k>0&&k<names.length}
 function selLabel(){const s=selNames();return s.length===names.length?"All supervisors":s.length===0?"No supervisor selected":s.length===1?pretty(s[0]):s.length+" supervisors"}
 function rowOf(n,p){return p==="ALL"?DATA.combined[n]:p==="MULTI"?aggRow(n):(DATA.monthly[n]&&DATA.monthly[n][p])||null}
 function isLow(n,r){return r&&r.jobs<lowThr()}
-function tagFor(n,r){if(n==="Manish Jha (GDNI)")return {c:"left",t:"Left company"};if(n==="Enroute Supervisor")return {c:"en",t:"Enroute"};if(isLow(n,r))return {c:"low",t:"Low volume"};return null}
+function tagFor(n,r){if(n==="Enroute Supervisor")return {c:"en",t:"Enroute"};if(isLow(n,r))return {c:"low",t:"Low volume"};return null}
 function totals(list){
   const T={jobs:0,gt3:0,orm:0,red:0,bd:0,c:0,t:0};
   list.forEach(r=>{T.jobs+=r.jobs;T.gt3+=r.gt3;T.orm+=r.orm;T.red+=r.red;T.bd+=r.bd;T.c+=r.cost*r.jobs;T.t+=r.tat_min*r.jobs});
@@ -707,7 +707,7 @@ function renderMatrix(){
   const thead=el("thead"),hr=el("tr");hr.appendChild(el("th",{text:"Supervisor"}));
   cols.forEach(c=>{const th=el("th",{text:c==="ALL"?SPAN:c});if(c==="ALL"?state.period==="ALL":isMonthSel(c))th.className="sel";hr.appendChild(th)});thead.appendChild(hr);tb.appendChild(thead);
   const tbody=el("tbody");
-  selNames().forEach(n=>{const tr=el("tr");const th=el("td");th.appendChild(document.createTextNode(pretty(n)));const tg=tagFor(n,rowOf0(n,"ALL"));if(n==="Manish Jha (GDNI)"||n==="Enroute Supervisor")th.appendChild(el("span",{class:"tag "+(n==="Enroute Supervisor"?"en":"left"),text:n==="Enroute Supervisor"?"Enroute":"Left company"}));tr.appendChild(th);
+  selNames().forEach(n=>{const tr=el("tr");const th=el("td");th.appendChild(document.createTextNode(pretty(n)));const tg=tagFor(n,rowOf0(n,"ALL"));if(n==="Enroute Supervisor")th.appendChild(el("span",{class:"tag "+(n==="Enroute Supervisor"?"en":"left"),text:n==="Enroute Supervisor"?"Enroute":"Left company"}));tr.appendChild(th);
     cols.forEach(c=>{const r=rowOf0(n,c);const td=el("td",{class:"c"+((c==="ALL"?state.period==="ALL":isMonthSel(c))?" sel":"")});
       if(r){const v=M.get(r);td.textContent=M.fmt(v);const f=(hi>lo)?(v-lo)/(hi-lo):0;
         if(M.worse==="high"){const col=M.target&&v>M.target?TH().heatBad:TH().heatNeu;td.style.background=`rgba(${col},${(0.04+f*(col===TH().heatNeu?TH().heatNeuK:TH().heatBadK)).toFixed(3)})`}
@@ -957,7 +957,6 @@ function renderChecks(){
   const add=(ic,cls,html)=>{const d=el("div",{class:"note"});d.appendChild(el("b",{class:cls,text:ic}));const s=el("span");s.innerHTML=html;d.appendChild(s);box.appendChild(d)};
   add(okAll?"✓":"!",okAll?"ok":"bad",okAll?"<b>Monthly reports match the combined report.</b> For every supervisor, the "+MONTHS.length+" months add up exactly to the "+SPAN+" figures for jobsheets ("+tot("jobs")+" in total, including the two excluded names), ORM pending ("+tot("orm")+"), red jobs ("+tot("red")+"), jobs above 3 days ("+tot("gt3")+") and breakdown.":"<b>Monthly reports and the combined report differ for:</b> "+diffs.join(", ")+". ORM pending and breakdowns can change between report runs, so a combined report run on a later date may not equal the monthly reports.");
   add("i","","<b>"+SPAN+" averages are jobsheet-weighted.</b> TAT and cost in the combined report equal the monthly figures weighted by jobsheet count. The Grand Total cost in the source files adds up per-supervisor averages, so the dashboard recalculates it as a weighted average.");
-  add("i","","<b>Manish Jha</b> has left the company and is left out of every figure here. He appears as Sandeep Kumar (GDNI) in the January and February reports and as Manish Jha (GDNI) in the combined report ("+((DATA.combined["Manish Jha (GDNI)"]||{}).jobs||0)+" jobsheets).");
   add("i","","<b>Upendra Singh</b> is not an actual supervisor (1 jobsheet, 62 days 20 hours 32 minutes TAT in January) and is left out of every figure here. All figures on the dashboard are therefore for "+(tot("jobs")-EXCLUDED.reduce((a,n)=>a+((DATA.combined[n]||{}).jobs||0),0))+" jobsheets.");
   const C=DATA.check;
   add(C.differences.length?"!":"✓",C.differences.length?"warn":"ok",C.differences.length?"<b>Jobsheet Register difference.</b> "+C.differences.join("; ")+". "+C.noSupervisor+" register rows have no supervisor name, which may explain it.":"<b>Jobsheet Register matches the reports</b> for every supervisor-month.");

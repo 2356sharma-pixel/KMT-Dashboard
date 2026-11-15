@@ -43,9 +43,11 @@ describe.skipIf(!haveData)("real supervisor files", () => {
   });
 
   test("Jan–Sep monthly figures equal the original dashboard's", () => {
+    // The original dashboard renamed Sandeep Kumar (GDNI) to Manish Jha (GDNI); the files say Sandeep Kumar (ADR-010).
+    const fileName = (n: string) => (n === "Manish Jha (GDNI)" ? "Sandeep Kumar (GDNI)" : n);
     for (const [name, byMonth] of Object.entries(original.monthly)) {
       for (const [mon, row] of Object.entries(byMonth)) {
-        expect(data.monthly[name]?.[mon], `${name} ${mon}`).toEqual(row);
+        expect(data.monthly[fileName(name)]?.[mon], `${name} ${mon}`).toEqual({ ...row, name: fileName(name) });
       }
     }
   });
@@ -53,7 +55,7 @@ describe.skipIf(!haveData)("real supervisor files", () => {
   // ORM pending and breakdowns are snapshots that differ between report runs, and the excluded
   // names are left out of the dashboard; the page's data check lists those differences instead.
   test("jobsheet counts add up to the combined report for shown supervisors", () => {
-    const excluded = ["Upendra Singh (Gidhani)", "Manish Jha (GDNI)"];
+    const excluded = ["Upendra Singh (Gidhani)"];
     for (const [name, total] of Object.entries(data.combined)) {
       if (excluded.includes(name)) continue;
       for (const k of ["jobs", "red", "gt3"] as const) {

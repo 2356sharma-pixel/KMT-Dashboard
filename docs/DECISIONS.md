@@ -37,3 +37,7 @@ Reason: user's choice (2026-11-15). Consequence: the sync program and upload pag
 Decision: while TASK-104 is on hold, parsed data is stored in a local, gitignored `data/` folder (JSON) behind `src/services/`. Pages and APIs only call the services, so switching to Supabase later changes `src/services/` only.
 Reason: user paused GitHub and Supabase setup (2026-11-15); building should not wait on them.
 Limit: works on localhost only. Supabase (or another hosted store) is required before deploying, since Vercel keeps no files.
+
+## ADR-010 Show Sandeep Kumar (GDNI) as a normal supervisor
+Decision: no name aliasing; Sandeep Kumar (GDNI) is shown like any other supervisor. Only Upendra Singh (Gidhani) stays excluded.
+Reason: user's decision (2026-11-15). The original dashboard renamed Sandeep Kumar (GDNI) to Manish Jha (GDNI) because the old Jan–Sep combined report used that name, and hid him as "left the company". The Jan–Oct files only say Sandeep Kumar (GDNI) (Jan 47, Feb 77, Oct 25; combined 150), and the user confirmed Manish Jha appeared only in the old combined report.

@@ -4,10 +4,6 @@ import type { RegisterCheck, SupervisorData, SupervisorRow, VehicleRow } from ".
 const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LATE_MIN = 3 * 24 * 60;
 
-// Same person under an older name in some monthly reports (noted in the original dashboard's data check).
-const ALIASES: Record<string, string> = { "Sandeep Kumar (GDNI)": "Manish Jha (GDNI)" };
-const canonical = (name: string) => ALIASES[name] ?? name;
-
 const REPORT_HEADER = [
   "Sr. No.", "Supervisor", "No of Vehicles", "Avg. Veh / Per Day",
   "Avg. TAT (Certification Complete - Job Activation) Out", "Avg Cost Per Jobsheet",
@@ -44,7 +40,7 @@ function reportRow(r: Cell[], where: string): SupervisorRow {
     const tat = text(r[4]);
     const pct = text(r[9]);
     return {
-      name: canonical(text(r[1])),
+      name: text(r[1]),
       jobs: num(r[2]),
       perday: num(r[3]),
       tat_text: tat,
@@ -153,7 +149,7 @@ export function parseRegister(
 
   for (const r of rows.slice(at + 1)) {
     if (!text(r[idx["Job Sheet No"]]).startsWith("JS/")) continue;
-    const sup = canonical(text(r[idx["Supervisor Name"]]));
+    const sup = text(r[idx["Supervisor Name"]]);
     if (!sup) noSupervisor++;
     if (!known.has(sup)) continue;
     const start = asDate(r[idx["In Date"]]);
