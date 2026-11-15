@@ -20,7 +20,7 @@ Work one task at a time: Implement → Test → Review → Mark complete → nex
 - [ ] TASK-204 Service + `GET /api/supervisor`
 - [ ] TASK-205 App shell: side menu, ☰ on phone, "Data last updated" badge
 - [ ] TASK-206 Supervisor page: existing HTML dashboard loads data from the API instead of embedded `DATA`
-- [ ] TASK-207 Vehicle model/year section: decide keep/drop (needs Jobsheet Register + Vehicle Listing) — **user decision**
+- [ ] TASK-207 Vehicle model/year section (kept, ADR-008): parse Jobsheet Register + Vehicle Listing, join by vehicle number, serve to the page
 - [ ] TASK-208 Check totals against Excel; responsive check 375/768/1440; E2E test
 
 ## Phase 3: Part Life
@@ -31,8 +31,8 @@ Work one task at a time: Implement → Test → Review → Mark complete → nex
 
 ## Phase 4: Data update
 - [ ] TASK-401 `POST /api/upload` with secret key, validation, `uploads` log
-- [ ] TASK-402 Sync program for the PC folder (Option B) — **pending user confirmation**
-- [ ] TASK-403 Admin "Upload data" page — **pending user confirmation**
+- [ ] TASK-402 Sync program for the PC folder: watches `../supervisor`, sends changed master sheet, combined report, Jobsheet Register, Vehicle Listing
+- [ ] TASK-403 Admin "Upload data" page (any PC/phone), shows upload history
 
 ## Phase 5: Login
 - [ ] TASK-501 Supabase Auth login page

@@ -30,7 +30,7 @@ The user will add more dashboards later (e.g. workshop load, cost tracking), so 
 ## Operating Context
 
 - Source data is `.xlsx` exports from the company's fleet ERP (report IDs in sheet names, e.g. `rpt_BUS_FRP_91248_WorkShopSuper`). There is no ERP API.
-- **Monthly update path (2026-11-05, Google Sheets dropped):** the team keeps updating the master Excel files in the PC folder (`../supervisor`). A sync program on that PC sends changed files to the app, with an admin upload page as backup (both pending user confirmation). The dashboard stays online when the PC is off.
+- **Monthly update path (2026-11-05, Google Sheets dropped):** the team keeps updating the master Excel files in the PC folder (`../supervisor`). A sync program on that PC sends changed files to the app, with an admin upload page as backup (confirmed 2026-11-15). The vehicle model/year section is kept, so the Jobsheet Register and Vehicle Listing are uploaded too. The dashboard stays online when the PC is off.
 - `master sheet.xlsx` holds one tab, "MONTH WISE MASTER FILE": month blocks (`JAN MONTH`, `FEB MONTH`, … `OCT MONTH` as of 2026-11-15) stacked vertically, each with the 11-column header and a `Grand Total :-` row. `COMBINED REPORT 1 JAN TO 31 OCT.xlsx` holds the period totals; its file name changes as months are added.
 - Existing dashboard: `supervisor/SUPERVISOR PERFORMANCE DASHBOARD.html` (self-contained, data embedded as `DATA`; 3-day TAT target; excludes Upendra Singh (Gidhani) and Manish Jha (GDNI)). It becomes the Supervisor Performance page.
 

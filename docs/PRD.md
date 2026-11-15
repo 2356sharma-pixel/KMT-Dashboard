@@ -23,7 +23,7 @@ One web dashboard, reachable over the internet from PC and mobile, with a separa
 ## MVP
 - App shell with side menu (collapses to ☰ on phone)
 - Supervisor Performance page: the existing `supervisor/SUPERVISOR PERFORMANCE DASHBOARD.html`, reading live data instead of its embedded copy
-- Data loaded from `master sheet.xlsx` (month blocks Jan–Oct 2026) and the combined Jan–Oct report
+- Data loaded from `master sheet.xlsx` (month blocks Jan–Oct 2026), the combined Jan–Oct report, and the Jobsheet Register + Vehicle Listing (for the vehicle model/year section)
 - "Data last updated" timestamp on every page
 - Works at phone, tablet and desktop widths
 

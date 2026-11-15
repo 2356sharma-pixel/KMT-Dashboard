@@ -12,7 +12,7 @@ Tailwind CSS for the app shell and new pages. The existing Supervisor dashboard 
 Next.js server-side: route handlers for data reads and data uploads.
 
 ## Database
-Supabase PostgreSQL. Each upload of a master sheet is parsed and stored as rows, with an `uploads` record (who, when, file name).
+Supabase PostgreSQL. Each upload (master sheet, combined report, Jobsheet Register, Vehicle Listing) is parsed and stored as rows, with an `uploads` record (who, when, file name).
 
 ## Authentication
 Supabase Auth (added at the end, per user's decision). Roles: `admin` (management + vehicle performance team) and `supervisor` (linked to one supervisor name). Enforced server-side and with Postgres row-level security.
@@ -21,7 +21,7 @@ Supabase Auth (added at the end, per user's decision). Roles: `admin` (managemen
 ```
 Excel master sheet on PC  ──►  Sync program (watches folder)  ──►  POST /api/upload (secret key)
                                                                         │
-Admin "Upload data" page (any PC/phone, login) ─────────────────────────┤  (pending user confirmation)
+Admin "Upload data" page (any PC/phone, login) ─────────────────────────┤
                                                                         ▼
                                                    Parse + validate ──► Supabase tables
                                                                         │

@@ -16,9 +16,9 @@ Reason: it already does the job (KPIs, trend, ranking, TAT gauge, matrix, filter
 Decision: the team keeps updating `master sheet.xlsx` and the combined report on the PC; the app stores parsed copies in Supabase.
 Reason: user prefers working in their PC folder; Google Sheets dropped (2026-11-05). ERP has no API.
 
-## ADR-005 Data reaches the server via a sync program (proposed)
+## ADR-005 Data reaches the server via a sync program, with an upload page as backup
 Decision: a small program on the user's PC watches the folder and sends changed files to `POST /api/upload`; an admin upload page is the backup.
-Status: **proposed, awaiting user confirmation.**
+Status: **confirmed by user 2026-11-15** (sync program and upload page both).
 Reason: dashboard stays online when the PC is off; the PC only needs to be on when data is updated.
 
 ## ADR-006 Login built last
@@ -28,3 +28,7 @@ Reason: user's choice (2026-10-27). Until then the app must not be shared with s
 ## ADR-007 Company data stays out of Git
 Decision: app lives in `fleet-dashboard/`; Excel data folders stay next to it, outside the repository. Test fixtures use the real files by path, not copies in the repo.
 Reason: the repository will be on GitHub; operational and personal data (driver names) must not be.
+
+## ADR-008 Keep the vehicle model / model year section
+Decision: keep the existing dashboard's vehicle model and model-year breakdown.
+Reason: user's choice (2026-11-15). Consequence: the sync program and upload page also accept `Jobsheet Register [4186].xlsx` and `Vehicle Listing.xlsx`, and the app joins them by vehicle number to get model and year per supervisor and month.
