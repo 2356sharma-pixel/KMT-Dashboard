@@ -1,0 +1,30 @@
+# Architecture Decisions
+
+## ADR-001 Hosted web app, reachable from PC and mobile
+Decision: online web app, not an office-only or desktop tool.
+Reason: everyone must open it from their own PC and phone (user, 2026-11-05).
+
+## ADR-002 Stack: Next.js + TypeScript + Tailwind + Supabase + Vercel
+Decision: use the Vibe Coding Guide's recommended stack.
+Reason: user asked to follow the guide. Supabase covers database, login and row-level security for "supervisor sees own figures" in one service; Vercel hosts Next.js with preview deploys.
+
+## ADR-003 Reuse the existing Supervisor dashboard HTML
+Decision: serve `SUPERVISOR PERFORMANCE DASHBOARD.html` inside the app and replace only its embedded `DATA` with an API call.
+Reason: it already does the job (KPIs, trend, ranking, TAT gauge, matrix, filters, themes). Rebuilding it in React adds work and risk with no user benefit. Revisit only if it blocks login or mobile layout.
+
+## ADR-004 Master Excel files are the source of truth; no Google Sheets
+Decision: the team keeps updating `master sheet.xlsx` and the combined report on the PC; the app stores parsed copies in Supabase.
+Reason: user prefers working in their PC folder; Google Sheets dropped (2026-11-05). ERP has no API.
+
+## ADR-005 Data reaches the server via a sync program (proposed)
+Decision: a small program on the user's PC watches the folder and sends changed files to `POST /api/upload`; an admin upload page is the backup.
+Status: **proposed, awaiting user confirmation.**
+Reason: dashboard stays online when the PC is off; the PC only needs to be on when data is updated.
+
+## ADR-006 Login built last
+Decision: build pages first, add Supabase Auth before deploying.
+Reason: user's choice (2026-10-27). Until then the app must not be shared with supervisors.
+
+## ADR-007 Company data stays out of Git
+Decision: app lives in `fleet-dashboard/`; Excel data folders stay next to it, outside the repository. Test fixtures use the real files by path, not copies in the repo.
+Reason: the repository will be on GitHub; operational and personal data (driver names) must not be.

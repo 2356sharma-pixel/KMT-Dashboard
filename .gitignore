@@ -1,0 +1,22 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+
+# secrets
+.env
+.env.local
+.env.*.local
+
+# company data must never be committed
+*.xlsx
+*.xls
+*.csv
+
+.vercel
+.DS_Store
+Thumbs.db
+*.log
