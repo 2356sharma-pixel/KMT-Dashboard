@@ -14,8 +14,8 @@ Work one task at a time: Implement → Test → Review → Mark complete → nex
 - [ ] TASK-104 ⏸ ON HOLD (user, 2026-11-15) — Create Supabase project; fill `.env.local` (needs user's Supabase account)
 
 ## Phase 2: Supervisor Performance (vertical slice)
-- [ ] TASK-201 Parser: `master sheet.xlsx` month blocks → rows; unit tests against real file (Jan–Oct)
-- [ ] TASK-202 Parser: combined Jan–Oct report → totals; unit tests
+- [x] TASK-201 Parser: `master sheet.xlsx` month blocks → rows; unit tests against real file (Jan–Oct)
+- [x] TASK-202 Parser: combined Jan–Oct report → totals; unit tests
 - [ ] TASK-203 Data store: local store first (ADR-009), Supabase tables `supervisor_monthly`, `supervisor_period`, `uploads` once TASK-104 resumes
 - [ ] TASK-204 Service + `GET /api/supervisor`
 - [ ] TASK-205 App shell: side menu, ☰ on phone, "Data last updated" badge
