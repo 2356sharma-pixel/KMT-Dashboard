@@ -16,12 +16,12 @@ Work one task at a time: Implement → Test → Review → Mark complete → nex
 ## Phase 2: Supervisor Performance (vertical slice)
 - [x] TASK-201 Parser: `master sheet.xlsx` month blocks → rows; unit tests against real file (Jan–Oct)
 - [x] TASK-202 Parser: combined Jan–Oct report → totals; unit tests
-- [ ] TASK-203 Data store: local store first (ADR-009), Supabase tables `supervisor_monthly`, `supervisor_period`, `uploads` once TASK-104 resumes
-- [ ] TASK-204 Service + `GET /api/supervisor`
-- [ ] TASK-205 App shell: side menu, ☰ on phone, "Data last updated" badge
-- [ ] TASK-206 Supervisor page: existing HTML dashboard loads data from the API instead of embedded `DATA`
-- [ ] TASK-207 Vehicle model/year section (kept, ADR-008): parse Jobsheet Register + Vehicle Listing, join by vehicle number, serve to the page
-- [ ] TASK-208 Check totals against Excel; responsive check 375/768/1440; E2E test
+- [x] TASK-203 Data store: local store done (ADR-009); Supabase tables `supervisor_monthly`, `supervisor_period`, `uploads` once TASK-104 resumes
+- [x] TASK-204 Service + `GET /api/supervisor`
+- [x] TASK-205 App shell: side menu, ☰ on phone, "Data last updated" badge
+- [x] TASK-206 Supervisor page: existing HTML dashboard loads data from the API instead of embedded `DATA`
+- [x] TASK-207 Vehicle model/year section (kept, ADR-008): parse Jobsheet Register + Vehicle Listing, join by vehicle number, serve to the page
+- [x] TASK-208 Check totals against Excel; responsive check 375/768/1440; E2E test
 
 ## Phase 3: Part Life
 - [ ] TASK-301 Parser for Vehiclewise Spare Detail files; define "part life" (KM between replacements per vehicle) with user

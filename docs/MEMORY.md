@@ -1,7 +1,7 @@
 # Project Memory
 
 ## Current Status
-Next.js 16 app scaffolded (TASK-101) with lint, typecheck, Vitest and Playwright set up and passing (TASK-102). No dashboard pages yet.
+Supervisor Performance dashboard works on localhost with Jan–Oct 2026 data (Phase 2 done). Data is loaded with `npm run import:supervisor` until the sync program and upload page exist (Phase 4).
 
 ## Completed
 - Product context captured (`PRODUCT.md`)
@@ -19,7 +19,7 @@ Next.js 16 app scaffolded (TASK-101) with lint, typecheck, Vitest and Playwright
 - `Part Life/*.xlsx`: spare replacement detail per part type, 2021–2026
 
 ## Current Task
-TASK-201 Parser for `master sheet.xlsx`.
+TASK-301 Part Life: agree with the user what "part life" means before parsing.
 
 ## Waiting on the user
 - Login user list, later (TASK-502)
@@ -32,8 +32,17 @@ TASK-201 Parser for `master sheet.xlsx`.
 ## On hold
 - TASK-103 GitHub and TASK-104 Supabase, paused by the user (2026-11-15). Code stays in local Git; data uses a local store (ADR-009).
 
+## Phase 2 facts worth keeping
+- Vehicle section rule (verified 1,765/1,765 rows vs original): jobsheets by In Date month, TAT = Completion Date − In Date, late = > 3 days, all JS types.
+- "Sandeep Kumar (GDNI)" = Manish Jha (GDNI) (alias, from the original dashboard's notes); both excluded with Upendra Singh.
+- ExcelJS normal loader takes minutes on these exports (~30k merged cells); `readRows` streams instead (~2 s).
+- Jan–Oct combined report: ORM pending and breakdowns do not equal the sum of the monthly reports (snapshot values); jobs, red, >3 days do. The page's data check lists the differences.
+- Original dashboard HTML converted to `public/legacy/supervisor.html` without its embedded data; it fetches `/api/supervisor`.
+
 ## Known Issues
+- Manish Jha (GDNI) appears in the October report although the original notes say he left — ask the user.
+- The shell follows the system light/dark setting; the dashboard keeps its own theme switch.
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
 
 ## Next Step
-TASK-201: parse the master sheet's month blocks, with unit tests against the real Jan–Oct file.
+Phase 3, Part Life (TASK-301), or Phase 4 data update (sync program + upload page) if the user wants monthly updates working first.

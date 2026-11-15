@@ -2,7 +2,7 @@
 
 Web dashboard for K M Trans Logistics: workshop supervisor performance and spare-part life, viewable on PC and mobile.
 
-**Status:** app scaffolded with checks in place; dashboards not built yet. See `TASKS.md` and `docs/MEMORY.md`.
+**Status:** Supervisor Performance dashboard working on localhost (Jan–Oct 2026). Part Life, data sync, login and deploy still to do. See `TASKS.md` and `docs/MEMORY.md`.
 
 ## Docs
 | File | Purpose |
@@ -27,6 +27,12 @@ Needs Node.js 24.
 npm install
 npm run dev                  # http://localhost:3000
 ```
+Load the supervisor data first (reads `../supervisor`; repeat after updating the Excel files):
+```
+npm run import:supervisor
+```
+It needs exactly one each of `master sheet*.xlsx`, `combined report*.xlsx`, `jobsheet register*.xlsx` and `vehicle listing*.xlsx` in that folder.
+
 `.env.local` (copied from `.env.example`) is only needed once Supabase is set up.
 
 ## Checks
