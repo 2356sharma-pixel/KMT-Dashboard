@@ -23,3 +23,10 @@ Thumbs.db
 
 # local data store (ADR-009)
 data/
+
+# next.js / typescript
+.pnp
+.pnp.*
+*.pem
+*.tsbuildinfo
+next-env.d.ts

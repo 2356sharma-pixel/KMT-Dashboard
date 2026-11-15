@@ -8,7 +8,7 @@ Work one task at a time: Implement → Test → Review → Mark complete → nex
 - [x] TASK-003 Git initialised
 
 ## Phase 1: Setup
-- [ ] TASK-101 Create Next.js + TypeScript + Tailwind app in this folder
+- [x] TASK-101 Create Next.js + TypeScript + Tailwind app in this folder
 - [ ] TASK-102 Add lint, typecheck, test (Vitest) and Playwright scripts
 - [ ] TASK-103 ⏸ ON HOLD (user, 2026-11-15) — Create GitHub repository and push (needs user's GitHub account)
 - [ ] TASK-104 ⏸ ON HOLD (user, 2026-11-15) — Create Supabase project; fill `.env.local` (needs user's Supabase account)
