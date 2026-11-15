@@ -22,6 +22,7 @@ Supervisor Performance dashboard works on localhost with Jan–Oct 2026 data (Ph
 TASK-301 Part Life: agree with the user what "part life" means before parsing.
 
 ## Waiting on the user
+- TASK-209 colour OK, next-phase choice, Manish Jha question (see Next Step)
 - Login user list, later (TASK-502)
 - Hosting domain record for `dashboard.kmtrans.in`, at deploy
 
@@ -45,5 +46,8 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
 
-## Next Step
-Phase 3, Part Life (TASK-301), or Phase 4 data update (sync program + upload page) if the user wants monthly updates working first.
+## Next Step (session ended 2026-11-15)
+Ask the user, then continue:
+1. TASK-209 contrast fix: yes/no?
+2. Next phase: Part Life (Phase 3) or sync program + upload page (Phase 4)?
+3. Is the Manish Jha (GDNI) row in the October report really him (he reportedly left)?
