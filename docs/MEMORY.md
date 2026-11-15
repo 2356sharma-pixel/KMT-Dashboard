@@ -1,12 +1,14 @@
 # Project Memory
 
 ## Current Status
-Planning complete. No application code yet.
+Next.js 16 app scaffolded (TASK-101) with lint, typecheck, Vitest and Playwright set up and passing (TASK-102). No dashboard pages yet.
 
 ## Completed
 - Product context captured (`PRODUCT.md`)
 - Project docs created per Vibe Coding Guide
 - Git initialised (local only, no GitHub remote yet)
+- TASK-101 Next.js 16.4 + React 19 + TypeScript + Tailwind 4 app
+- TASK-102 Checks: `npm run lint`, `typecheck`, `test` (Vitest 5), `test:e2e` (Playwright, 375/768/1440), `check`; `@types/node` raised to ^24 to match Node 24
 - Tools installed: Node.js v24, Git, Claude Code plugins (ponytail, impeccable) and design skills
 
 ## Data on hand (outside the repo, in `../`)
@@ -17,7 +19,7 @@ Planning complete. No application code yet.
 - `Part Life/*.xlsx`: spare replacement detail per part type, 2021–2026
 
 ## Current Task
-TASK-101 Create the Next.js app.
+TASK-201 Parser for `master sheet.xlsx`.
 
 ## Waiting on the user
 - Login user list, later (TASK-502)
@@ -34,4 +36,4 @@ TASK-101 Create the Next.js app.
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
 
 ## Next Step
-Create the Next.js app (TASK-101) once the user says go.
+TASK-201: parse the master sheet's month blocks, with unit tests against the real Jan–Oct file.

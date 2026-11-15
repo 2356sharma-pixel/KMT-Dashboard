@@ -2,7 +2,7 @@
 
 Web dashboard for K M Trans Logistics: workshop supervisor performance and spare-part life, viewable on PC and mobile.
 
-**Status:** planning complete, app not built yet. See `TASKS.md` and `docs/MEMORY.md`.
+**Status:** app scaffolded with checks in place; dashboards not built yet. See `TASKS.md` and `docs/MEMORY.md`.
 
 ## Docs
 | File | Purpose |
@@ -22,9 +22,18 @@ Web dashboard for K M Trans Logistics: workshop supervisor performance and spare
 Source Excel files live **outside** this folder in `../supervisor` and `../Part Life`, and are never committed.
 
 ## Run locally
-Not available yet (TASK-101). Will be:
+Needs Node.js 24.
 ```
 npm install
-cp .env.example .env.local   # fill in values
 npm run dev                  # http://localhost:3000
 ```
+`.env.local` (copied from `.env.example`) is only needed once Supabase is set up.
+
+## Checks
+| Command | What it does |
+|---|---|
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript, no output files |
+| `npm test` | Unit tests (Vitest, `tests/unit`) |
+| `npm run test:e2e` | Browser tests at 375 / 768 / 1440px (Playwright, `tests/e2e`; first run: `npx playwright install chromium`) |
+| `npm run check` | Lint + typecheck + unit tests + production build |
