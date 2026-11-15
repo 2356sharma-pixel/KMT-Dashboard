@@ -32,3 +32,8 @@ Reason: the repository will be on GitHub; operational and personal data (driver 
 ## ADR-008 Keep the vehicle model / model year section
 Decision: keep the existing dashboard's vehicle model and model-year breakdown.
 Reason: user's choice (2026-11-15). Consequence: the sync program and upload page also accept `Jobsheet Register [4186].xlsx` and `Vehicle Listing.xlsx`, and the app joins them by vehicle number to get model and year per supervisor and month.
+
+## ADR-009 Local data store until Supabase (temporary)
+Decision: while TASK-104 is on hold, parsed data is stored in a local, gitignored `data/` folder (JSON) behind `src/services/`. Pages and APIs only call the services, so switching to Supabase later changes `src/services/` only.
+Reason: user paused GitHub and Supabase setup (2026-11-15); building should not wait on them.
+Limit: works on localhost only. Supabase (or another hosted store) is required before deploying, since Vercel keeps no files.

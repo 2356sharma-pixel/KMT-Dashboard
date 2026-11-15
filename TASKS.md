@@ -10,13 +10,13 @@ Work one task at a time: Implement → Test → Review → Mark complete → nex
 ## Phase 1: Setup
 - [ ] TASK-101 Create Next.js + TypeScript + Tailwind app in this folder
 - [ ] TASK-102 Add lint, typecheck, test (Vitest) and Playwright scripts
-- [ ] TASK-103 Create GitHub repository and push (needs user's GitHub account)
-- [ ] TASK-104 Create Supabase project; fill `.env.local` (needs user's Supabase account)
+- [ ] TASK-103 ⏸ ON HOLD (user, 2026-11-15) — Create GitHub repository and push (needs user's GitHub account)
+- [ ] TASK-104 ⏸ ON HOLD (user, 2026-11-15) — Create Supabase project; fill `.env.local` (needs user's Supabase account)
 
 ## Phase 2: Supervisor Performance (vertical slice)
 - [ ] TASK-201 Parser: `master sheet.xlsx` month blocks → rows; unit tests against real file (Jan–Oct)
 - [ ] TASK-202 Parser: combined Jan–Oct report → totals; unit tests
-- [ ] TASK-203 Supabase tables: `supervisor_monthly`, `supervisor_period`, `uploads`
+- [ ] TASK-203 Data store: local store first (ADR-009), Supabase tables `supervisor_monthly`, `supervisor_period`, `uploads` once TASK-104 resumes
 - [ ] TASK-204 Service + `GET /api/supervisor`
 - [ ] TASK-205 App shell: side menu, ☰ on phone, "Data last updated" badge
 - [ ] TASK-206 Supervisor page: existing HTML dashboard loads data from the API instead of embedded `DATA`

@@ -20,13 +20,15 @@ Planning complete. No application code yet.
 TASK-101 Create the Next.js app.
 
 ## Waiting on the user
-- GitHub account (TASK-103) and Supabase account (TASK-104)
 - Login user list, later (TASK-502)
 - Hosting domain record for `dashboard.kmtrans.in`, at deploy
 
 ## Decided 2026-11-15
 - Data update: sync program on the PC + admin upload page (ADR-005)
 - Vehicle model/year section kept (ADR-008)
+
+## On hold
+- TASK-103 GitHub and TASK-104 Supabase, paused by the user (2026-11-15). Code stays in local Git; data uses a local store (ADR-009).
 
 ## Known Issues
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
