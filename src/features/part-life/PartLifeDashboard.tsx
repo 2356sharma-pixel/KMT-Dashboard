@@ -195,29 +195,7 @@ export function PartLifeDashboard() {
         </section>
 
         {selected.length === 0 ? (
-          <Panel
-            title="All parts"
-            sub="Whole fleet, every date. Choose parts by name or number above (or click one here) to see their average life with the vehicle and date filters applied."
-          >
-            <div className="max-h-[32rem] overflow-y-auto">
-              <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Avg cost / km (2nd onwards)"]}>
-                {index.parts.slice().sort((a, b) => b.changes - a.changes).slice(0, 100).map((p) => (
-                  <tr key={p.id} className="hover:bg-card2">
-                    <td className={`${td} max-w-80`}>
-                      <button type="button" onClick={() => setNames([p.name])} className={linkBtn}>{p.name}</button>
-                    </td>
-                    <td className={td}>{p.partNo || "–"}</td>
-                    <td className={td}>{p.vehicles.toLocaleString("en-IN")}</td>
-                    <td className={td}>{p.changes.toLocaleString("en-IN")}</td>
-                    <td className={td}>{km(p.avgFirst)}</td>
-                    <td className={td}>{km(p.avgAfter)}</td>
-                    <td className={td}>{rs(p.costPerKm)}</td>
-                  </tr>
-                ))}
-              </Table>
-            </div>
-            <p className="mt-2 text-xs text-muted">The 100 most-changed parts. Use “Part name” or “Part number” above to find any of the {index.parts.length.toLocaleString("en-IN")}.</p>
-          </Panel>
+          <AllParts parts={index.parts} onPick={(p) => setNames([p.name])} />
         ) : (
           <Panel title="Average life by part" sub="Each selected part with the filters applied. Click a part to see its details below.">
             <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Avg cost / km (2nd onwards)", "Flagged"]}>
@@ -250,6 +228,105 @@ export function PartLifeDashboard() {
         <p className="pb-4 text-xs text-muted">KM source across all lines: {split}. Missing and impossible readings are filled with the agreed KM method (km_reading.py, all parts of the truck).</p>
       </div>
     </div>
+  );
+}
+
+type SortKey = "name" | "partNo" | "vehicles" | "changes" | "avgFirst" | "avgAfter" | "costPerKm";
+const COLS: Array<[SortKey, string]> = [
+  ["name", "Part"],
+  ["partNo", "Part no."],
+  ["vehicles", "Vehicles"],
+  ["changes", "Changes"],
+  ["avgFirst", "Avg first life (km)"],
+  ["avgAfter", "Avg life after change (km)"],
+  ["costPerKm", "Avg cost / km (2nd onwards)"],
+];
+const PAGE = 200;
+
+/** Every part with its whole-fleet averages: search, sort by any column, 200 rows at a time. */
+function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSummary) => void }) {
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "changes", desc: true });
+  const [limit, setLimit] = useState(PAGE);
+
+  const list = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const hit = s ? parts.filter((p) => p.name.toLowerCase().includes(s) || p.partNo.includes(s)) : parts.slice();
+    const { key, desc } = sort;
+    return hit.sort((a, b) => {
+      const x = a[key];
+      const y = b[key];
+      // blanks always last
+      if (x == null || x === "") return y == null || y === "" ? 0 : 1;
+      if (y == null || y === "") return -1;
+      const c = typeof x === "string" ? x.localeCompare(String(y)) : x - (y as number);
+      return desc ? -c : c;
+    });
+  }, [parts, q, sort]);
+
+  const sortBy = (key: SortKey) => {
+    setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== "name" && key !== "partNo" }));
+    setLimit(PAGE);
+  };
+
+  return (
+    <Panel
+      title="All parts"
+      sub={`All ${parts.length.toLocaleString("en-IN")} parts, whole fleet, every date. Click a part to see its details with the vehicle and date filters applied; click a column heading to sort.`}
+    >
+      <label className="block text-xs text-muted" htmlFor="all-parts-search">Search part name or number</label>
+      <input
+        id="all-parts-search"
+        type="search"
+        value={q}
+        onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }}
+        placeholder="e.g. clutch plate or 272425200267"
+        className={`${field} mt-1 max-w-md`}
+      />
+      <p className="mt-2 text-xs text-muted" aria-live="polite">
+        {list.length.toLocaleString("en-IN")} {list.length === 1 ? "part" : "parts"}
+        {list.length > limit ? `, showing the first ${limit.toLocaleString("en-IN")}` : ""}
+      </p>
+      <div className="mt-2 max-h-[40rem] overflow-y-auto">
+        <div className="overflow-x-auto">
+          <table className="min-w-full">
+            <thead className="sticky top-0 bg-card">
+              <tr className="border-b border-line">
+                {COLS.map(([key, label]) => (
+                  <th key={key} className={th} scope="col" aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : "none"}>
+                    <button type="button" onClick={() => sortBy(key)} className="inline-flex items-center gap-1 hover:text-fg focus-visible:outline-2 focus-visible:outline-accent">
+                      {label}
+                      <span aria-hidden>{sort.key === key ? (sort.desc ? "↓" : "↑") : ""}</span>
+                    </button>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {list.slice(0, limit).map((p) => (
+                <tr key={p.id} className="hover:bg-card2">
+                  <td className={`${td} max-w-80`}>
+                    <button type="button" onClick={() => onPick(p)} className={linkBtn}>{p.name}</button>
+                  </td>
+                  <td className={td}>{p.partNo || "–"}</td>
+                  <td className={td}>{p.vehicles.toLocaleString("en-IN")}</td>
+                  <td className={td}>{p.changes.toLocaleString("en-IN")}</td>
+                  <td className={td}>{km(p.avgFirst)}</td>
+                  <td className={td}>{km(p.avgAfter)}</td>
+                  <td className={td}>{rs(p.costPerKm)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {list.length === 0 && <p className="py-4 text-sm text-muted">No part matches “{q}”. Try fewer letters or part of the number.</p>}
+      </div>
+      {list.length > limit && (
+        <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
+          Show {Math.min(PAGE, list.length - limit).toLocaleString("en-IN")} more ({(list.length - limit).toLocaleString("en-IN")} left)
+        </button>
+      )}
+    </Panel>
   );
 }
 
