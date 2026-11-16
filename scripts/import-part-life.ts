@@ -208,7 +208,8 @@ async function main() {
       return {
         id: p.id,
         name: p.name,
-        partNo: stock[p.id].numbers.join(", "),
+        // stock Code/Alias, plus any long number written in the name itself
+        partNo: [...new Set([...stock[p.id].numbers, ...(p.name.match(/\d{8,}/g) ?? [])])].join(", "),
         lines: lineCount[p.id],
         vehicles: s.vehicles,
         changes: s.changes,
