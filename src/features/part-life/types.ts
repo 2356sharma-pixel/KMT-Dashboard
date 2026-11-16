@@ -46,7 +46,9 @@ export interface PartFile {
 }
 
 /**
- * Labour lines, not parts: "O/F" = opening and fitting (user, 2026-11-16), also spelled "Open & Fitting".
+ * Labour lines, not parts (user, 2026-11-16): "O/F" = opening and fitting, "Open & Fitting" / "Opening/Fitting",
+ * and "Change" as a whole word (so "GEAR CHANGER FINGER" stays a part). "FIT" also catches typos like "Fittiong".
  * Their km readings still count as odometer evidence; they are just not listed as parts.
  */
-export const isLabour = (spare: string) => /(^|[^A-Z0-9])O\s*\/\s*F([^A-Z0-9]|$)|OPEN(ING)?\s*(&|AND)\s*FIT/i.test(spare); // "FIT" also catches ERP typos like "Fittiong"
+export const isLabour = (spare: string) =>
+  /(^|[^A-Z0-9])O\s*\/\s*F([^A-Z0-9]|$)|OPEN[A-Z]*\s*(&|AND|\/)?\s*FIT|\bCHANGED?\b/i.test(spare);

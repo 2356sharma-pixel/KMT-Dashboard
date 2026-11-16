@@ -61,6 +61,6 @@ Decision: the dashboard and Excel download reproduce `../Part Life/FILE/CLUTCH_P
 Definitions taken from its formulas: a life counts only if positive and its km and the previous km are above 0; avg cost/km per fitment = average of rate ÷ life; top-20 cost/km = total amount ÷ km from the 2nd fitment.
 Check (2026-11-16, changes up to 19-09-2026): 1,515 vehicles as in the reference; fitment averages within ~1% except the fifth life (56,587 vs 71,339), where the reference contains an impossible reading the KM method rejects.
 
-## ADR-015 O/F (opening and fitting) lines are labour, not parts
-Decision: spare names containing "O/F" or "Open & Fit…" are not listed as parts and get no part life (283 names, 2026-11-16). Their km readings still feed the KM pool.
-Reason: user (2026-11-16): "O/F is labour of part, it means opening and fitting; do not consider it as a part". Rule: `isLabour` in `src/features/part-life/types.ts`.
+## ADR-015 O/F, Opening/Fitting and Change lines are labour, not parts
+Decision: spare names containing "O/F", "Open & Fitting" / "Opening/Fitting" (any spelling, incl. typos like "Fittiong", "Openig"), or the word "Change"/"Changed" are not listed as parts and get no part life (690 names, 2026-11-16; 8,885 parts remain). "GEAR CHANGER FINGER" is a real part and stays. Their km readings still feed the KM pool.
+Reason: user (2026-11-16): "O/F is labour of part, it means opening and fitting; do not consider it as a part" and "O/F, opening and fitting and change is also labour". Rule: `isLabour` in `src/features/part-life/types.ts`.
