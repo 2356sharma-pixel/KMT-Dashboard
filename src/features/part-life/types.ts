@@ -66,6 +66,7 @@ const LABOUR_WORDS = new RegExp(
     String.raw`REPAIR(?!\s*KIT)|OVERHAUL`,
     String.raw`FITT?I`,
     String.raw`\bCHECK(ING)?\b|\bSETTING\b|SERVIC|GENERAL\s*JOB`,
+    String.raw`ACC?ID[EA]NT`, // accident repair / accident vehicle repair (any spelling)
   ].join("|"),
   "i",
 );
