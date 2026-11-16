@@ -9,12 +9,13 @@ import { parseVehicleListing } from "@/features/supervisor/parse";
 import { savePartLife } from "@/services/partLifeStore";
 import { type Cell, eachRow, readRows, text } from "@/utils/excel";
 
-// The four agreed cases from km_reading.py (TESTS).
+// The four agreed cases from km_reading.py (TESTS). The last two use the all-parts KM pool (ADR-013);
+// km_reading.py's own run used one part's readings and got 148529 and 315115.
 const AGREED: Array<[string, string, number, Label]> = [
   ["3399RJ47GA", "2026-08-02 12:50:19", 375497, "BILL"],
   ["3665RJ47GA", "2021-12-02", 85839, "SAME-DAY"],
-  ["1995RJ47GA", "2021-01-08 11:40:00", 148529, "ESTIMATED"],
-  ["2335RJ47GA", "2025-09-05 17:43:00", 315115, "CORRECTED"],
+  ["1995RJ47GA", "2021-01-08 11:40:00", 149173, "ESTIMATED"],
+  ["2335RJ47GA", "2025-09-05 17:43:00", 314889, "CORRECTED"],
 ];
 
 const dir = path.resolve(process.argv[2] ?? path.join(process.cwd(), "..", "Part Life"));

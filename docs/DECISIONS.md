@@ -51,3 +51,7 @@ Port differences (same results): identical (date, km) readings are merged and co
 Decision: all spare names in the 91158 reports (2021 to Oct 2026), including services and consumables. KM pool uses the Jobsheet Register in `../Part Life/FILE` (user's choice). The dashboard offers a per-part Excel download with the four sheets from the user's method document.
 Reason: user's answers (2026-11-16). There is no Part Number column; part numbers are inside spare names, so one search box matches name or number.
 Storage: one JSON file per spare in the local store (ADR-009), loaded only when that part is selected; an index file lists all parts with their overall averages.
+
+## ADR-013 KM pool = every part of the truck
+Decision: missing KM is filled from every bill reading of that truck (any part) plus the Jobsheet Register, as in the user's first method document.
+Reason: user's choice (2026-11-16). More readings give closer before/after points. km_reading.py's own test used one part's readings, so two agreed cases change: 1995RJ47GA 08-01-2021 = 149,173 (truck rate R from all readings) and 2335RJ47GA 05-09-2025 = 314,889 (a closer good reading on 29-08-2025 11:02).
