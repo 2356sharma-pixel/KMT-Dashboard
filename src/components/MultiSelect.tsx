@@ -37,12 +37,11 @@ export function MultiSelect({
   }, [open]);
 
   const chosen = useMemo(() => new Set(selected), [selected]);
+  // Order never changes while ticking, so the list stays where the user is; picks show as tags above it.
   const matches = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const list = s ? options.filter((o) => o.toLowerCase().includes(s)) : options;
-    // selected values first, so they are easy to untick
-    return [...list.filter((o) => chosen.has(o)), ...list.filter((o) => !chosen.has(o))];
-  }, [options, q, chosen]);
+    return s ? options.filter((o) => o.toLowerCase().includes(s)) : options;
+  }, [options, q]);
 
   const toggle = (o: string) => onChange(chosen.has(o) ? selected.filter((x) => x !== o) : [...selected, o]);
   const summary = selected.length === 0 ? allText : selected.length === 1 ? selected[0] : `${selected.length} selected`;
@@ -91,6 +90,23 @@ export function MultiSelect({
           </ul>
           {matches.length === 0 && <p className="px-2 py-3 text-sm">Nothing matches “{q}”.</p>}
           {matches.length > SHOW && <p className="px-2 pt-2">Showing {SHOW} of {matches.length.toLocaleString("en-IN")}. Type to narrow.</p>}
+          {selected.length > 0 && (
+            <ul aria-label={`Selected ${label.toLowerCase()}`} className="mt-2 flex max-h-24 flex-wrap gap-1 overflow-y-auto border-t border-line pt-2">
+              {selected.map((o) => (
+                <li key={o}>
+                  <button
+                    type="button"
+                    onClick={() => toggle(o)}
+                    aria-label={`Remove ${o}`}
+                    className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-full bg-accent-soft px-2.5 text-xs text-accent-text hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    <span className="truncate">{o}</span>
+                    <span aria-hidden>×</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>
