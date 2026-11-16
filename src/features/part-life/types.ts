@@ -44,3 +44,9 @@ export interface PartFile {
   name: string;
   events: Event[];
 }
+
+/**
+ * Labour lines, not parts: "O/F" = opening and fitting (user, 2026-11-16), also spelled "Open & Fitting".
+ * Their km readings still count as odometer evidence; they are just not listed as parts.
+ */
+export const isLabour = (spare: string) => /(^|[^A-Z0-9])O\s*\/\s*F([^A-Z0-9]|$)|OPEN(ING)?\s*(&|AND)\s*FIT/i.test(spare); // "FIT" also catches ERP typos like "Fittiong"

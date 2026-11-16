@@ -4,7 +4,7 @@ import { createReadStream, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildKm, dayNumber, LABELS, type Label, partLife } from "@/features/part-life/km";
 import { summarize } from "@/features/part-life/stats";
-import type { Event, PartFile, PartLifeIndex, Vehicle } from "@/features/part-life/types";
+import { type Event, isLabour, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
 import { parseVehicleListing } from "@/features/supervisor/parse";
 import { savePartLife } from "@/services/partLifeStore";
 import { type Cell, eachRow, readRows, text } from "@/utils/excel";
@@ -145,6 +145,7 @@ async function main() {
   // ---- changes and life, part by part, truck by truck (km_reading.part_life)
   const bySpare = byVeh.slice().sort((a, b) => LS[a] - LS[b] || LV[a] - LV[b] || LT[a] - LT[b] || a - b);
   const parts: PartFile[] = spareName.map((name, id) => ({ id, name, events: [] }));
+  const labour = spareName.map(isLabour);
   const lineCount = new Array<number>(spareName.length).fill(0);
   for (let s = 0; s < N; ) {
     let e = s;
@@ -152,6 +153,10 @@ async function main() {
     const idx = bySpare.slice(s, e);
     const sp = LS[idx[0]];
     lineCount[sp] += idx.length;
+    if (labour[sp]) {
+      s = e;
+      continue;
+    }
     for (const c of partLife(idx.map((i) => ({ t: LT[i], km: KM[i], bill: LB[i], rate: LR[i] })))) {
       const i = idx[c.line];
       const ev: Event = [LV[i], Math.floor(LT[i]), c.n, KM[i], LAB[i], c.life, c.days, LR[i], LA[i], LB[i], LBr[i]] as Event;
@@ -191,7 +196,7 @@ async function main() {
     kmSplit,
     branches,
     vehicles,
-    parts: parts.map((p) => {
+    parts: parts.filter((p) => !labour[p.id]).map((p) => {
       const s = summarize(p.events, vehicles);
       return {
         id: p.id,
@@ -207,7 +212,7 @@ async function main() {
     }),
     agreedTests,
   };
-  await savePartLife(index, parts);
+  await savePartLife(index, parts.filter((p) => !labour[p.id]));
 
   console.log(`Imported ${N.toLocaleString("en-IN")} lines, ${spareName.length.toLocaleString("en-IN")} parts, ${index.from} to ${index.to}.`);
   console.log("KM source:", Object.entries(kmSplit).map(([k, v]) => `${k} ${v.toLocaleString("en-IN")}`).join(" | "));
