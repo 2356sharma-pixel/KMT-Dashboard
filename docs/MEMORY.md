@@ -1,7 +1,7 @@
 # Project Memory
 
 ## Current Status
-Supervisor Performance dashboard works on localhost with Jan–Oct 2026 data (Phase 2 done). Data is loaded with `npm run import:supervisor` until the sync program and upload page exist (Phase 4).
+Supervisor Performance (Jan–Oct 2026) and Part Life (2021 – Oct 2026, 9,575 parts, 3,102 trucks) work on localhost. Part Life data: `npm run import:part-life` (~4.5 min) reads `../Part Life`; KM method = user's km_reading.py with an all-parts pool (ADR-011, ADR-013).
 
 ## Completed
 - Product context captured (`PRODUCT.md`)
@@ -45,6 +45,5 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
 
-## Next Step (session ended 2026-11-15)
-Ask the user, then continue:
-1. Next phase: Part Life (Phase 3) or sync program + upload page (Phase 4)?
+## Next Step
+Ask the user what's next: Phase 4 (sync program + upload page), login, or the full testing pass.
