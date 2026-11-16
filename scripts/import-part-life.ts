@@ -79,7 +79,8 @@ async function main() {
   const branches: string[] = [];
   const LV: number[] = [], LS: number[] = [], LT: number[] = [], LB: number[] = [], LR: number[] = [], LA: number[] = [], LBr: number[] = [];
   const LW: boolean[] = []; // booked as Workshop Maintenance (labour)
-  const NEED = ["Branch", "Bill Date", "Vehicle", "Vehicle Model", "Nature", "Spare", "KM Reading", "Rate", "Amt"];
+  const LBN: string[] = []; // Bill No
+  const NEED = ["Branch", "Bill Date", "Bill No", "Vehicle", "Vehicle Model", "Nature", "Spare", "KM Reading", "Rate", "Amt"];
 
   for (const f of reports) {
     const t0 = Date.now();
@@ -120,6 +121,7 @@ async function main() {
       }
       LBr.push(bi);
       LW.push(text(v[col.Nature]) === LABOUR_NATURE);
+      LBN.push(text(v[col["Bill No"]]));
       lines++;
     });
     if (!col) throw new Error(`${f}: header row with "Bill Date" and "Spare" not found.`);
@@ -165,7 +167,7 @@ async function main() {
     s = e;
     if (!idx.length) continue;
     lineCount[sp] += idx.length;
-    for (const c of partLife(idx.map((i) => ({ t: LT[i], km: KM[i], bill: LB[i], rate: LR[i] })))) {
+    for (const c of partLife(idx.map((i) => ({ t: LT[i], km: KM[i], bill: LB[i], rate: LR[i], billNo: LBN[i] })))) {
       const i = idx[c.line];
       const ev: Event = [LV[i], Math.floor(LT[i]), c.n, KM[i], LAB[i], c.life, c.days, LR[i], LA[i], LB[i], LBr[i]] as Event;
       parts[sp].events.push(ev);

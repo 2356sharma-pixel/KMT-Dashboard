@@ -56,14 +56,24 @@ describe("KM engine (km_reading.py port)", () => {
     expect(truckRate([0, 100], [1000, 11000])).toBe(100);
   });
 
-  test("part life: first life from 0, same-day double entry counts once", () => {
+  test("part life: first life from 0, a GDS + JS double entry within 2 days counts once", () => {
     const changes = partLife([
-      { t: 10.2, km: 50000, bill: 50000, rate: 900 },
-      { t: 10.5, km: 50000, bill: NaN, rate: 1200 },
-      { t: 40.1, km: 80000, bill: 80000, rate: 1000 },
+      { t: 10.2, km: 50000, bill: NaN, rate: 1200, billNo: "GDS-25-26/08779" },
+      { t: 11.5, km: 50000, bill: 50000, rate: 900, billNo: "JS/GID/GID/2024-2025/25429" },
+      { t: 40.1, km: 80000, bill: 80000, rate: 1000, billNo: "JS/GID/GID/2024-2025/25500" },
     ]);
-    expect(changes.map((c) => [c.line, c.n, c.life, c.days])).toEqual([[0, 1, 50000, NaN], [2, 2, 30000, 30]]);
+    // the JS line wins (it has a real km reading); the GDS line is the double entry
+    expect(changes.map((c) => [c.line, c.n, c.life, c.days])).toEqual([[1, 1, 50000, NaN], [2, 2, 30000, 29]]);
     expect(changes[1].costPerKm).toBeCloseTo(1000 / 30000);
+  });
+
+  test("part life: other repeats are separate changes", () => {
+    const changes = partLife([
+      { t: 10.2, km: 50000, bill: 50000, rate: 900, billNo: "JS/GID/GID/2024-2025/1" },
+      { t: 10.5, km: 50000, bill: 50000, rate: 900, billNo: "JS/GID/GID/2024-2025/2" },
+      { t: 14.0, km: 51000, bill: NaN, rate: 900, billNo: "GDS-25-26/1" }, // 4 days after: not a pair
+    ]);
+    expect(changes.map((c) => c.n)).toEqual([1, 2, 3]);
   });
 });
 
