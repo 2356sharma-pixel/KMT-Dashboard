@@ -4,19 +4,30 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 const SHOW = 200; // options rendered at once; typing narrows the rest
 
-/** Dropdown with search and checkboxes. Nothing selected = "All". */
+/** An option: its value, plus an optional hint shown under it and searched too (e.g. a part's number). */
+export type Option = string | { value: string; hint?: string };
+const valueOf = (o: Option) => (typeof o === "string" ? o : o.value);
+const hintOf = (o: Option) => (typeof o === "string" ? "" : (o.hint ?? ""));
+
+/**
+ * Dropdown with search and checkboxes. Nothing selected = "All".
+ * Search matches the value or its hint; every typed word must appear, in any order ("clutch 380").
+ * Values starting with the search come first.
+ */
 export function MultiSelect({
   label,
   options,
   selected,
   onChange,
   allText = "All",
+  placeholder,
 }: {
   label: string;
-  options: string[];
+  options: Option[];
   selected: string[];
   onChange: (next: string[]) => void;
   allText?: string;
+  placeholder?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -40,7 +51,14 @@ export function MultiSelect({
   // Order never changes while ticking, so the list stays where the user is; picks show as tags above it.
   const matches = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return s ? options.filter((o) => o.toLowerCase().includes(s)) : options;
+    if (!s) return options;
+    const words = s.split(/\s+/);
+    const hit = options.filter((o) => {
+      const text = `${valueOf(o)} ${hintOf(o)}`.toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+    const starts = (o: Option) => (valueOf(o).toLowerCase().startsWith(s) ? 0 : 1);
+    return hit.sort((a, b) => starts(a) - starts(b)); // stable: otherwise keeps the given order
   }, [options, q]);
 
   const toggle = (o: string) => onChange(chosen.has(o) ? selected.filter((x) => x !== o) : [...selected, o]);
@@ -68,7 +86,7 @@ export function MultiSelect({
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={`Search ${label.toLowerCase()}`}
+              placeholder={placeholder ?? `Search ${label.toLowerCase()}`}
               aria-label={`Search ${label.toLowerCase()}`}
               className="min-h-11 w-full rounded-xl border border-line bg-card2 px-3 text-sm text-fg focus-visible:outline-2 focus-visible:outline-accent"
             />
@@ -79,14 +97,21 @@ export function MultiSelect({
             )}
           </div>
           <ul role="listbox" aria-multiselectable="true" aria-label={label} className="mt-2 max-h-72 overflow-y-auto">
-            {matches.slice(0, SHOW).map((o) => (
-              <li key={o} role="option" aria-selected={chosen.has(o)}>
-                <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-fg hover:bg-card2">
-                  <input type="checkbox" checked={chosen.has(o)} onChange={() => toggle(o)} className="size-4 accent-[var(--accent)]" />
-                  <span className="break-all">{o || "(blank)"}</span>
-                </label>
-              </li>
-            ))}
+            {matches.slice(0, SHOW).map((o) => {
+              const v = valueOf(o);
+              const hint = hintOf(o);
+              return (
+                <li key={v} role="option" aria-selected={chosen.has(v)}>
+                  <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm text-fg hover:bg-card2">
+                    <input type="checkbox" checked={chosen.has(v)} onChange={() => toggle(v)} className="size-4 shrink-0 accent-[var(--accent)]" />
+                    <span className="min-w-0">
+                      <span className="block break-all">{v || "(blank)"}</span>
+                      {hint && <span className="block break-all text-xs text-muted">{hint}</span>}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
           </ul>
           {matches.length === 0 && <p className="px-2 py-3 text-sm">Nothing matches “{q}”.</p>}
           {matches.length > SHOW && <p className="px-2 pt-2">Showing {SHOW} of {matches.length.toLocaleString("en-IN")}. Type to narrow.</p>}
