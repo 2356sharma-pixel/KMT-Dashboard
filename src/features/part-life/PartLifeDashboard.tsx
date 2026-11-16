@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MultiSelect } from "@/components/MultiSelect";
 import { LABELS } from "./km";
-import { dayOf, filterEvents, fmtDay, summarize } from "./stats";
+import { dayOf, filterEvents, fmtDay, summarize, type Summary } from "./stats";
 import { E, type PartFile, type PartLifeIndex, type PartSummary } from "./types";
 
 const km = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "–" : Math.round(x).toLocaleString("en-IN"));
 const rs = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "–" : `₹${x.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+const partNos = (p: PartSummary) => (p.partNo ? p.partNo.split(", ") : []);
 
 const panel = "rounded-3xl bg-card p-4 shadow-[0_1px_2px_rgba(20,25,20,.04),0_12px_32px_rgba(20,25,20,.06)] sm:p-5";
 const th = "whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-muted";
 const td = "whitespace-nowrap px-3 py-2 text-sm tabular-nums";
-const field = "min-h-11 w-full rounded-xl border border-line bg-card2 px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent";
+const field = "min-h-11 w-full rounded-xl border border-line bg-card2 px-3 text-sm text-fg focus-visible:outline-2 focus-visible:outline-accent";
+const linkBtn = "w-full truncate text-left font-medium text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent";
 
 function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
@@ -27,11 +31,16 @@ function Table({ head, children }: { head: string[]; children: React.ReactNode }
   );
 }
 
-function Panel({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+function Panel({ title, sub, action, children }: { title: string; sub?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className={panel} aria-label={title}>
-      <h2 className="text-base font-semibold">{title}</h2>
-      {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-base font-semibold">{title}</h2>
+          {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
+        </div>
+        {action}
+      </div>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -50,15 +59,20 @@ function Kpi({ label, value, note }: { label: string; value: string; note?: stri
 export function PartLifeDashboard() {
   const [index, setIndex] = useState<PartLifeIndex | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState<PartSummary | null>(null);
-  const [part, setPart] = useState<PartFile | null>(null);
-  const [partError, setPartError] = useState<string | null>(null);
-  const [model, setModel] = useState("");
-  const [year, setYear] = useState("");
-  const [vehicle, setVehicle] = useState("");
+
+  // the six filters
+  const [names, setNames] = useState<string[]>([]);
+  const [nos, setNos] = useState<string[]>([]);
+  const [models, setModels] = useState<string[]>([]);
+  const [years, setYears] = useState<string[]>([]);
+  const [vehicles, setVehicles] = useState<string[]>([]);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+
+  const [loaded, setLoaded] = useState<Record<number, PartFile>>({});
+  const [failed, setFailed] = useState<Record<number, string>>({});
+  const requested = useRef(new Set<number>());
+  const [detailId, setDetailId] = useState<number | null>(null);
   const [shown, setShown] = useState(50);
 
   useEffect(() => {
@@ -71,62 +85,78 @@ export function PartLifeDashboard() {
       .catch((e: Error) => setError(e.message === "Failed to fetch" ? "Could not load the Part Life data. Check your connection and refresh the page." : e.message));
   }, []);
 
-  useEffect(() => {
-    if (!picked) return;
-    setPart(null);
-    setPartError(null);
-    fetch(`/api/part-life/${picked.id}`, { cache: "no-store" })
-      .then(async (r) => {
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || "Could not load this part.");
-        setPart(j);
-      })
-      .catch((e: Error) => setPartError(e.message));
-  }, [picked]);
-
-  const matches = useMemo(() => {
-    if (!index) return [];
-    const q = query.trim().toLowerCase();
-    const list = q ? index.parts.filter((p) => p.name.toLowerCase().includes(q) || p.partNo.includes(q)) : index.parts;
-    return list.slice().sort((a, b) => b.changes - a.changes);
-  }, [index, query]);
-
-  // Filter choices come from the vehicles that actually have this part.
-  const options = useMemo(() => {
-    if (!index || !part) return { models: [], years: [], vehicles: [] };
-    const vs = [...new Set(part.events.map((e) => e[E.veh]))].map((v) => index.vehicles[v]);
-    const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort();
+  const opts = useMemo(() => {
+    if (!index) return null;
+    const vs = index.vehicles;
+    const inModel = vs.filter((v) => !models.length || models.includes(v.model));
+    const inYear = inModel.filter((v) => !years.length || years.includes(v.year));
     return {
-      models: uniq(vs.map((v) => v.model)),
-      years: uniq(vs.filter((v) => !model || v.model === model).map((v) => v.year)),
-      vehicles: uniq(vs.filter((v) => (!model || v.model === model) && (!year || v.year === year)).map((v) => v.no)),
+      names: index.parts.map((p) => p.name).sort((a, b) => a.localeCompare(b)),
+      nos: uniq(index.parts.flatMap(partNos)),
+      models: uniq(vs.map((v) => v.model).filter(Boolean)),
+      years: uniq(inModel.map((v) => v.year).filter(Boolean)),
+      vehicles: uniq(inYear.map((v) => v.no)),
     };
-  }, [index, part, model, year]);
+  }, [index, models, years]);
 
-  const filters = { model, year, vehicle, from: from ? dayOf(from) : undefined, to: to ? dayOf(to) : undefined };
-  const summary = useMemo(
-    () => (index && part ? summarize(filterEvents(part.events, index.vehicles, filters), index.vehicles) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [index, part, model, year, vehicle, from, to],
-  );
+  // parts chosen by name or by part number
+  const selected = useMemo(() => {
+    if (!index) return [];
+    const nameSet = new Set(names);
+    const noSet = new Set(nos);
+    return index.parts.filter((p) => nameSet.has(p.name) || partNos(p).some((n) => noSet.has(n)));
+  }, [index, names, nos]);
 
-  const pickPart = (p: PartSummary) => {
-    setPicked(p);
-    setModel("");
-    setYear("");
-    setVehicle("");
+  useEffect(() => {
+    for (const p of selected) {
+      if (requested.current.has(p.id)) continue;
+      requested.current.add(p.id);
+      fetch(`/api/part-life/${p.id}`, { cache: "no-store" })
+        .then(async (r) => {
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.error || "Could not load this part.");
+          setLoaded((m) => ({ ...m, [p.id]: j }));
+        })
+        .catch((e: Error) => {
+          requested.current.delete(p.id);
+          setFailed((m) => ({ ...m, [p.id]: e.message }));
+        });
+    }
+  }, [selected]);
+
+  const rows = useMemo(() => {
+    if (!index) return [];
+    const f = { models, years, vehicles, from: from ? dayOf(from) : undefined, to: to ? dayOf(to) : undefined };
+    return selected.map((p) => ({ p, s: loaded[p.id] ? summarize(filterEvents(loaded[p.id].events, index.vehicles, f), index.vehicles) : null }));
+  }, [index, selected, loaded, models, years, vehicles, from, to]);
+
+  const detail = rows.find((r) => r.p.id === detailId) ?? rows[0];
+
+  const clearAll = () => {
+    setNames([]);
+    setNos([]);
+    setModels([]);
+    setYears([]);
+    setVehicles([]);
     setFrom("");
     setTo("");
     setShown(50);
   };
 
   if (error) return <p className="p-6 text-sm text-muted" role="alert">{error}</p>;
-  if (!index) return <p className="p-6 text-sm text-muted" role="status">Loading Part Life data…</p>;
+  if (!index || !opts) return <p className="p-6 text-sm text-muted" role="status">Loading Part Life data…</p>;
 
-  const excelHref = picked
-    ? `/api/part-life/${picked.id}/excel?${new URLSearchParams(Object.entries({ model, year, vehicle, from, to }).filter(([, v]) => v)).toString()}`
-    : "#";
+  const excelHref = (id: number) => {
+    const q = new URLSearchParams();
+    models.forEach((m) => q.append("model", m));
+    years.forEach((y) => q.append("year", y));
+    vehicles.forEach((v) => q.append("vehicle", v));
+    if (from) q.set("from", from);
+    if (to) q.set("to", to);
+    return `/api/part-life/${id}/excel?${q}`;
+  };
   const split = Object.entries(index.kmSplit).map(([k, v]) => `${k} ${v.toLocaleString("en-IN")}`).join(" · ");
+  const anyFilter = names.length + nos.length + models.length + years.length + vehicles.length > 0 || !!from || !!to;
 
   return (
     <div className="h-full overflow-y-auto">
@@ -134,187 +164,214 @@ export function PartLifeDashboard() {
         <header>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Part Life</h1>
           <p className="mt-1 text-sm text-muted">
-            Spare issues {fmtDay(dayOf(index.from))} to {fmtDay(dayOf(index.to))} · Data updated{" "}
+            Spare issues {fmtDay(dayOf(index.from))} to {fmtDay(dayOf(index.to))} · {index.parts.length.toLocaleString("en-IN")} parts ·{" "}
+            {index.vehicles.length.toLocaleString("en-IN")} vehicles · Data updated{" "}
             {new Date(index.updatedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}
           </p>
         </header>
 
-        <Panel title="Choose a part" sub={`${index.parts.length.toLocaleString("en-IN")} parts. Averages in this list cover the whole fleet and every date; filters apply once a part is chosen.`}>
-          <label className="block text-xs text-muted" htmlFor="part-search">Part name or part number</label>
-          <input id="part-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. clutch plate or 272425200267" className={`${field} mt-1`} />
-          <p className="mt-2 text-xs text-muted">{matches.length.toLocaleString("en-IN")} matching, most changed first</p>
-          <div className="mt-2 max-h-96 overflow-y-auto">
-            <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Cost / km"]}>
-              {matches.slice(0, 100).map((p) => (
-                <tr key={p.id} className={picked?.id === p.id ? "bg-accent-soft" : "hover:bg-card2"}>
-                  <td className={`${td} max-w-80 truncate`}>
-                    <button type="button" onClick={() => pickPart(p)} className="w-full truncate text-left font-medium text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent" aria-pressed={picked?.id === p.id}>
-                      {p.name}
-                    </button>
+        <section className={`${panel} sticky top-0 z-20`} aria-label="Filters">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold">Filters</h2>
+            {anyFilter && (
+              <button type="button" onClick={clearAll} className="min-h-11 rounded-xl px-3 text-sm text-accent-text hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
+                Clear all
+              </button>
+            )}
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+            <MultiSelect label="Part name" options={opts.names} selected={names} onChange={setNames} allText="Choose parts" />
+            <MultiSelect label="Part number" options={opts.nos} selected={nos} onChange={setNos} allText="Choose numbers" />
+            <MultiSelect label="Vehicle model" options={opts.models} selected={models} onChange={(v) => { setModels(v); setYears([]); setVehicles([]); }} />
+            <MultiSelect label="Model year" options={opts.years} selected={years} onChange={(v) => { setYears(v); setVehicles([]); }} />
+            <MultiSelect label="Vehicle no." options={opts.vehicles} selected={vehicles} onChange={setVehicles} />
+            <label className="text-xs text-muted">From date
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={`${field} mt-1`} />
+            </label>
+            <label className="text-xs text-muted">To date
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={`${field} mt-1`} />
+            </label>
+          </div>
+        </section>
+
+        {selected.length === 0 ? (
+          <Panel
+            title="All parts"
+            sub="Whole fleet, every date. Choose parts by name or number above (or click one here) to see their average life with the vehicle and date filters applied."
+          >
+            <div className="max-h-[32rem] overflow-y-auto">
+              <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Cost / km"]}>
+                {index.parts.slice().sort((a, b) => b.changes - a.changes).slice(0, 100).map((p) => (
+                  <tr key={p.id} className="hover:bg-card2">
+                    <td className={`${td} max-w-80`}>
+                      <button type="button" onClick={() => setNames([p.name])} className={linkBtn}>{p.name}</button>
+                    </td>
+                    <td className={td}>{p.partNo || "–"}</td>
+                    <td className={td}>{p.vehicles.toLocaleString("en-IN")}</td>
+                    <td className={td}>{p.changes.toLocaleString("en-IN")}</td>
+                    <td className={td}>{km(p.avgFirst)}</td>
+                    <td className={td}>{km(p.avgAfter)}</td>
+                    <td className={td}>{rs(p.costPerKm)}</td>
+                  </tr>
+                ))}
+              </Table>
+            </div>
+            <p className="mt-2 text-xs text-muted">The 100 most-changed parts. Use “Part name” or “Part number” above to find any of the {index.parts.length.toLocaleString("en-IN")}.</p>
+          </Panel>
+        ) : (
+          <Panel title="Average life by part" sub="Each selected part with the filters applied. Click a part to see its details below.">
+            <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Cost / km", "Flagged"]}>
+              {rows.map(({ p, s }) => (
+                <tr key={p.id} className={detail?.p.id === p.id ? "bg-accent-soft" : "hover:bg-card2"}>
+                  <td className={`${td} max-w-80`}>
+                    <button type="button" onClick={() => { setDetailId(p.id); setShown(50); }} aria-pressed={detail?.p.id === p.id} className={linkBtn}>{p.name}</button>
                   </td>
                   <td className={td}>{p.partNo || "–"}</td>
-                  <td className={td}>{p.vehicles.toLocaleString("en-IN")}</td>
-                  <td className={td}>{p.changes.toLocaleString("en-IN")}</td>
-                  <td className={td}>{km(p.avgFirst)}</td>
-                  <td className={td}>{km(p.avgAfter)}</td>
-                  <td className={td}>{rs(p.costPerKm)}</td>
+                  {s ? (
+                    <>
+                      <td className={td}>{s.vehicles.toLocaleString("en-IN")}</td>
+                      <td className={td}>{s.changes.toLocaleString("en-IN")}</td>
+                      <td className={td}>{km(s.avgFirst)}</td>
+                      <td className={`${td} font-semibold`}>{km(s.avgAfter)}</td>
+                      <td className={td}>{rs(s.costPerKm)}</td>
+                      <td className={td}>{s.flagged.toLocaleString("en-IN")}</td>
+                    </>
+                  ) : (
+                    <td className={`${td} text-muted`} colSpan={6}>{failed[p.id] ?? "Loading…"}</td>
+                  )}
                 </tr>
               ))}
             </Table>
-            {matches.length === 0 && <p className="py-4 text-sm text-muted">No part matches “{query}”. Try fewer letters or part of the number.</p>}
-            {matches.length > 100 && <p className="py-2 text-xs text-muted">Showing the first 100. Type more to narrow the list.</p>}
-          </div>
-        </Panel>
-
-        {picked && (
-          <>
-            <section className={`${panel} sticky top-0 z-10`} aria-label="Filters">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-base font-semibold">{picked.name}</h2>
-                <a href={excelHref} className={`inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent ${part ? "" : "pointer-events-none opacity-50"}`} aria-disabled={!part}>
-                  Download Excel
-                </a>
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-6">
-                <label className="text-xs text-muted">Vehicle model
-                  <select value={model} onChange={(e) => { setModel(e.target.value); setYear(""); setVehicle(""); }} className={`${field} mt-1`}>
-                    <option value="">All models</option>
-                    {options.models.map((m) => <option key={m}>{m}</option>)}
-                  </select>
-                </label>
-                <label className="text-xs text-muted">Model year
-                  <select value={year} onChange={(e) => { setYear(e.target.value); setVehicle(""); }} className={`${field} mt-1`}>
-                    <option value="">All years</option>
-                    {options.years.map((y) => <option key={y}>{y}</option>)}
-                  </select>
-                </label>
-                <label className="text-xs text-muted">Vehicle no.
-                  <input list="veh-list" value={vehicle} onChange={(e) => setVehicle(e.target.value.trim().toUpperCase())} placeholder="All vehicles" className={`${field} mt-1`} />
-                  <datalist id="veh-list">{options.vehicles.map((v) => <option key={v} value={v} />)}</datalist>
-                </label>
-                <label className="text-xs text-muted">From
-                  <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={`${field} mt-1`} />
-                </label>
-                <label className="text-xs text-muted">To
-                  <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={`${field} mt-1`} />
-                </label>
-                <div className="flex items-end">
-                  <button type="button" onClick={() => pickPart(picked)} className="min-h-11 w-full rounded-xl border border-line px-3 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
-                    Clear filters
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            {partError && <p className="text-sm text-bad" role="alert">{partError}</p>}
-            {!part && !partError && <p className="text-sm text-muted" role="status">Loading {picked.name}…</p>}
-
-            {summary && summary.changes === 0 && (
-              <p className={`${panel} text-sm text-muted`}>No changes of this part match these filters. Widen the date range or clear a filter.</p>
-            )}
-
-            {summary && summary.changes > 0 && (
-              <>
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-                  <Kpi label="Avg life after change" value={`${km(summary.avgAfter)} km`} note="Fitment 2 onwards" />
-                  <Kpi label="Avg first life" value={`${km(summary.avgFirst)} km`} note="Counted from 0 km" />
-                  <Kpi label="Cost per km" value={rs(summary.costPerKm)} note="Total amount ÷ km covered" />
-                  <Kpi label="Vehicles" value={summary.vehicles.toLocaleString("en-IN")} />
-                  <Kpi label="Changes" value={summary.changes.toLocaleString("en-IN")} />
-                  <Kpi label="Flagged" value={summary.flagged.toLocaleString("en-IN")} note="Life ≤ 0 or no km; left out of averages" />
-                </div>
-
-                <Panel title="Fitment ladder" sub="Average life at each fitment. Share = vehicles reaching it out of vehicles with this part.">
-                  <Table head={["Fitment", "Vehicles reaching it", "Average life (km)", "Total km covered", "Avg cost / km", "Share of fleet"]}>
-                    {summary.fitments.map((f) => (
-                      <tr key={f.fitment} className={f.fitment === "ALL" ? "font-semibold" : ""}>
-                        <td className={td}>{f.fitment === "ALL" ? "All changes" : f.fitment}</td>
-                        <td className={td}>{f.vehicles.toLocaleString("en-IN")}</td>
-                        <td className={td}>{km(f.avgLife)}</td>
-                        <td className={td}>{km(f.totalKm)}</td>
-                        <td className={td}>{rs(f.costPerKm)}</td>
-                        <td className={td}>{pct(f.share)}</td>
-                      </tr>
-                    ))}
-                  </Table>
-                </Panel>
-
-                <Panel title="Model and model year average" sub="Life in km.">
-                  <Table head={["Vehicle model", "Model year", "Vehicles", "Avg first life", "Avg life after change", "Changes counted", ...summary.fitments.slice(1, -1).map((f) => `Avg life at ${f.fitment}`)]}>
-                    {summary.modelYear.map((m) => (
-                      <tr key={`${m.model}|${m.year}`}>
-                        <td className={td}>{m.model || "–"}</td>
-                        <td className={td}>{m.year || "–"}</td>
-                        <td className={td}>{m.vehicles}</td>
-                        <td className={td}>{km(m.avgFirst)}</td>
-                        <td className={td}>{km(m.avgAfter)}</td>
-                        <td className={td}>{m.changesCounted}</td>
-                        {m.byFitment.slice(1).map((x, i) => <td key={i} className={td}>{km(x)}</td>)}
-                      </tr>
-                    ))}
-                  </Table>
-                </Panel>
-
-                <Panel title="Top 20 vehicles" sub="Most changes of this part.">
-                  <Table head={["Vehicle", "Model", "Year", "Changes", "Lives (km)", "Avg after change", "Shortest", "Longest", "Total km", "Total amount", "Cost / km", "First bill", "Last bill"]}>
-                    {summary.top20.map((v) => {
-                      const info = index.vehicles[v.veh];
-                      return (
-                        <tr key={v.veh}>
-                          <td className={`${td} font-medium`}>{info.no}</td>
-                          <td className={td}>{info.model}</td>
-                          <td className={td}>{info.year || "–"}</td>
-                          <td className={td}>{v.changes.length}</td>
-                          <td className={td}>{v.changes.map((c) => km(c[E.life])).join(", ")}</td>
-                          <td className={td}>{km(v.avgAfter)}</td>
-                          <td className={td}>{km(v.shortest)}</td>
-                          <td className={td}>{km(v.longest)}</td>
-                          <td className={td}>{km(v.totalKm)}</td>
-                          <td className={td}>{rs(v.totalAmt)}</td>
-                          <td className={td}>{rs(v.costPerKm)}</td>
-                          <td className={td}>{fmtDay(v.firstDay)}</td>
-                          <td className={td}>{fmtDay(v.lastDay)}</td>
-                        </tr>
-                      );
-                    })}
-                  </Table>
-                </Panel>
-
-                <Panel title="Life by vehicle" sub="Every change, oldest first. Red = life of 0 or less (left out of averages). KM source says how the km was found.">
-                  <Table head={["Vehicle", "Model", "Year", "Change", "Bill date", "KM used", "KM source", "KM on bill", "Life (km)", "Days run", "Rate", "Cost / km"]}>
-                    {summary.byVehicle.slice(0, shown).flatMap((v) => {
-                      const info = index.vehicles[v.veh];
-                      return v.changes.map((c) => (
-                        <tr key={`${v.veh}-${c[E.n]}`}>
-                          <td className={`${td} font-medium`}>{info.no}</td>
-                          <td className={td}>{info.model}</td>
-                          <td className={td}>{info.year || "–"}</td>
-                          <td className={td}>{c[E.n]}</td>
-                          <td className={td}>{fmtDay(c[E.day])}</td>
-                          <td className={td}>{km(c[E.km])}</td>
-                          <td className={td}>{LABELS[c[E.label]]}</td>
-                          <td className={td}>{km(c[E.bill])}</td>
-                          <td className={`${td} ${c[E.life] != null && c[E.life]! <= 0 ? "text-bad font-semibold" : ""}`}>{km(c[E.life])}</td>
-                          <td className={td}>{c[E.days] ?? "–"}</td>
-                          <td className={td}>{rs(c[E.rate])}</td>
-                          <td className={td}>{rs(c[E.life] != null && c[E.life]! > 0 ? c[E.rate] / c[E.life]! : null)}</td>
-                        </tr>
-                      ));
-                    })}
-                  </Table>
-                  {summary.byVehicle.length > shown && (
-                    <button type="button" onClick={() => setShown((s) => s + 100)} className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
-                      Show more vehicles ({(summary.byVehicle.length - shown).toLocaleString("en-IN")} left)
-                    </button>
-                  )}
-                </Panel>
-              </>
-            )}
-          </>
+          </Panel>
         )}
 
-        <p className="pb-4 text-xs text-muted">KM source across all lines: {split}. Missing and impossible readings are filled with the agreed KM method (km_reading.py).</p>
+        {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={excelHref(detail.p.id)} shown={shown} setShown={setShown} />}
+
+        <p className="pb-4 text-xs text-muted">KM source across all lines: {split}. Missing and impossible readings are filled with the agreed KM method (km_reading.py, all parts of the truck).</p>
       </div>
     </div>
+  );
+}
+
+function PartDetail({ name, s, index, excelHref, shown, setShown }: {
+  name: string;
+  s: Summary;
+  index: PartLifeIndex;
+  excelHref: string;
+  shown: number;
+  setShown: (f: (n: number) => number) => void;
+}) {
+  const excel = (
+    <a href={excelHref} className="inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent">
+      Download Excel
+    </a>
+  );
+  if (s.changes === 0) {
+    return (
+      <Panel title={name} action={excel}>
+        <p className="text-sm text-muted">No changes of this part match these filters. Widen the date range or clear a filter.</p>
+      </Panel>
+    );
+  }
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <h2 className="text-lg font-semibold">{name}</h2>
+        {excel}
+      </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+        <Kpi label="Avg life after change" value={`${km(s.avgAfter)} km`} note="Fitment 2 onwards" />
+        <Kpi label="Avg first life" value={`${km(s.avgFirst)} km`} note="Counted from 0 km" />
+        <Kpi label="Cost per km" value={rs(s.costPerKm)} note="Total amount ÷ km covered" />
+        <Kpi label="Vehicles" value={s.vehicles.toLocaleString("en-IN")} />
+        <Kpi label="Changes" value={s.changes.toLocaleString("en-IN")} />
+        <Kpi label="Flagged" value={s.flagged.toLocaleString("en-IN")} note="Life ≤ 0 or no km; left out of averages" />
+      </div>
+
+      <Panel title="Fitment ladder" sub="Average life at each fitment. Share = vehicles reaching it out of vehicles with this part.">
+        <Table head={["Fitment", "Vehicles reaching it", "Average life (km)", "Total km covered", "Avg cost / km", "Share of fleet"]}>
+          {s.fitments.map((f) => (
+            <tr key={f.fitment} className={f.fitment === "ALL" ? "font-semibold" : ""}>
+              <td className={td}>{f.fitment === "ALL" ? "All changes" : f.fitment}</td>
+              <td className={td}>{f.vehicles.toLocaleString("en-IN")}</td>
+              <td className={td}>{km(f.avgLife)}</td>
+              <td className={td}>{km(f.totalKm)}</td>
+              <td className={td}>{rs(f.costPerKm)}</td>
+              <td className={td}>{pct(f.share)}</td>
+            </tr>
+          ))}
+        </Table>
+      </Panel>
+
+      <Panel title="Model and model year average" sub="Life in km.">
+        <Table head={["Vehicle model", "Model year", "Vehicles", "Avg first life", "Avg life after change", "Changes counted", ...s.fitments.slice(1, -1).map((f) => `Avg life at ${f.fitment}`)]}>
+          {s.modelYear.map((m) => (
+            <tr key={`${m.model}|${m.year}`}>
+              <td className={td}>{m.model || "–"}</td>
+              <td className={td}>{m.year || "–"}</td>
+              <td className={td}>{m.vehicles}</td>
+              <td className={td}>{km(m.avgFirst)}</td>
+              <td className={td}>{km(m.avgAfter)}</td>
+              <td className={td}>{m.changesCounted}</td>
+              {m.byFitment.slice(1).map((x, i) => <td key={i} className={td}>{km(x)}</td>)}
+            </tr>
+          ))}
+        </Table>
+      </Panel>
+
+      <Panel title="Top 20 vehicles" sub="Most changes of this part.">
+        <Table head={["Vehicle", "Model", "Year", "Changes", "Lives (km)", "Avg after change", "Shortest", "Longest", "Total km", "Total amount", "Cost / km", "First bill", "Last bill"]}>
+          {s.top20.map((v) => {
+            const info = index.vehicles[v.veh];
+            return (
+              <tr key={v.veh}>
+                <td className={`${td} font-medium`}>{info.no}</td>
+                <td className={td}>{info.model}</td>
+                <td className={td}>{info.year || "–"}</td>
+                <td className={td}>{v.changes.length}</td>
+                <td className={td}>{v.changes.map((c) => km(c[E.life])).join(", ")}</td>
+                <td className={td}>{km(v.avgAfter)}</td>
+                <td className={td}>{km(v.shortest)}</td>
+                <td className={td}>{km(v.longest)}</td>
+                <td className={td}>{km(v.totalKm)}</td>
+                <td className={td}>{rs(v.totalAmt)}</td>
+                <td className={td}>{rs(v.costPerKm)}</td>
+                <td className={td}>{fmtDay(v.firstDay)}</td>
+                <td className={td}>{fmtDay(v.lastDay)}</td>
+              </tr>
+            );
+          })}
+        </Table>
+      </Panel>
+
+      <Panel title="Life by vehicle" sub="Every change, oldest first. Red = life of 0 or less (left out of averages). KM source says how the km was found.">
+        <Table head={["Vehicle", "Model", "Year", "Change", "Bill date", "KM used", "KM source", "KM on bill", "Life (km)", "Days run", "Rate", "Cost / km"]}>
+          {s.byVehicle.slice(0, shown).flatMap((v) => {
+            const info = index.vehicles[v.veh];
+            return v.changes.map((c) => (
+              <tr key={`${v.veh}-${c[E.n]}`}>
+                <td className={`${td} font-medium`}>{info.no}</td>
+                <td className={td}>{info.model}</td>
+                <td className={td}>{info.year || "–"}</td>
+                <td className={td}>{c[E.n]}</td>
+                <td className={td}>{fmtDay(c[E.day])}</td>
+                <td className={td}>{km(c[E.km])}</td>
+                <td className={td}>{LABELS[c[E.label]]}</td>
+                <td className={td}>{km(c[E.bill])}</td>
+                <td className={`${td} ${c[E.life] != null && c[E.life]! <= 0 ? "font-semibold text-bad" : ""}`}>{km(c[E.life])}</td>
+                <td className={td}>{c[E.days] ?? "–"}</td>
+                <td className={td}>{rs(c[E.rate])}</td>
+                <td className={td}>{rs(c[E.life] != null && c[E.life]! > 0 ? c[E.rate] / c[E.life]! : null)}</td>
+              </tr>
+            ));
+          })}
+        </Table>
+        {s.byVehicle.length > shown && (
+          <button type="button" onClick={() => setShown((n) => n + 100)} className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
+            Show more vehicles ({(s.byVehicle.length - shown).toLocaleString("en-IN")} left)
+          </button>
+        )}
+      </Panel>
+    </>
   );
 }

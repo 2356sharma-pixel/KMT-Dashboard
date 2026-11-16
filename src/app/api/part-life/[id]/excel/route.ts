@@ -18,9 +18,9 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/part-life/[i
   const events = filterEvents(part.events, index.vehicles, filters);
   const text =
     [
-      filters.model && `model ${filters.model}`,
-      filters.year && `model year ${filters.year}`,
-      filters.vehicle && `vehicle ${filters.vehicle}`,
+      filters.models?.length && `models ${filters.models.join(", ")}`,
+      filters.years?.length && `model years ${filters.years.join(", ")}`,
+      filters.vehicles?.length && `vehicles ${filters.vehicles.join(", ")}`,
       filters.from != null && `from ${fmtDay(filters.from)}`,
       filters.to != null && `to ${fmtDay(filters.to)}`,
     ]

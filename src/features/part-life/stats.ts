@@ -1,9 +1,10 @@
 import { E, type Event, type Vehicle } from "./types";
 
 export interface Filters {
-  model?: string;
-  year?: string;
-  vehicle?: string;
+  /** each list: empty or missing = all */
+  models?: string[];
+  years?: string[];
+  vehicles?: string[];
   /** bill day range, inclusive (days since 1970) */
   from?: number;
   to?: number;
@@ -11,12 +12,16 @@ export interface Filters {
 
 /** Changes are computed on each truck's full history; filters only choose which changes are counted. */
 export function filterEvents(events: Event[], vehicles: Vehicle[], f: Filters): Event[] {
+  const set = (xs?: string[]) => (xs?.length ? new Set(xs) : null);
+  const models = set(f.models);
+  const years = set(f.years);
+  const nos = set(f.vehicles);
   return events.filter((e) => {
     const v = vehicles[e[E.veh]];
     return (
-      (!f.model || v.model === f.model) &&
-      (!f.year || v.year === f.year) &&
-      (!f.vehicle || v.no === f.vehicle) &&
+      (!models || models.has(v.model)) &&
+      (!years || years.has(v.year)) &&
+      (!nos || nos.has(v.no)) &&
       (f.from == null || e[E.day] >= f.from) &&
       (f.to == null || e[E.day] <= f.to)
     );

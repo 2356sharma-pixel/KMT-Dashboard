@@ -2,7 +2,7 @@ import { dayOf, type Filters } from "./stats";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Filters from URL query (?model=&year=&vehicle=&from=yyyy-mm-dd&to=yyyy-mm-dd). Throws on a malformed date. */
+/** Filters from URL query (?model=a&model=b&year=&vehicle=&from=yyyy-mm-dd&to=yyyy-mm-dd). Throws on a malformed date. */
 export function filtersFromQuery(q: URLSearchParams): Filters {
   const date = (k: string) => {
     const v = q.get(k);
@@ -11,9 +11,9 @@ export function filtersFromQuery(q: URLSearchParams): Filters {
     return dayOf(v);
   };
   return {
-    model: q.get("model") || undefined,
-    year: q.get("year") || undefined,
-    vehicle: q.get("vehicle") || undefined,
+    models: q.getAll("model").filter(Boolean),
+    years: q.getAll("year").filter(Boolean),
+    vehicles: q.getAll("vehicle").filter(Boolean),
     from: date("from"),
     to: date("to"),
   };
