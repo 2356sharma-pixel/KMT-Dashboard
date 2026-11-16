@@ -99,5 +99,7 @@ const MARKED_LABOUR = new Set([
   "TURBO FLT(TEL)",
 ].map((n) => n.toUpperCase()));
 
+export const isMarkedLabour = (spare: string) => MARKED_LABOUR.has(spare.toUpperCase());
+
 export const isLabour = (spare: string) =>
   MARKED_LABOUR.has(spare.toUpperCase()) || (LABOUR_WORDS.test(spare) && !STORE_ITEM.test(spare));

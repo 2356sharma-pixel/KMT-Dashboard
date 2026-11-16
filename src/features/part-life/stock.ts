@@ -1,0 +1,38 @@
+import { type Cell, text } from "@/utils/excel";
+
+export interface StockItem {
+  name: string;
+  group: string;
+  /** part numbers: the Code, plus Alias values that look like numbers */
+  numbers: string[];
+}
+
+/** Matching key for a part name: case, spacing and punctuation ignored. */
+export const nameKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, "");
+
+/** A code or alias counts as a part number when it is one token containing a digit (e.g. 580525200108, B12TM10000). */
+const looksLikeNumber = (s: string) => /\d/.test(s) && /^[A-Z0-9./-]+$/i.test(s);
+
+/**
+ * Stock Summary Statement [4184]: the store items issued to vehicles (ADR-016).
+ * Item rows have a numeric S.No; store and group heading rows do not.
+ */
+export function parseStockSummary(rows: Cell[][]): StockItem[] {
+  const at = rows.findIndex((r) => ["S.No", "Code", "Name"].every((h) => r.some((c) => text(c) === h)));
+  if (at < 0) throw new Error('Stock Summary: header row with "S.No", "Code" and "Name" not found.');
+  const col = (h: string) => rows[at].findIndex((c) => text(c) === h);
+  const [sno, grp, code, name, alias] = ["S.No", "Jobgroup", "Code", "Name", "Alias"].map(col);
+  if (name < 0 || code < 0) throw new Error('Stock Summary: "Code" or "Name" column missing.');
+
+  const byKey = new Map<string, StockItem>();
+  for (const r of rows.slice(at + 1)) {
+    if (!/^\d+$/.test(text(r[sno]))) continue;
+    const n = text(r[name]);
+    if (!n) continue;
+    const nums = [text(r[code]), ...text(r[alias]).split(/\s*,\s*/)].filter(looksLikeNumber);
+    const k = nameKey(n);
+    const item = byKey.get(k) ?? byKey.set(k, { name: n, group: grp >= 0 ? text(r[grp]) : "", numbers: [] }).get(k)!;
+    for (const x of nums) if (!item.numbers.includes(x)) item.numbers.push(x);
+  }
+  return [...byKey.values()];
+}

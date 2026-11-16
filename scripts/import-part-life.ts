@@ -4,7 +4,8 @@ import { createReadStream, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildKm, dayNumber, LABELS, type Label, partLife } from "@/features/part-life/km";
 import { summarize } from "@/features/part-life/stats";
-import { type Event, isLabour, LABOUR_NATURE, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
+import { nameKey, parseStockSummary } from "@/features/part-life/stock";
+import { type Event, isMarkedLabour, LABOUR_NATURE, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
 import { parseVehicleListing } from "@/features/supervisor/parse";
 import { savePartLife } from "@/services/partLifeStore";
 import { type Cell, eachRow, readRows, text } from "@/utils/excel";
@@ -49,6 +50,10 @@ async function main() {
   if (!reports.length) throw new Error(`No 91158 Spare Detail reports (91158*.xlsx) in ${dir}.`);
   const registerFile = pick(fileDir, "Jobsheet Register (jobsheet register*.xlsx)", /^jobsheet register.*\.xlsx$/i);
   const listingFile = pick(fileDir, "Vehicle Listing (vehicle listing*.xlsx)", /^vehicle listing.*\.xlsx$/i);
+  const stockFile = pick(fileDir, "Stock Summary Statement (stock summary*.xlsx)", /^stock summary.*\.xlsx$/i);
+  // The part list = store items issued to vehicles, with name and part number (ADR-016).
+  const stock = parseStockSummary(await readRows(readFileSync(stockFile))).filter((s) => !isMarkedLabour(s.name));
+  const stockByKey = new Map(stock.map((s, i) => [nameKey(s.name), i]));
 
   // ---- vehicles and register readings
   const listing = parseVehicleListing(await readRows(readFileSync(listingFile)));
@@ -145,16 +150,18 @@ async function main() {
   });
 
   // ---- changes and life, part by part, truck by truck (km_reading.part_life)
-  const bySpare = byVeh.slice().sort((a, b) => LS[a] - LS[b] || LV[a] - LV[b] || LT[a] - LT[b] || a - b);
-  const parts: PartFile[] = spareName.map((name, id) => ({ id, name, events: [] }));
-  const labour = spareName.map(isLabour);
-  const lineCount = new Array<number>(spareName.length).fill(0);
-  for (let s = 0; s < N; ) {
+  const stockOf = spareName.map((n) => stockByKey.get(nameKey(n)) ?? -1);
+  const SI = (i: number) => stockOf[LS[i]];
+  const byItem = byVeh.filter((i) => SI(i) >= 0).sort((a, b) => SI(a) - SI(b) || LV[a] - LV[b] || LT[a] - LT[b] || a - b);
+  const parts: PartFile[] = stock.map((item, id) => ({ id, name: item.name, events: [] }));
+  const lineCount = new Array<number>(stock.length).fill(0);
+  const M = byItem.length;
+  for (let s = 0; s < M; ) {
     let e = s;
-    while (e < N && LS[bySpare[e]] === LS[bySpare[s]] && LV[bySpare[e]] === LV[bySpare[s]]) e++;
-    const sp = LS[bySpare[s]];
-    // labour lines stay in the KM pool above but are never part changes
-    const idx = labour[sp] ? [] : bySpare.slice(s, e).filter((i) => !LW[i]);
+    while (e < M && SI(byItem[e]) === SI(byItem[s]) && LV[byItem[e]] === LV[byItem[s]]) e++;
+    const sp = SI(byItem[s]);
+    // Workshop Maintenance (labour) lines stay in the KM pool above but are never part changes
+    const idx = byItem.slice(s, e).filter((i) => !LW[i]);
     s = e;
     if (!idx.length) continue;
     lineCount[sp] += idx.length;
@@ -189,7 +196,7 @@ async function main() {
   const iso = (d: number) => new Date(Math.floor(d) * 86400000).toISOString().slice(0, 10);
   const index: PartLifeIndex = {
     updatedAt: new Date().toISOString(),
-    sources: [...reports, path.join("FILE", path.basename(registerFile)), path.join("FILE", path.basename(listingFile))],
+    sources: [...reports, ...[registerFile, listingFile, stockFile].map((f) => path.join("FILE", path.basename(f)))],
     from: iso(days[0]),
     to: iso(days[1]),
     labels: [...LABELS],
@@ -201,7 +208,7 @@ async function main() {
       return {
         id: p.id,
         name: p.name,
-        partNo: (p.name.match(/\d{8,}/g) ?? []).join(", "),
+        partNo: stock[p.id].numbers.join(", "),
         lines: lineCount[p.id],
         vehicles: s.vehicles,
         changes: s.changes,
@@ -214,7 +221,9 @@ async function main() {
   };
   await savePartLife(index, parts.filter((p) => p.events.length));
 
-  console.log(`Imported ${N.toLocaleString("en-IN")} lines, ${spareName.length.toLocaleString("en-IN")} parts, ${index.from} to ${index.to}.`);
+  const matched = new Set(stockOf.filter((x) => x >= 0)).size;
+  console.log(`Imported ${N.toLocaleString("en-IN")} lines, ${index.from} to ${index.to}.`);
+  console.log(`Stock items: ${stock.length}; matched to spare lines: ${matched}; listed with changes: ${index.parts.length}.`);
   console.log("KM source:", Object.entries(kmSplit).map(([k, v]) => `${k} ${v.toLocaleString("en-IN")}`).join(" | "));
   for (const a of agreedTests) {
     const pass = a.gotKm === a.wantKm && a.gotLabel === a.wantLabel;
