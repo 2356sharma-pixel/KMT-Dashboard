@@ -70,7 +70,9 @@ async function main() {
   const veh: Array<{ no: string; model: string; branch: string }> = [];
   const spareId = new Map<string, number>();
   const spareName: string[] = [];
-  const LV: number[] = [], LS: number[] = [], LT: number[] = [], LB: number[] = [], LR: number[] = [], LA: number[] = [];
+  const branchId = new Map<string, number>();
+  const branches: string[] = [];
+  const LV: number[] = [], LS: number[] = [], LT: number[] = [], LB: number[] = [], LR: number[] = [], LA: number[] = [], LBr: number[] = [];
   const NEED = ["Branch", "Bill Date", "Vehicle", "Vehicle Model", "Spare", "KM Reading", "Rate", "Amt"];
 
   for (const f of reports) {
@@ -104,6 +106,13 @@ async function main() {
       LB.push(numOrNaN(v[col["KM Reading"]]));
       LR.push(numOrNaN(v[col.Rate]) || 0);
       LA.push(numOrNaN(v[col.Amt]) || 0);
+      const br = text(v[col.Branch]);
+      let bi = branchId.get(br);
+      if (bi === undefined) {
+        branchId.set(br, (bi = branches.length));
+        branches.push(br);
+      }
+      LBr.push(bi);
       lines++;
     });
     if (!col) throw new Error(`${f}: header row with "Bill Date" and "Spare" not found.`);
@@ -145,7 +154,7 @@ async function main() {
     lineCount[sp] += idx.length;
     for (const c of partLife(idx.map((i) => ({ t: LT[i], km: KM[i], bill: LB[i], rate: LR[i] })))) {
       const i = idx[c.line];
-      const ev: Event = [LV[i], Math.floor(LT[i]), c.n, KM[i], LAB[i], c.life, c.days, LR[i], LA[i], LB[i]] as Event;
+      const ev: Event = [LV[i], Math.floor(LT[i]), c.n, KM[i], LAB[i], c.life, c.days, LR[i], LA[i], LB[i], LBr[i]] as Event;
       parts[sp].events.push(ev);
     }
     s = e;
@@ -180,6 +189,7 @@ async function main() {
     to: iso(days[1]),
     labels: [...LABELS],
     kmSplit,
+    branches,
     vehicles,
     parts: parts.map((p) => {
       const s = summarize(p.events, vehicles);

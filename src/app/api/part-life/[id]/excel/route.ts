@@ -26,7 +26,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/part-life/[i
     ]
       .filter(Boolean)
       .join(", ") || "none";
-  const body = await partLifeWorkbook(part.name, summarize(events, index.vehicles), index.vehicles, text);
+  const body = await partLifeWorkbook(part.name, summarize(events, index.vehicles), index.vehicles, index.branches, text);
   const file = `Part life - ${part.name.replace(/[^\w .()-]+/g, " ").trim().slice(0, 80)}.xlsx`;
   return new Response(new Uint8Array(body), {
     headers: {

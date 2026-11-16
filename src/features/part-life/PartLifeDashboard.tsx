@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MultiSelect } from "@/components/MultiSelect";
 import { LABELS } from "./km";
-import { dayOf, filterEvents, fmtDay, summarize, type Summary } from "./stats";
-import { E, type PartFile, type PartLifeIndex, type PartSummary } from "./types";
+import { cpkm, dayOf, filterEvents, fmtDay, ordinal, summarize, type Summary } from "./stats";
+import { E, type Event, type PartFile, type PartLifeIndex, type PartSummary } from "./types";
 
 const km = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "–" : Math.round(x).toLocaleString("en-IN"));
 const rs = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "–" : `₹${x.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
@@ -200,7 +200,7 @@ export function PartLifeDashboard() {
             sub="Whole fleet, every date. Choose parts by name or number above (or click one here) to see their average life with the vehicle and date filters applied."
           >
             <div className="max-h-[32rem] overflow-y-auto">
-              <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Cost / km"]}>
+              <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Avg cost / km (2nd onwards)"]}>
                 {index.parts.slice().sort((a, b) => b.changes - a.changes).slice(0, 100).map((p) => (
                   <tr key={p.id} className="hover:bg-card2">
                     <td className={`${td} max-w-80`}>
@@ -220,7 +220,7 @@ export function PartLifeDashboard() {
           </Panel>
         ) : (
           <Panel title="Average life by part" sub="Each selected part with the filters applied. Click a part to see its details below.">
-            <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Cost / km", "Flagged"]}>
+            <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Avg cost / km (2nd onwards)", "Flagged"]}>
               {rows.map(({ p, s }) => (
                 <tr key={p.id} className={detail?.p.id === p.id ? "bg-accent-soft" : "hover:bg-card2"}>
                   <td className={`${td} max-w-80`}>
@@ -261,6 +261,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
   shown: number;
   setShown: (f: (n: number) => number) => void;
 }) {
+  const [fixShown, setFixShown] = useState(100);
   const excel = (
     <a href={excelHref} className="inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent">
       Download Excel
@@ -273,6 +274,22 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
       </Panel>
     );
   }
+  const br = (i: number) => index.branches?.[i] ?? "–";
+  const fixes = s.byVehicle.flatMap((v) => v.changes).filter((e) => LABELS[e[E.label]] !== "BILL");
+  const all = s.fitments[s.fitments.length - 1];
+  const fits = Array.from({ length: s.maxN }, (_, i) => i + 1);
+  const topN = s.top20.reduce((m, v) => Math.max(m, v.fitments), 0);
+  const kmCell = (e: Event) => (
+    <>
+      {km(e[E.km])}
+      {LABELS[e[E.label]] !== "BILL" && (
+        <span className="ml-1 text-xs text-muted" title={`Filled by the KM method; bill showed ${km(e[E.bill])}`}>
+          ({LABELS[e[E.label]]})
+        </span>
+      )}
+    </>
+  );
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -280,31 +297,34 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
         {excel}
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-        <Kpi label="Avg life after change" value={`${km(s.avgAfter)} km`} note="Fitment 2 onwards" />
-        <Kpi label="Avg first life" value={`${km(s.avgFirst)} km`} note="Counted from 0 km" />
-        <Kpi label="Cost per km" value={rs(s.costPerKm)} note="Total amount ÷ km covered" />
+        <Kpi label="Avg first life" value={`${km(s.avgFirst)} km`} note="KM reading at the first fitment" />
+        <Kpi label="Avg life after change" value={`${km(all.avgLife)} km`} note="2nd fitment onwards" />
+        <Kpi label="Avg cost / km" value={rs(s.costPerKm)} note="Rate ÷ life, 2nd fitment onwards" />
         <Kpi label="Vehicles" value={s.vehicles.toLocaleString("en-IN")} />
-        <Kpi label="Changes" value={s.changes.toLocaleString("en-IN")} />
-        <Kpi label="Flagged" value={s.flagged.toLocaleString("en-IN")} note="Life ≤ 0 or no km; left out of averages" />
+        <Kpi label="Changes counted" value={all.vehicles.toLocaleString("en-IN")} note="2nd fitment onwards" />
+        <Kpi label="KM filled" value={fixes.length.toLocaleString("en-IN")} note="Missing or impossible km, filled by the KM method" />
       </div>
 
-      <Panel title="Fitment ladder" sub="Average life at each fitment. Share = vehicles reaching it out of vehicles with this part.">
-        <Table head={["Fitment", "Vehicles reaching it", "Average life (km)", "Total km covered", "Avg cost / km", "Share of fleet"]}>
+      <Panel
+        title="Average life at every fitment"
+        sub={`All ${s.vehicles.toLocaleString("en-IN")} vehicles. First life = km reading at the first fitment. Second life = second km reading minus first, and so on. Only positive lives are counted.`}
+      >
+        <Table head={["Fitment", "Vehicles reaching it", "Average life (km)", "Total km covered", "Avg cost / km (Rs.)", "Share of fleet"]}>
           {s.fitments.map((f) => (
             <tr key={f.fitment} className={f.fitment === "ALL" ? "font-semibold" : ""}>
-              <td className={td}>{f.fitment === "ALL" ? "All changes" : f.fitment}</td>
+              <td className={td}>{f.fitment === "ALL" ? "ALL CHANGES (2ND ONWARDS)" : `${ordinal(f.fitment)} LIFE`}</td>
               <td className={td}>{f.vehicles.toLocaleString("en-IN")}</td>
               <td className={td}>{km(f.avgLife)}</td>
               <td className={td}>{km(f.totalKm)}</td>
-              <td className={td}>{rs(f.costPerKm)}</td>
-              <td className={td}>{pct(f.share)}</td>
+              <td className={td}>{f.fitment === "ALL" ? "–" : rs(f.costPerKm)}</td>
+              <td className={td}>{f.share == null ? "–" : pct(f.share)}</td>
             </tr>
           ))}
         </Table>
       </Panel>
 
-      <Panel title="Model and model year average" sub="Life in km.">
-        <Table head={["Vehicle model", "Model year", "Vehicles", "Avg first life", "Avg life after change", "Changes counted", ...s.fitments.slice(1, -1).map((f) => `Avg life at ${f.fitment}`)]}>
+      <Panel title="Average life by vehicle model and model year" sub="Life in km. Only positive lives are counted.">
+        <Table head={["Vehicle model", "Model year", "Vehicles", "Avg first life", "Avg life after change", "Changes counted", ...fits.slice(1).map((n) => `Avg ${ordinal(n).toLowerCase()} life`)]}>
           {s.modelYear.map((m) => (
             <tr key={`${m.model}|${m.year}`}>
               <td className={td}>{m.model || "–"}</td>
@@ -319,17 +339,28 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
         </Table>
       </Panel>
 
-      <Panel title="Top 20 vehicles" sub="Most changes of this part.">
-        <Table head={["Vehicle", "Model", "Year", "Changes", "Lives (km)", "Avg after change", "Shortest", "Longest", "Total km", "Total amount", "Cost / km", "First bill", "Last bill"]}>
-          {s.top20.map((v) => {
+      <Panel title="Top 20 vehicles" sub="Most fitments, then highest total amount. Total amount = sum of the rate of every fitment; avg cost / km = total amount ÷ km covered from the 2nd fitment.">
+        <Table
+          head={[
+            "Rank", "Branch", "Vehicle", "Vehicle model", "Model year", "Total fitments", "Changes",
+            ...Array.from({ length: topN }, (_, i) => `${ordinal(i + 1).toLowerCase()} life (km)`),
+            "Avg life after change", "Shortest", "Longest", "Total km covered", "Total amount", "Avg cost / km", "First bill", "Last bill",
+          ]}
+        >
+          {s.top20.map((v, i) => {
             const info = index.vehicles[v.veh];
             return (
               <tr key={v.veh}>
+                <td className={td}>{i + 1}</td>
+                <td className={td}>{br(v.branch)}</td>
                 <td className={`${td} font-medium`}>{info.no}</td>
                 <td className={td}>{info.model}</td>
                 <td className={td}>{info.year || "–"}</td>
-                <td className={td}>{v.changes.length}</td>
-                <td className={td}>{v.changes.map((c) => km(c[E.life])).join(", ")}</td>
+                <td className={td}>{v.fitments}</td>
+                <td className={td}>{v.fitments - 1}</td>
+                {Array.from({ length: topN }, (_, k) => (
+                  <td key={k} className={td}>{km(v.changes.find((c) => c[E.n] === k + 1)?.[E.life])}</td>
+                ))}
                 <td className={td}>{km(v.avgAfter)}</td>
                 <td className={td}>{km(v.shortest)}</td>
                 <td className={td}>{km(v.longest)}</td>
@@ -344,32 +375,78 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
         </Table>
       </Panel>
 
-      <Panel title="Life by vehicle" sub="Every change, oldest first. Red = life of 0 or less (left out of averages). KM source says how the km was found.">
-        <Table head={["Vehicle", "Model", "Year", "Change", "Bill date", "KM used", "KM source", "KM on bill", "Life (km)", "Days run", "Rate", "Cost / km"]}>
-          {s.byVehicle.slice(0, shown).flatMap((v) => {
+      <Panel title="Life by vehicle" sub="One row per vehicle, fitments side by side. Red = life of 0 or less (left out of averages). A source in brackets means the km was filled by the KM method.">
+        <Table
+          head={[
+            "Branch", "Vehicle", "Vehicle model", "Model year",
+            ...fits.flatMap((n) => {
+              const o = ordinal(n).toLowerCase();
+              return [...(n > 1 ? [`${o} branch`] : []), `${o} bill date`, `${o} km reading`, ...(n <= 2 ? [`${o} life`] : []), `${o} rate`, `${o} CPKM`];
+            }),
+          ]}
+        >
+          {s.byVehicle.slice(0, shown).map((v) => {
             const info = index.vehicles[v.veh];
-            return v.changes.map((c) => (
-              <tr key={`${v.veh}-${c[E.n]}`}>
+            return (
+              <tr key={v.veh}>
+                <td className={td}>{br(v.branch)}</td>
                 <td className={`${td} font-medium`}>{info.no}</td>
                 <td className={td}>{info.model}</td>
                 <td className={td}>{info.year || "–"}</td>
-                <td className={td}>{c[E.n]}</td>
-                <td className={td}>{fmtDay(c[E.day])}</td>
-                <td className={td}>{km(c[E.km])}</td>
-                <td className={td}>{LABELS[c[E.label]]}</td>
-                <td className={td}>{km(c[E.bill])}</td>
-                <td className={`${td} ${c[E.life] != null && c[E.life]! <= 0 ? "font-semibold text-bad" : ""}`}>{km(c[E.life])}</td>
-                <td className={td}>{c[E.days] ?? "–"}</td>
-                <td className={td}>{rs(c[E.rate])}</td>
-                <td className={td}>{rs(c[E.life] != null && c[E.life]! > 0 ? c[E.rate] / c[E.life]! : null)}</td>
+                {fits.flatMap((n) => {
+                  const e = v.changes.find((c) => c[E.n] === n);
+                  const w = (n > 1 ? 1 : 0) + 2 + (n <= 2 ? 1 : 0) + 2;
+                  if (!e) return Array.from({ length: w }, (_, k) => <td key={`${n}-${k}`} className={td} />);
+                  const bad = e[E.life] != null && e[E.life]! <= 0;
+                  return [
+                    ...(n > 1 ? [<td key={`${n}-b`} className={td}>{br(e[E.branch])}</td>] : []),
+                    <td key={`${n}-d`} className={td}>{fmtDay(e[E.day])}</td>,
+                    <td key={`${n}-k`} className={td}>{kmCell(e)}</td>,
+                    ...(n <= 2 ? [<td key={`${n}-l`} className={`${td} ${bad ? "font-semibold text-bad" : ""}`}>{km(e[E.life])}</td>] : []),
+                    <td key={`${n}-r`} className={td}>{rs(e[E.rate])}</td>,
+                    <td key={`${n}-c`} className={td}>{rs(cpkm(e))}</td>,
+                  ];
+                })}
               </tr>
-            ));
+            );
           })}
         </Table>
         {s.byVehicle.length > shown && (
           <button type="button" onClick={() => setShown((n) => n + 100)} className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
             Show more vehicles ({(s.byVehicle.length - shown).toLocaleString("en-IN")} left)
           </button>
+        )}
+      </Panel>
+
+      <Panel title="KM corrections" sub={`${fixes.length.toLocaleString("en-IN")} fitments whose km was missing or impossible on the bill and was filled by the agreed KM method.`}>
+        {fixes.length === 0 ? (
+          <p className="text-sm text-muted">Every fitment uses the km on its bill.</p>
+        ) : (
+          <>
+            <Table head={["Branch", "Vehicle", "Vehicle model", "Model year", "Fitment", "Bill date", "KM on bill", "KM used", "KM source"]}>
+              {fixes.slice(0, fixShown).map((e) => {
+                const info = index.vehicles[e[E.veh]];
+                return (
+                  <tr key={`${e[E.veh]}-${e[E.n]}`}>
+                    <td className={td}>{br(e[E.branch])}</td>
+                    <td className={`${td} font-medium`}>{info.no}</td>
+                    <td className={td}>{info.model}</td>
+                    <td className={td}>{info.year || "–"}</td>
+                    <td className={td}>{e[E.n]}</td>
+                    <td className={td}>{fmtDay(e[E.day])}</td>
+                    <td className={td}>{km(e[E.bill])}</td>
+                    <td className={td}>{km(e[E.km])}</td>
+                    <td className={td}>{LABELS[e[E.label]]}</td>
+                  </tr>
+                );
+              })}
+            </Table>
+            {fixes.length > fixShown && (
+              <button type="button" onClick={() => setFixShown((n) => n + 200)} className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
+                Show more ({(fixes.length - fixShown).toLocaleString("en-IN")} left)
+              </button>
+            )}
+          </>
         )}
       </Panel>
     </>
