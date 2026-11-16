@@ -43,3 +43,6 @@ It needs exactly one each of `master sheet*.xlsx`, `combined report*.xlsx`, `job
 | `npm test` | Unit tests (Vitest, `tests/unit`) |
 | `npm run test:e2e` | Browser tests at 375 / 768 / 1440px (Playwright, `tests/e2e`; first run: `npx playwright install chromium`) |
 | `npm run check` | Lint + typecheck + unit tests + production build |
+
+## Troubleshooting
+- **"Jest worker encountered 2 child process exceptions"** on a page: the dev server was left running from an earlier session and its compile helpers crashed. Stop it (close its terminal, or end the `node` process on port 3000) and run `npm run dev` again.
