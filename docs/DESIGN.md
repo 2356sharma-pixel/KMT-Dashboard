@@ -15,18 +15,20 @@ Calm, data-first operations dashboard. Soft neutral background, white cards, one
 | `--card` card | `#ffffff` | `#141414` |
 | `--card2` inset card | `#f4f4ee` | `#1e1e1e` |
 | `--fg` text | `#141614` | `#f3f3f3` |
-| `--muted` | `#757970` | `#8e8e8e` |
-| `--dim` | `#6b6b6b` | `#9a9e95` |
+| `--muted` | `#676a63` | `#8e8e8e` |
+| `--dim` | `#676a64` | `#858585` |
 | `--accent` | `#5f806b` | `#b9e17f` |
 | `--accent-text` | `#4a6b57` | `#b9e17f` |
-| `--ok` good | `#3f8a5a` | `#b9e17f` |
-| `--warn` | `#c07f0a` | `#f2c96b` |
-| `--bad` | `#d4523b` | `#f29a86` |
+| `--ok` good | `#36754d` | `#b9e17f` |
+| `--warn` | `#8f5f07` | `#f2c96b` |
+| `--bad` | `#b34532` | `#f29a86` |
 | `--line` borders | `rgba(20,22,20,.07)` | `rgba(255,255,255,.09)` |
 
 Chart series (light): `#4f7a5f #3f6fa8 #d9993a #c9604d #7a67b8 #2f9a93 #c4528a #6b7468 #9aa03a #a9683f`
 Chart series (dark): `#b9e17f #f3e7c9 #8fd3e8 #f29a86 #c7b3f0 #7fe3c5 #f2c96b #f0a9cb #6fc7c2 #f5b98a`
-Target line: `#c07f0a` light / `#f2c96b` dark.
+Target line: `#8f5f07` light / `#f2c96b` dark.
+
+All text colours meet WCAG AA 4.5:1 on card, inset and page backgrounds in both themes (TASK-209, 2026-11-16). Light `--dim` now equals `--muted`; small grey text cannot be fainter and stay readable.
 
 ## Design-check exceptions
 Impeccable flags Inter as an "overused font" and the `#e9e9e1` background as a "cream palette". Both are this dashboard's existing identity (ADR-003), so they are recorded as ignores in `.impeccable/config.json`.

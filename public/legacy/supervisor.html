@@ -7,10 +7,10 @@
 <style id="sagecss">
 :root{
   --bg:#e9e9e1; --card:#ffffff; --card2:#f4f4ee; --line:rgba(20,22,20,.07); --hair:rgba(20,22,20,.07);
-  --fg:#141614; --muted:#757970; --dim:#9a9e95;
+  --fg:#141614; --muted:#676a63; --dim:#676a64;
   --accent:#5f806b; --accent-text:#4a6b57; --accent-soft:rgba(95,128,107,.15);
   --ink:#141614; --ink-text:#ffffff; --dotink:#ffffff;
-  --ok:#3f8a5a; --warn:#c07f0a; --bad:#d4523b; --blue:#5f806b; --cyan:#3f6fa8;
+  --ok:#36754d; --warn:#8f5f07; --bad:#b34532; --blue:#5f806b; --cyan:#3f6fa8;
   --sticky:#ffffff; --hero1:#6a8d76; --hero2:#46644f;
   --shadow:0 1px 2px rgba(20,25,20,.04),0 12px 32px rgba(20,25,20,.06);
   --r:24px;
@@ -18,7 +18,7 @@
 }
 html[data-theme=dark]{
   --bg:#080808; --card:#141414; --card2:#1e1e1e; --line:rgba(255,255,255,.09); --hair:rgba(255,255,255,.08);
-  --fg:#f3f3f3; --muted:#8e8e8e; --dim:#6b6b6b;
+  --fg:#f3f3f3; --muted:#8e8e8e; --dim:#858585;
   --accent:#b9e17f; --accent-text:#b9e17f; --accent-soft:rgba(185,225,127,.15);
   --ink:#f3f3f3; --ink-text:#0a0a0a; --dotink:#0a0a0a;
   --ok:#b9e17f; --warn:#f2c96b; --bad:#f29a86; --blue:#b9e17f; --cyan:#8fd3e8;
@@ -373,7 +373,7 @@ document.getElementById("checkSub").textContent="How the "+MONTHS.length+" month
 const TARGET_MIN=3*1440;
 const EXCLUDED=["Upendra Singh (Gidhani)"];
 const THEMES={
- light:{colors:["#4f7a5f","#3f6fa8","#d9993a","#c9604d","#7a67b8","#2f9a93","#c4528a","#6b7468","#9aa03a","#a9683f"],grid:"rgba(20,22,20,.08)",axisSel:"#141614",band:"#141614",bandOp:.05,target:"#c07f0a",targetText:"#a06a08",ptStroke:"#ffffff",low:"rgba(20,22,20,.25)",gaugeBg:"rgba(20,22,20,.08)",gaugeOk:"#5f806b",gaugeBad:"#d4523b",gaugeText:"#141614",gaugeMuted:"rgba(20,22,20,.6)",gaugeDim:"rgba(20,22,20,.45)",dotStroke:"#141614",heatBad:"217,87,63",heatNeu:"20,22,20",heatNeuK:.14,heatBadK:.36},
+ light:{colors:["#4f7a5f","#3f6fa8","#d9993a","#c9604d","#7a67b8","#2f9a93","#c4528a","#6b7468","#9aa03a","#a9683f"],grid:"rgba(20,22,20,.08)",axisSel:"#141614",band:"#141614",bandOp:.05,target:"#8f5f07",targetText:"#8f5f07",ptStroke:"#ffffff",low:"rgba(20,22,20,.25)",gaugeBg:"rgba(20,22,20,.08)",gaugeOk:"#5f806b",gaugeBad:"#b34532",gaugeText:"#141614",gaugeMuted:"rgba(20,22,20,.6)",gaugeDim:"rgba(20,22,20,.45)",dotStroke:"#141614",heatBad:"217,87,63",heatNeu:"20,22,20",heatNeuK:.14,heatBadK:.36},
  dark:{colors:["#b9e17f","#f3e7c9","#8fd3e8","#f29a86","#c7b3f0","#7fe3c5","#f2c96b","#f0a9cb","#6fc7c2","#f5b98a"],grid:"rgba(255,255,255,.09)",axisSel:"#ffffff",band:"#ffffff",bandOp:.06,target:"#f2c96b",targetText:"#f2c96b",ptStroke:"#141414",low:"rgba(255,255,255,.3)",gaugeBg:"rgba(255,255,255,.1)",gaugeOk:"#b9e17f",gaugeBad:"#f29a86",gaugeText:"#f3f3f3",gaugeMuted:"rgba(243,243,243,.65)",gaugeDim:"rgba(243,243,243,.45)",dotStroke:"#ffffff",heatBad:"242,154,134",heatNeu:"255,255,255",heatNeuK:.18,heatBadK:.4}
 };
 function TH(){return THEMES[state.theme]}
