@@ -8,6 +8,9 @@ import { E, type Event, type PartFile, type PartLifeIndex, type PartSummary } fr
 
 const km = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "–" : Math.round(x).toLocaleString("en-IN"));
 const rs = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "–" : `₹${x.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
+/** cost per km: small values keep up to 4 decimals so they never show as ₹0 */
+const rsKm = (x: number | null | undefined) =>
+  x == null || !Number.isFinite(x) ? "–" : `₹${x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(x) < 1 ? 4 : 2 })}`;
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 const partNos = (p: PartSummary) => (p.partNo ? p.partNo.split(", ") : []);
@@ -217,7 +220,7 @@ export function PartLifeDashboard() {
                       <td className={td}>{s.changes.toLocaleString("en-IN")}</td>
                       <td className={td}>{km(s.avgFirst)}</td>
                       <td className={`${td} font-semibold`}>{km(s.avgAfter)}</td>
-                      <td className={td}>{rs(s.costPerKm)}</td>
+                      <td className={td}>{rsKm(s.costPerKm)}</td>
                       <td className={td}>{s.flagged.toLocaleString("en-IN")}</td>
                     </>
                   ) : (
@@ -319,7 +322,7 @@ function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSum
                   <td className={td}>{p.changes.toLocaleString("en-IN")}</td>
                   <td className={td}>{km(p.avgFirst)}</td>
                   <td className={td}>{km(p.avgAfter)}</td>
-                  <td className={td}>{rs(p.costPerKm)}</td>
+                  <td className={td}>{rsKm(p.costPerKm)}</td>
                 </tr>
               ))}
             </tbody>
@@ -381,7 +384,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <Kpi label="Avg first life" value={`${km(s.avgFirst)} km`} note="KM reading at the first fitment" />
         <Kpi label="Avg life after change" value={`${km(all.avgLife)} km`} note="2nd fitment onwards" />
-        <Kpi label="Avg cost / km" value={rs(s.costPerKm)} note="Rate ÷ life, 2nd fitment onwards" />
+        <Kpi label="Avg cost / km" value={rsKm(s.costPerKm)} note="Rate ÷ life, 2nd fitment onwards" />
         <Kpi label="Vehicles" value={s.vehicles.toLocaleString("en-IN")} />
         <Kpi label="Changes counted" value={all.vehicles.toLocaleString("en-IN")} note="2nd fitment onwards" />
         <Kpi label="KM filled" value={fixes.length.toLocaleString("en-IN")} note="Missing or impossible km, filled by the KM method" />
@@ -398,7 +401,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
               <td className={td}>{f.vehicles.toLocaleString("en-IN")}</td>
               <td className={td}>{km(f.avgLife)}</td>
               <td className={td}>{km(f.totalKm)}</td>
-              <td className={td}>{f.fitment === "ALL" ? "–" : rs(f.costPerKm)}</td>
+              <td className={td}>{f.fitment === "ALL" ? "–" : rsKm(f.costPerKm)}</td>
               <td className={td}>{f.share == null ? "–" : pct(f.share)}</td>
             </tr>
           ))}
@@ -448,7 +451,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
                 <td className={td}>{km(v.longest)}</td>
                 <td className={td}>{km(v.totalKm)}</td>
                 <td className={td}>{rs(v.totalAmt)}</td>
-                <td className={td}>{rs(v.costPerKm)}</td>
+                <td className={td}>{rsKm(v.costPerKm)}</td>
                 <td className={td}>{fmtDay(v.firstDay)}</td>
                 <td className={td}>{fmtDay(v.lastDay)}</td>
               </tr>
@@ -486,7 +489,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
                     <td key={`${n}-k`} className={td}>{kmCell(e)}</td>,
                     ...(n <= 2 ? [<td key={`${n}-l`} className={`${td} ${bad ? "font-semibold text-bad" : ""}`}>{km(e[E.life])}</td>] : []),
                     <td key={`${n}-r`} className={td}>{rs(e[E.rate])}</td>,
-                    <td key={`${n}-c`} className={td}>{rs(cpkm(e))}</td>,
+                    <td key={`${n}-c`} className={td}>{rsKm(cpkm(e))}</td>,
                   ];
                 })}
               </tr>
