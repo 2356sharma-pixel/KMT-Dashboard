@@ -261,7 +261,6 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
   shown: number;
   setShown: (f: (n: number) => number) => void;
 }) {
-  const [fixShown, setFixShown] = useState(100);
   const excel = (
     <a href={excelHref} className="inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent">
       Download Excel
@@ -418,37 +417,6 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
         )}
       </Panel>
 
-      <Panel title="KM corrections" sub={`${fixes.length.toLocaleString("en-IN")} fitments whose km was missing or impossible on the bill and was filled by the agreed KM method.`}>
-        {fixes.length === 0 ? (
-          <p className="text-sm text-muted">Every fitment uses the km on its bill.</p>
-        ) : (
-          <>
-            <Table head={["Branch", "Vehicle", "Vehicle model", "Model year", "Fitment", "Bill date", "KM on bill", "KM used", "KM source"]}>
-              {fixes.slice(0, fixShown).map((e) => {
-                const info = index.vehicles[e[E.veh]];
-                return (
-                  <tr key={`${e[E.veh]}-${e[E.n]}`}>
-                    <td className={td}>{br(e[E.branch])}</td>
-                    <td className={`${td} font-medium`}>{info.no}</td>
-                    <td className={td}>{info.model}</td>
-                    <td className={td}>{info.year || "–"}</td>
-                    <td className={td}>{e[E.n]}</td>
-                    <td className={td}>{fmtDay(e[E.day])}</td>
-                    <td className={td}>{km(e[E.bill])}</td>
-                    <td className={td}>{km(e[E.km])}</td>
-                    <td className={td}>{LABELS[e[E.label]]}</td>
-                  </tr>
-                );
-              })}
-            </Table>
-            {fixes.length > fixShown && (
-              <button type="button" onClick={() => setFixShown((n) => n + 200)} className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
-                Show more ({(fixes.length - fixShown).toLocaleString("en-IN")} left)
-              </button>
-            )}
-          </>
-        )}
-      </Panel>
     </>
   );
 }

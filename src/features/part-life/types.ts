@@ -46,9 +46,29 @@ export interface PartFile {
 }
 
 /**
- * Labour lines, not parts (user, 2026-11-16): "O/F" = opening and fitting, "Open & Fitting" / "Opening/Fitting",
- * and "Change" as a whole word (so "GEAR CHANGER FINGER" stays a part). "FIT" also catches typos like "Fittiong".
- * Their km readings still count as odometer evidence; they are just not listed as parts.
+ * Labour, not parts (user, 2026-11-16, ADR-015). Their km readings still count as odometer evidence.
+ * 1. Every line booked as Workshop Maintenance (job work).
+ * 2. Any name with a labour word: O/F, Open/Opening & Fitting, Change(d), Labour, Charge(s), Removal / Installation /
+ *    Refitment / R and R / Replacement, Repair(ing) (not "Repair Kit"), Overhaul, Fitting, Checking, Setting,
+ *    Service / Servicing, General Jobs. Spellings vary in the ERP, so the patterns are loose ("Fittiong", "Removel").
+ * A name with a part number (8+ digits) or a store bin code (e.g. A2-06-F5) is always a part.
  */
-export const isLabour = (spare: string) =>
-  /(^|[^A-Z0-9])O\s*\/\s*F([^A-Z0-9]|$)|OPEN[A-Z]*\s*(&|AND|\/)?\s*FIT|\bCHANGED?\b/i.test(spare);
+export const LABOUR_NATURE = "Workshop Maintenance";
+
+const LABOUR_WORDS = new RegExp(
+  [
+    String.raw`(^|[^A-Z0-9])O\s*\/\s*F([^A-Z0-9]|$)`, // O/F
+    String.raw`OPEN[A-Z]*\s*(&|AND|\/)?\s*FIT`, // Open & Fitting, Opening/Fitting
+    String.raw`\bCHANGED?\b`, // not "Changer"
+    String.raw`LABOU?R`,
+    String.raw`\bCHARGES?\b`,
+    String.raw`REMOV|INSTAL|RE-?\s*FIT|\bR\s*(AND|&)\s*R\b|REPLACEMENT`,
+    String.raw`REPAIR(?!\s*KIT)|OVERHAUL`,
+    String.raw`FITT?I`,
+    String.raw`\bCHECK(ING)?\b|\bSETTING\b|SERVIC|GENERAL\s*JOB`,
+  ].join("|"),
+  "i",
+);
+const STORE_ITEM = /\d{8,}|\b[A-Z]\d-\d{2}-[A-Z]/i;
+
+export const isLabour = (spare: string) => LABOUR_WORDS.test(spare) && !STORE_ITEM.test(spare);

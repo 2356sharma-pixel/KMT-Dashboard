@@ -4,7 +4,7 @@ import { createReadStream, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildKm, dayNumber, LABELS, type Label, partLife } from "@/features/part-life/km";
 import { summarize } from "@/features/part-life/stats";
-import { type Event, isLabour, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
+import { type Event, isLabour, LABOUR_NATURE, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
 import { parseVehicleListing } from "@/features/supervisor/parse";
 import { savePartLife } from "@/services/partLifeStore";
 import { type Cell, eachRow, readRows, text } from "@/utils/excel";
@@ -73,7 +73,8 @@ async function main() {
   const branchId = new Map<string, number>();
   const branches: string[] = [];
   const LV: number[] = [], LS: number[] = [], LT: number[] = [], LB: number[] = [], LR: number[] = [], LA: number[] = [], LBr: number[] = [];
-  const NEED = ["Branch", "Bill Date", "Vehicle", "Vehicle Model", "Spare", "KM Reading", "Rate", "Amt"];
+  const LW: boolean[] = []; // booked as Workshop Maintenance (labour)
+  const NEED = ["Branch", "Bill Date", "Vehicle", "Vehicle Model", "Nature", "Spare", "KM Reading", "Rate", "Amt"];
 
   for (const f of reports) {
     const t0 = Date.now();
@@ -113,6 +114,7 @@ async function main() {
         branches.push(br);
       }
       LBr.push(bi);
+      LW.push(text(v[col.Nature]) === LABOUR_NATURE);
       lines++;
     });
     if (!col) throw new Error(`${f}: header row with "Bill Date" and "Spare" not found.`);
@@ -150,19 +152,17 @@ async function main() {
   for (let s = 0; s < N; ) {
     let e = s;
     while (e < N && LS[bySpare[e]] === LS[bySpare[s]] && LV[bySpare[e]] === LV[bySpare[s]]) e++;
-    const idx = bySpare.slice(s, e);
-    const sp = LS[idx[0]];
+    const sp = LS[bySpare[s]];
+    // labour lines stay in the KM pool above but are never part changes
+    const idx = labour[sp] ? [] : bySpare.slice(s, e).filter((i) => !LW[i]);
+    s = e;
+    if (!idx.length) continue;
     lineCount[sp] += idx.length;
-    if (labour[sp]) {
-      s = e;
-      continue;
-    }
     for (const c of partLife(idx.map((i) => ({ t: LT[i], km: KM[i], bill: LB[i], rate: LR[i] })))) {
       const i = idx[c.line];
       const ev: Event = [LV[i], Math.floor(LT[i]), c.n, KM[i], LAB[i], c.life, c.days, LR[i], LA[i], LB[i], LBr[i]] as Event;
       parts[sp].events.push(ev);
     }
-    s = e;
   }
 
   const kmSplit = Object.fromEntries(LABELS.map((l) => [l, 0])) as Record<Label, number>;
@@ -196,7 +196,7 @@ async function main() {
     kmSplit,
     branches,
     vehicles,
-    parts: parts.filter((p) => !labour[p.id]).map((p) => {
+    parts: parts.filter((p) => p.events.length).map((p) => {
       const s = summarize(p.events, vehicles);
       return {
         id: p.id,
@@ -212,7 +212,7 @@ async function main() {
     }),
     agreedTests,
   };
-  await savePartLife(index, parts.filter((p) => !labour[p.id]));
+  await savePartLife(index, parts.filter((p) => p.events.length));
 
   console.log(`Imported ${N.toLocaleString("en-IN")} lines, ${spareName.length.toLocaleString("en-IN")} parts, ${index.from} to ${index.to}.`);
   console.log("KM source:", Object.entries(kmSplit).map(([k, v]) => `${k} ${v.toLocaleString("en-IN")}`).join(" | "));
