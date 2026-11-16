@@ -41,3 +41,13 @@ Limit: works on localhost only. Supabase (or another hosted store) is required b
 ## ADR-010 Show Sandeep Kumar (GDNI) as a normal supervisor
 Decision: no name aliasing; Sandeep Kumar (GDNI) is shown like any other supervisor. Only Upendra Singh (Gidhani) stays excluded.
 Reason: user's decision (2026-11-15). The original dashboard renamed Sandeep Kumar (GDNI) to Manish Jha (GDNI) because the old Jan–Sep combined report used that name, and hid him as "left the company". The Jan–Oct files only say Sandeep Kumar (GDNI) (Jan 47, Feb 77, Oct 25; combined 150), and the user confirmed Manish Jha appeared only in the old combined report.
+
+## ADR-011 Part Life KM method = the user's km_reading.py
+Decision: missing and impossible KM readings are filled exactly as `../Part Life/km_reading.py` ("the agreed method") does, ported to TypeScript in `src/features/part-life/km.ts`. Its four test cases are the acceptance tests.
+Reason: the user wrote and agreed the method (2026-11-16); the import runs in Node and the PC has no pandas/numpy.
+Port differences (same results): identical (date, km) readings are merged and conflict counts updated after each removal instead of rebuilding the full matrix, because six years of all parts gives thousands of readings per truck.
+
+## ADR-012 Part Life covers every spare name, with Excel download
+Decision: all spare names in the 91158 reports (2021 to Oct 2026), including services and consumables. KM pool uses the Jobsheet Register in `../Part Life/FILE` (user's choice). The dashboard offers a per-part Excel download with the four sheets from the user's method document.
+Reason: user's answers (2026-11-16). There is no Part Number column; part numbers are inside spare names, so one search box matches name or number.
+Storage: one JSON file per spare in the local store (ADR-009), loaded only when that part is selected; an index file lists all parts with their overall averages.

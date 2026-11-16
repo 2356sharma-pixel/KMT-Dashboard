@@ -27,11 +27,10 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [x] TASK-209 Light-mode text contrast below WCAG AA 4.5:1 in the original design: warn #c07f0a on white 3.34, muted #757970 on page bg 3.64, bad #d4523b 4.14, ok #3f8a5a 4.20. Darken those light-mode tokens slightly; dark mode already passes.
 
 ## Phase 3: Part Life
-- [ ] TASK-301 Parser for Vehiclewise Spare Detail files; define "part life" (KM between replacements per vehicle) with user
-- [ ] TASK-302 Tables + service + API
-- [ ] TASK-303 Part Life page following DESIGN.md
-- [ ] TASK-304 Tests + responsive check
-
+- [ ] TASK-301 KM engine: port km_reading.py (ADR-011) + its 4 test cases
+- [ ] TASK-302 Import: stream the six 91158 reports, register + Vehicle Listing from `../Part Life/FILE`, compute KM and life per part, write per-part files
+- [ ] TASK-303 API: part index, part events, Excel download (4 sheets)
+- [ ] TASK-304 Part Life page: part search (name or number) with every part's average life, filters (model, model year, vehicle, date), fitment summary, model+year averages, top 20, life by vehicle
 ## Phase 4: Data update
 - [ ] TASK-401 `POST /api/upload` with secret key, validation, `uploads` log
 - [ ] TASK-402 Sync program for the PC folder: watches `../supervisor`, sends changed master sheet, combined report, Jobsheet Register, Vehicle Listing
