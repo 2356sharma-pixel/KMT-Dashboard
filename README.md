@@ -46,3 +46,4 @@ It needs exactly one each of `master sheet*.xlsx`, `combined report*.xlsx`, `job
 
 ## Troubleshooting
 - **"Jest worker encountered 2 child process exceptions"** on a page: the dev server was left running from an earlier session and its compile helpers crashed. Stop it (close its terminal, or end the `node` process on port 3000) and run `npm run dev` again.
+- **Pages keep reloading by themselves** (stuck on "Loading…"): the `.next` build cache is stale. Stop the dev server, delete the `.next` folder (it is rebuilt automatically; no code or data is lost) and run `npm run dev` again.

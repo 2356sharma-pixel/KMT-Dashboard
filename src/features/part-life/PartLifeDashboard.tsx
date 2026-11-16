@@ -20,7 +20,7 @@ const linkBtn = "w-full truncate text-left font-medium text-accent-text underlin
 
 function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className="-mx-4 overflow-x-auto sm:-mx-5">
+    <div className="overflow-x-auto">
       <table className="min-w-full">
         <thead>
           <tr className="border-b border-line">{head.map((h) => <th key={h} className={th} scope="col">{h}</th>)}</tr>
@@ -170,7 +170,7 @@ export function PartLifeDashboard() {
           </p>
         </header>
 
-        <section className={`${panel} sticky top-0 z-20`} aria-label="Filters">
+        <section className={`${panel} z-20 lg:sticky lg:top-0`} aria-label="Filters">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold">Filters</h2>
             {anyFilter && (
