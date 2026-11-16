@@ -1,0 +1,38 @@
+import type { NextRequest } from "next/server";
+import { partLifeWorkbook } from "@/features/part-life/excel";
+import { filtersFromQuery } from "@/features/part-life/filters";
+import { filterEvents, fmtDay, summarize } from "@/features/part-life/stats";
+import { loadPart, loadPartLifeIndex } from "@/services/partLifeStore";
+
+export async function GET(req: NextRequest, ctx: RouteContext<"/api/part-life/[id]/excel">) {
+  const { id } = await ctx.params;
+  let filters;
+  try {
+    filters = filtersFromQuery(req.nextUrl.searchParams);
+  } catch (e) {
+    return Response.json({ error: (e as Error).message }, { status: 400 });
+  }
+  const [index, part] = await Promise.all([loadPartLifeIndex(), /^\d+$/.test(id) ? loadPart(Number(id)) : null]);
+  if (!index || !part) return Response.json({ error: "That part was not found." }, { status: 404 });
+
+  const events = filterEvents(part.events, index.vehicles, filters);
+  const text =
+    [
+      filters.model && `model ${filters.model}`,
+      filters.year && `model year ${filters.year}`,
+      filters.vehicle && `vehicle ${filters.vehicle}`,
+      filters.from != null && `from ${fmtDay(filters.from)}`,
+      filters.to != null && `to ${fmtDay(filters.to)}`,
+    ]
+      .filter(Boolean)
+      .join(", ") || "none";
+  const body = await partLifeWorkbook(part.name, summarize(events, index.vehicles), index.vehicles, text);
+  const file = `Part life - ${part.name.replace(/[^\w .()-]+/g, " ").trim().slice(0, 80)}.xlsx`;
+  return new Response(new Uint8Array(body), {
+    headers: {
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="${file}"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

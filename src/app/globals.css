@@ -10,6 +10,7 @@
   --accent: #5f806b;
   --accent-text: #4a6b57;
   --accent-soft: rgba(95, 128, 107, 0.15);
+  --bad: #b34532;
   --line: rgba(20, 22, 20, 0.07);
   --font: "Inter", "Geist", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
@@ -24,6 +25,7 @@
     --accent: #b9e17f;
     --accent-text: #b9e17f;
     --accent-soft: rgba(185, 225, 127, 0.15);
+    --bad: #f29a86;
     --line: rgba(255, 255, 255, 0.09);
   }
 }
@@ -37,6 +39,7 @@
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+  --color-bad: var(--bad);
   --color-line: var(--line);
   --font-sans: var(--font);
 }

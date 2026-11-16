@@ -1,0 +1,213 @@
+// Imports Part Life: every 91158 Spare Detail report in a folder + FILE/Jobsheet Register + FILE/Vehicle Listing.
+// Usage: npm run import:part-life [-- <folder>]   (default: ../Part Life). Takes a few minutes for six years.
+import { createReadStream, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { buildKm, dayNumber, LABELS, type Label, partLife } from "@/features/part-life/km";
+import { summarize } from "@/features/part-life/stats";
+import type { Event, PartFile, PartLifeIndex, Vehicle } from "@/features/part-life/types";
+import { parseVehicleListing } from "@/features/supervisor/parse";
+import { savePartLife } from "@/services/partLifeStore";
+import { type Cell, eachRow, readRows, text } from "@/utils/excel";
+
+// The four agreed cases from km_reading.py (TESTS).
+const AGREED: Array<[string, string, number, Label]> = [
+  ["3399RJ47GA", "2026-08-02 12:50:19", 375497, "BILL"],
+  ["3665RJ47GA", "2021-12-02", 85839, "SAME-DAY"],
+  ["1995RJ47GA", "2021-01-08 11:40:00", 148529, "ESTIMATED"],
+  ["2335RJ47GA", "2025-09-05 17:43:00", 315115, "CORRECTED"],
+];
+
+const dir = path.resolve(process.argv[2] ?? path.join(process.cwd(), "..", "Part Life"));
+const fileDir = path.join(dir, "FILE");
+
+function pick(folder: string, label: string, re: RegExp) {
+  const hits = readdirSync(folder).filter((f) => re.test(f) && !f.startsWith("~$"));
+  if (hits.length !== 1) throw new Error(`Expected exactly one ${label} in ${folder}, found ${hits.length ? hits.join(", ") : "none"}.`);
+  return path.join(folder, hits[0]);
+}
+
+/** Number from a cell; NaN when blank or not a number. */
+const numOrNaN = (c: Cell) => {
+  if (typeof c === "number") return c;
+  const s = text(c).replace(/,/g, "");
+  return s === "" ? NaN : Number(s);
+};
+
+function headerMap(row: Cell[], need: string[], where: string) {
+  const idx: Record<string, number> = {};
+  for (const h of need) {
+    idx[h] = row.findIndex((c) => text(c) === h);
+    if (idx[h] < 0) throw new Error(`${where}: column "${h}" not found in the header row.`);
+  }
+  return idx;
+}
+
+async function main() {
+  const started = Date.now();
+  const reports = readdirSync(dir).filter((f) => /^91158.*\.xlsx$/i.test(f) && !f.startsWith("~$")).sort();
+  if (!reports.length) throw new Error(`No 91158 Spare Detail reports (91158*.xlsx) in ${dir}.`);
+  const registerFile = pick(fileDir, "Jobsheet Register (jobsheet register*.xlsx)", /^jobsheet register.*\.xlsx$/i);
+  const listingFile = pick(fileDir, "Vehicle Listing (vehicle listing*.xlsx)", /^vehicle listing.*\.xlsx$/i);
+
+  // ---- vehicles and register readings
+  const listing = parseVehicleListing(await readRows(readFileSync(listingFile)));
+  const regRows = await readRows(readFileSync(registerFile));
+  const regAt = regRows.findIndex((r) => r.some((c) => text(c) === "Km Reading") && r.some((c) => text(c) === "Vehicle No"));
+  if (regAt < 0) throw new Error("Jobsheet Register: header row with \"Vehicle No\" and \"Km Reading\" not found.");
+  const rc = headerMap(regRows[regAt], ["Vehicle No", "In Date", "Km Reading"], "Jobsheet Register");
+  const jobs = new Map<string, Array<{ t: number; k: number }>>();
+  for (const r of regRows.slice(regAt + 1)) {
+    const no = text(r[rc["Vehicle No"]]);
+    const d = r[rc["In Date"]];
+    const k = numOrNaN(r[rc["Km Reading"]]);
+    if (!no || !(d instanceof Date) || !(k > 0)) continue;
+    (jobs.get(no) ?? jobs.set(no, []).get(no)!).push({ t: dayNumber(d), k });
+  }
+
+  // ---- every spare line, column by column
+  const vehId = new Map<string, number>();
+  const veh: Array<{ no: string; model: string; branch: string }> = [];
+  const spareId = new Map<string, number>();
+  const spareName: string[] = [];
+  const LV: number[] = [], LS: number[] = [], LT: number[] = [], LB: number[] = [], LR: number[] = [], LA: number[] = [];
+  const NEED = ["Branch", "Bill Date", "Vehicle", "Vehicle Model", "Spare", "KM Reading", "Rate", "Amt"];
+
+  for (const f of reports) {
+    const t0 = Date.now();
+    let col: Record<string, number> | null = null;
+    let lines = 0;
+    await eachRow(createReadStream(path.join(dir, f)), (v) => {
+      if (!col) {
+        if (v.some((c) => text(c) === "Spare") && v.some((c) => text(c) === "Bill Date")) col = headerMap(v, NEED, f);
+        return;
+      }
+      const no = text(v[col.Vehicle]);
+      const spare = text(v[col.Spare]);
+      const d = v[col["Bill Date"]];
+      if (!no || !spare || !(d instanceof Date)) return; // title, group and subtotal rows
+      let vi = vehId.get(no);
+      if (vi === undefined) {
+        vehId.set(no, (vi = veh.length));
+        veh.push({ no, model: "", branch: "" });
+      }
+      veh[vi].model = text(v[col["Vehicle Model"]]) || veh[vi].model;
+      veh[vi].branch = text(v[col.Branch]) || veh[vi].branch;
+      let si = spareId.get(spare);
+      if (si === undefined) {
+        spareId.set(spare, (si = spareName.length));
+        spareName.push(spare);
+      }
+      LV.push(vi);
+      LS.push(si);
+      LT.push(dayNumber(d));
+      LB.push(numOrNaN(v[col["KM Reading"]]));
+      LR.push(numOrNaN(v[col.Rate]) || 0);
+      LA.push(numOrNaN(v[col.Amt]) || 0);
+      lines++;
+    });
+    if (!col) throw new Error(`${f}: header row with "Bill Date" and "Spare" not found.`);
+    console.log(`Read ${f}: ${lines.toLocaleString("en-IN")} lines in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  }
+  const N = LV.length;
+
+  // ---- KM for every line, truck by truck (km_reading.build_km)
+  const byVeh = Array.from({ length: N }, (_, i) => i).sort((a, b) => LV[a] - LV[b] || LT[a] - LT[b] || a - b);
+  const KM = new Float64Array(N).fill(NaN);
+  const LAB = new Uint8Array(N);
+  for (let s = 0; s < N; ) {
+    let e = s;
+    while (e < N && LV[byVeh[e]] === LV[byVeh[s]]) e++;
+    const idx = byVeh.slice(s, e);
+    const res = buildKm(idx.map((i) => ({ t: LT[i], bill: LB[i] })), jobs.get(veh[LV[idx[0]]].no) ?? []);
+    idx.forEach((i, p) => {
+      KM[i] = res.km[p];
+      LAB[i] = LABELS.indexOf(res.label[p]);
+    });
+    s = e;
+  }
+  console.log(`KM worked out for ${veh.length.toLocaleString("en-IN")} trucks`);
+
+  const vehicles: Vehicle[] = veh.map((v) => {
+    const l = listing.get(v.no);
+    return { no: v.no, model: l?.model || v.model, year: l?.year ?? "", branch: v.branch };
+  });
+
+  // ---- changes and life, part by part, truck by truck (km_reading.part_life)
+  const bySpare = byVeh.slice().sort((a, b) => LS[a] - LS[b] || LV[a] - LV[b] || LT[a] - LT[b] || a - b);
+  const parts: PartFile[] = spareName.map((name, id) => ({ id, name, events: [] }));
+  const lineCount = new Array<number>(spareName.length).fill(0);
+  for (let s = 0; s < N; ) {
+    let e = s;
+    while (e < N && LS[bySpare[e]] === LS[bySpare[s]] && LV[bySpare[e]] === LV[bySpare[s]]) e++;
+    const idx = bySpare.slice(s, e);
+    const sp = LS[idx[0]];
+    lineCount[sp] += idx.length;
+    for (const c of partLife(idx.map((i) => ({ t: LT[i], km: KM[i], bill: LB[i], rate: LR[i] })))) {
+      const i = idx[c.line];
+      const ev: Event = [LV[i], Math.floor(LT[i]), c.n, KM[i], LAB[i], c.life, c.days, LR[i], LA[i], LB[i]] as Event;
+      parts[sp].events.push(ev);
+    }
+    s = e;
+  }
+
+  const kmSplit = Object.fromEntries(LABELS.map((l) => [l, 0])) as Record<Label, number>;
+  LAB.forEach((l) => kmSplit[LABELS[l]]++);
+
+  const agreedTests = AGREED.map(([vehicle, when, wantKm, wantLabel]) => {
+    const t = dayNumber(new Date(`${when.replace(" ", "T")}Z`));
+    const vi = vehId.get(vehicle);
+    let best = -1;
+    if (vi !== undefined) {
+      for (let i = 0; i < N; i++) {
+        if (LV[i] !== vi || Math.floor(LT[i]) !== Math.floor(t)) continue;
+        if (best < 0 || Math.abs(LT[i] - t) < Math.abs(LT[best] - t)) best = i;
+      }
+    }
+    return {
+      vehicle, when, wantKm, wantLabel,
+      gotKm: best >= 0 && Number.isFinite(KM[best]) ? KM[best] : null,
+      gotLabel: best >= 0 ? LABELS[LAB[best]] : null,
+    };
+  });
+
+  const days = LT.reduce((m, t) => [Math.min(m[0], t), Math.max(m[1], t)], [Infinity, -Infinity]);
+  const iso = (d: number) => new Date(Math.floor(d) * 86400000).toISOString().slice(0, 10);
+  const index: PartLifeIndex = {
+    updatedAt: new Date().toISOString(),
+    sources: [...reports, path.join("FILE", path.basename(registerFile)), path.join("FILE", path.basename(listingFile))],
+    from: iso(days[0]),
+    to: iso(days[1]),
+    labels: [...LABELS],
+    kmSplit,
+    vehicles,
+    parts: parts.map((p) => {
+      const s = summarize(p.events, vehicles);
+      return {
+        id: p.id,
+        name: p.name,
+        partNo: (p.name.match(/\d{8,}/g) ?? []).join(", "),
+        lines: lineCount[p.id],
+        vehicles: s.vehicles,
+        changes: s.changes,
+        avgFirst: s.avgFirst,
+        avgAfter: s.avgAfter,
+        costPerKm: s.costPerKm,
+      };
+    }),
+    agreedTests,
+  };
+  await savePartLife(index, parts);
+
+  console.log(`Imported ${N.toLocaleString("en-IN")} lines, ${spareName.length.toLocaleString("en-IN")} parts, ${index.from} to ${index.to}.`);
+  console.log("KM source:", Object.entries(kmSplit).map(([k, v]) => `${k} ${v.toLocaleString("en-IN")}`).join(" | "));
+  for (const a of agreedTests) {
+    const pass = a.gotKm === a.wantKm && a.gotLabel === a.wantLabel;
+    console.log(`${pass ? "PASS" : "FAIL"} ${a.vehicle} ${a.when}: expected ${a.wantKm} ${a.wantLabel}, got ${a.gotKm} ${a.gotLabel}`);
+  }
+  console.log(`Done in ${((Date.now() - started) / 60000).toFixed(1)} min.`);
+}
+
+main().catch((e: Error) => {
+  console.error(`Import failed: ${e.message}`);
+  process.exit(1);
+});

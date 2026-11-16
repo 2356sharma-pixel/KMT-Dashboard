@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 // One entry per dashboard; a later dashboard is one more line here.
-const PAGES = [
+const PAGES: Array<{ href: string; label: string; soon?: boolean }> = [
   { href: "/supervisor", label: "Supervisor Performance" },
-  { href: "/part-life", label: "Part Life", soon: true },
+  { href: "/part-life", label: "Part Life" },
 ];
 
 function Links() {
