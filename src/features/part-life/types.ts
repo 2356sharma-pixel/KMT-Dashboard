@@ -63,7 +63,8 @@ const LABOUR_WORDS = new RegExp(
     String.raw`LABOU?R`,
     String.raw`\bCHARGES?\b`,
     String.raw`REMOV|INSTAL|RE-?\s*FIT|\bR\s*(AND|&)\s*R\b|REPLACEMENT`,
-    String.raw`REPAIR(?!\s*KIT)|OVERHAUL`,
+    String.raw`REPAIR(?!\s*KIT)|OVER\s*HAUL`,
+    String.raw`\bFLT\b`, // outside repair jobs, e.g. "TURBO FLT (HOLSET)"
     String.raw`FITT?I`,
     String.raw`\bCHECK(ING)?\b|\bSETTING\b|SERVIC|GENERAL\s*JOB`,
     String.raw`ACC?ID[EA]NT`, // accident repair / accident vehicle repair (any spelling)
@@ -72,4 +73,31 @@ const LABOUR_WORDS = new RegExp(
 );
 const STORE_ITEM = /\d{8,}|\b[A-Z]\d-\d{2}-[A-Z]/i;
 
-export const isLabour = (spare: string) => LABOUR_WORDS.test(spare) && !STORE_ITEM.test(spare);
+/** Names the user marked "L" (labour / not a part) in PART NAME LIST.xlsx, 2026-11-16. Exact names. */
+const MARKED_LABOUR = new Set([
+  "(18%) (O- RING)",
+  "(Air Dryer Repair Kit 3/78)",
+  "(CROSS)",
+  "(MINDA DDU CART 25001)",
+  "(ULV IT TOP COVER KIT)",
+  "@.075% TCS ON PART",
+  "Aari Blade",
+  "Accessories",
+  "Clutch Over hauling",
+  "FUEL PUMP BS3 FLT (BOSCH)",
+  "FUEL PUMP BS4 AJ FLT (BOSCH)",
+  "FUEL PUMP BS4 MAHINDRA FLT (BOSCH)",
+  "FUEL PUMP BS4 UMB FLT (CUMMINS)",
+  "FUEL PUMP BS6 AJ FLT (BOSCH)",
+  "Hub Rear Sim open",
+  "STEERING BOX FLT (RANE)",
+  "STEERING BOX FLT (ZF)",
+  "STEERING PUMP FLT (RANE )",
+  "STEERING PUMP FLT(ZF)",
+  "STEERING PUMP MAHINDRA FLT (ZF)",
+  "TURBO FLT (HOLSET)",
+  "TURBO FLT(TEL)",
+].map((n) => n.toUpperCase()));
+
+export const isLabour = (spare: string) =>
+  MARKED_LABOUR.has(spare.toUpperCase()) || (LABOUR_WORDS.test(spare) && !STORE_ITEM.test(spare));
