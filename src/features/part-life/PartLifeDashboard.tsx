@@ -654,8 +654,6 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         {openFit != null && <FitmentVehicles n={openFit} s={s} index={index} onClose={() => setOpenFit(null)} onLedger={setLedgerVeh} />}
       </Panel>
 
-      <EarlyFailures s={s} index={index} onLedger={setLedgerVeh} />
-
       <Panel title="Average life by vehicle model and model year" sub="Life in km. Only positive lives are counted.">
         <Table head={["Vehicle model", "Model year", "Vehicles", "Avg first life", "Avg life after change", "Changes counted", ...fits.slice(1).map((n) => `Avg ${ordinal(n).toLowerCase()} life`)]}>
           {s.modelYear.map((m) => (
@@ -751,6 +749,8 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         )}
       </Panel>
 
+
+      <EarlyFailures s={s} index={index} onLedger={setLedgerVeh} />
     </>
   );
 }
