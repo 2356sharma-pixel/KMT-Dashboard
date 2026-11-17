@@ -335,7 +335,7 @@ function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSum
 }
 
 /** Every vehicle that reached fitment n, longest life first; lives not counted in the averages are marked. */
-function FitmentVehicles({ n, s, index, onClose }: { n: number; s: Summary; index: PartLifeIndex; onClose: () => void }) {
+function FitmentVehicles({ n, s, index, onClose, onLedger }: { n: number; s: Summary; index: PartLifeIndex; onClose: () => void; onLedger: (veh: number) => void }) {
   const rows = s.byVehicle
     .map((v) => v.changes.find((c) => c[E.n] === n))
     .filter((e): e is Event => !!e)
@@ -359,7 +359,7 @@ function FitmentVehicles({ n, s, index, onClose }: { n: number; s: Summary; inde
             const bad = cpkm(e) == null;
             return (
               <tr key={e[E.veh]}>
-                <td className={`${td} font-medium`}>{info.no}</td>
+                <td className={`${td} font-medium`}><button type="button" onClick={() => onLedger(e[E.veh])} className={linkBtn} title="Open this vehicle's ledger">{info.no}</button></td>
                 <td className={td}>{info.model}</td>
                 <td className={td}>{info.year || "–"}</td>
                 <td className={td}>{index.branches?.[e[E.branch]] ?? "–"}</td>
@@ -377,6 +377,73 @@ function FitmentVehicles({ n, s, index, onClose }: { n: number; s: Summary; inde
   );
 }
 
+/** One vehicle's history of the selected part: every fitment top to bottom, with totals. */
+function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: string; s: Summary; index: PartLifeIndex; onClose: () => void }) {
+  const v = s.byVehicle.find((x) => x.veh === veh);
+  const info = index.vehicles[veh];
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    close.current?.focus();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [onClose]);
+  if (!v) return null;
+  const after = v.changes.filter((c) => c[E.n] >= 2).map(cpkm).filter((x): x is number => x != null && x > 0);
+  const avgCpkm = after.length ? after.reduce((a, b) => a + b, 0) / after.length : null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <section role="dialog" aria-modal="true" aria-labelledby="ledger-title" className="w-full max-w-5xl rounded-3xl bg-card p-4 shadow-[0_12px_32px_rgba(20,25,20,.25)] sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 id="ledger-title" className="text-lg font-semibold">{info.no} · {info.model || "–"} · {info.year || "–"}</h2>
+            <p className="mt-0.5 text-sm text-muted">{name}</p>
+          </div>
+          <button ref={close} type="button" onClick={onClose} className="min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
+            Close
+          </button>
+        </div>
+        <div className="mt-4">
+          <Table head={["#", "Bill date", "Branch", "KM reading", "KM source", "Life (km)", "Days run", "Rate", "CPKM"]}>
+            {v.changes.map((c) => {
+              const bad = c[E.life] != null && c[E.life]! <= 0;
+              return (
+                <tr key={c[E.n]}>
+                  <td className={td}>{c[E.n]}</td>
+                  <td className={td}>{fmtDay(c[E.day])}</td>
+                  <td className={td}>{index.branches?.[c[E.branch]] ?? "–"}</td>
+                  <td className={td}>{km(c[E.km])}</td>
+                  <td className={`${td} ${LABELS[c[E.label]] === "BILL" ? "" : "text-muted"}`}>{LABELS[c[E.label]] === "BILL" ? "Bill" : LABELS[c[E.label]].toLowerCase()}</td>
+                  <td className={`${td} ${bad ? "font-semibold text-bad" : ""}`}>{km(c[E.life])}</td>
+                  <td className={td}>{c[E.days] ?? "–"}</td>
+                  <td className={td}>{rs(c[E.rate])}</td>
+                  <td className={td}>{rsKm(cpkm(c))}</td>
+                </tr>
+              );
+            })}
+          </Table>
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            ["Fitments", String(v.fitments)],
+            ["Changes", String(v.fitments - 1)],
+            ["Km covered (2nd onwards)", `${km(v.totalKm)} km`],
+            ["Total cost (sum of rates)", rs(v.totalAmt)],
+            ["Avg life after change", `${km(v.avgAfter)} km`],
+            ["Avg CPKM (2nd onwards)", rsKm(avgCpkm)],
+          ].map(([k, val]) => (
+            <div key={k} className="rounded-2xl bg-card2 p-3">
+              <dt className="text-xs text-muted">{k}</dt>
+              <dd className="mt-0.5 font-semibold tabular-nums">{val}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-xs text-muted">Dates follow the date filter; life is always measured from this vehicle's previous fitment. Red = life of 0 or less, left out of averages.</p>
+      </section>
+    </div>
+  );
+}
+
 function PartDetail({ name, s, index, excelHref, shown, setShown }: {
   name: string;
   s: Summary;
@@ -386,6 +453,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
   setShown: (f: (n: number) => number) => void;
 }) {
   const [openFit, setOpenFit] = useState<number | null>(null);
+  const [ledgerVeh, setLedgerVeh] = useState<number | null>(null);
   const excel = (
     <a href={excelHref} className="inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent">
       Download Excel
@@ -458,7 +526,8 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
             </tr>
           ))}
         </Table>
-        {openFit != null && <FitmentVehicles n={openFit} s={s} index={index} onClose={() => setOpenFit(null)} />}
+        {ledgerVeh != null && <VehicleLedger veh={ledgerVeh} name={name} s={s} index={index} onClose={() => setLedgerVeh(null)} />}
+        {openFit != null && <FitmentVehicles n={openFit} s={s} index={index} onClose={() => setOpenFit(null)} onLedger={setLedgerVeh} />}
       </Panel>
 
       <Panel title="Average life by vehicle model and model year" sub="Life in km. Only positive lives are counted.">
@@ -491,7 +560,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
               <tr key={v.veh}>
                 <td className={td}>{i + 1}</td>
                 <td className={td}>{br(v.branch)}</td>
-                <td className={`${td} font-medium`}>{info.no}</td>
+                <td className={`${td} font-medium`}><button type="button" onClick={() => setLedgerVeh(v.veh)} className={linkBtn} title="Open this vehicle's ledger">{info.no}</button></td>
                 <td className={td}>{info.model}</td>
                 <td className={td}>{info.year || "–"}</td>
                 <td className={td}>{v.fitments}</td>
@@ -528,7 +597,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
             return (
               <tr key={v.veh}>
                 <td className={td}>{br(v.branch)}</td>
-                <td className={`${td} font-medium`}>{info.no}</td>
+                <td className={`${td} font-medium`}><button type="button" onClick={() => setLedgerVeh(v.veh)} className={linkBtn} title="Open this vehicle's ledger">{info.no}</button></td>
                 <td className={td}>{info.model}</td>
                 <td className={td}>{info.year || "–"}</td>
                 {fits.flatMap((n) => {
