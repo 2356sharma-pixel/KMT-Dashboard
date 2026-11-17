@@ -240,7 +240,7 @@ export function PartLifeDashboard() {
           </Panel>
         )}
 
-        {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={excelHref(detail.p.id)} shown={shown} setShown={setShown} />}
+        {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={excelHref(detail.p.id)} shown={shown} setShown={setShown} pickedVehicles={vehicles} />}
 
         <p className="pb-4 text-xs text-muted">KM source across all lines: {split}. Missing and impossible readings are filled with the agreed KM method (km_reading.py, all parts of the truck).</p>
       </div>
@@ -377,31 +377,34 @@ function FitmentVehicles({ n, s, index, onClose, onLedger }: { n: number; s: Sum
   );
 }
 
-/** One vehicle's history of the selected part: every fitment top to bottom, with totals. */
-function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: string; s: Summary; index: PartLifeIndex; onClose: () => void }) {
+/** One vehicle's history of the selected part: every fitment top to bottom, with totals. Pop-up, or inline when `inline`. */
+function VehicleLedger({ veh, name, s, index, onClose, inline = false }: { veh: number; name: string; s: Summary; index: PartLifeIndex; onClose?: () => void; inline?: boolean }) {
   const v = s.byVehicle.find((x) => x.veh === veh);
   const info = index.vehicles[veh];
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    if (inline || !onClose) return;
     close.current?.focus();
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
-  }, [onClose]);
+  }, [onClose, inline]);
   if (!v) return null;
   const after = v.changes.filter((c) => c[E.n] >= 2).map(cpkm).filter((x): x is number => x != null && x > 0);
   const avgCpkm = after.length ? after.reduce((a, b) => a + b, 0) / after.length : null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section role="dialog" aria-modal="true" aria-labelledby="ledger-title" className="w-full max-w-5xl rounded-3xl bg-card p-4 shadow-[0_12px_32px_rgba(20,25,20,.25)] sm:p-6">
+  const title = `${info.no} · ${info.model || "–"} · ${info.year || "–"}`;
+  const body = (
+    <>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 id="ledger-title" className="text-lg font-semibold">{info.no} · {info.model || "–"} · {info.year || "–"}</h2>
+            <h2 className="text-lg font-semibold">{inline ? `Ledger: ${title}` : title}</h2>
             <p className="mt-0.5 text-sm text-muted">{name}</p>
           </div>
-          <button ref={close} type="button" onClick={onClose} className="min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
-            Close
-          </button>
+          {!inline && (
+            <button ref={close} type="button" onClick={onClose} className="min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
+              Close
+            </button>
+          )}
         </div>
         <div className="mt-4">
           <Table head={["#", "Bill date", "Branch", "KM reading", "KM source", "Life (km)", "Days run", "Rate", "CPKM"]}>
@@ -439,13 +442,24 @@ function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: st
           ))}
         </dl>
         <p className="mt-3 text-xs text-muted">Dates follow the date filter; life is always measured from this vehicle's previous fitment. Red = life of 0 or less, left out of averages.</p>
+    </>
+  );
+  if (inline) return <section className={panel} aria-label={`Ledger ${info.no}`}>{body}</section>;
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+      <section role="dialog" aria-modal="true" aria-label={`Ledger ${title}`} className="w-full max-w-5xl rounded-3xl bg-card p-4 shadow-[0_12px_32px_rgba(20,25,20,.25)] sm:p-6">
+        {body}
       </section>
     </div>
   );
 }
 
-function PartDetail({ name, s, index, excelHref, shown, setShown }: {
+const PIN_MAX = 10;
+
+function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles }: {
   name: string;
+  /** vehicle numbers chosen in the Vehicle no. filter: their ledgers show at the top */
+  pickedVehicles: string[];
   s: Summary;
   index: PartLifeIndex;
   excelHref: string;
@@ -454,6 +468,8 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
 }) {
   const [openFit, setOpenFit] = useState<number | null>(null);
   const [ledgerVeh, setLedgerVeh] = useState<number | null>(null);
+  const picked = new Set(pickedVehicles);
+  const pinned = s.byVehicle.filter((v) => picked.has(index.vehicles[v.veh].no)).slice(0, PIN_MAX);
   const excel = (
     <a href={excelHref} className="inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent">
       Download Excel
@@ -496,6 +512,17 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
         <Kpi label="Changes counted" value={all.vehicles.toLocaleString("en-IN")} note="2nd fitment onwards" />
         <Kpi label="KM filled" value={fixes.length.toLocaleString("en-IN")} note="Missing or impossible km, filled by the KM method" />
       </div>
+
+      {pinned.map((v) => (
+        <VehicleLedger key={v.veh} veh={v.veh} name={name} s={s} index={index} inline />
+      ))}
+      {pickedVehicles.length > pinned.length && (
+        <p className="text-xs text-muted">
+          {pickedVehicles.length > PIN_MAX && pinned.length === PIN_MAX
+            ? `Showing the ledgers of the first ${PIN_MAX} chosen vehicles; click any other vehicle number below to see its ledger.`
+            : "Some chosen vehicles have no change of this part in the selected dates."}
+        </p>
+      )}
 
       <Panel
         title="Average life at every fitment"
