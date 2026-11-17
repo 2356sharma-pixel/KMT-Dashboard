@@ -68,3 +68,7 @@ Decision (user, 2026-11-16): not parts, and no part life: every line booked as W
 Decision: Part Life lists only the items in `../Part Life/FILE/Stock Summary Statement [4184].xlsx` (store items issued to vehicles, 01-01-2021 to 31-10-2026). Part name = its Name; part number = its Code, plus Alias values that look like numbers. 91158 spare lines are matched to an item by name, ignoring case, spacing and punctuation; several spellings of one item merge into one part. Names that are not store items (outside purchases, job work) are not listed; their km readings still feed the KM pool. Workshop Maintenance lines are never part changes; the user's "L" names stay excluded.
 Reason: user (2026-11-16): "from this file you can take part name and part number at the same time; this list is only of those items which were issued to vehicle", and chose "only stock items". Example: 278609145810 = REDUCER HOSE BS3/4 A1-04-K3, whose name carries no number.
 Supersedes the name-word labour rules of ADR-015 for listing (they remain in the code for reference).
+
+## ADR-018 Back to the same-day double-entry rule
+Decision: ADR-017 (GDS/GGS + JS within 2 days) is withdrawn. As in km_reading.py, lines of the same part on the same vehicle on the same day count as one change; the line with a real km reading wins, then the higher rate.
+Reason: user (2026-11-17): "do as we are doing previously".
