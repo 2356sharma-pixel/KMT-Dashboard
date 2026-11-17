@@ -334,6 +334,49 @@ function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSum
   );
 }
 
+/** Every vehicle that reached fitment n, longest life first; lives not counted in the averages are marked. */
+function FitmentVehicles({ n, s, index, onClose }: { n: number; s: Summary; index: PartLifeIndex; onClose: () => void }) {
+  const rows = s.byVehicle
+    .map((v) => v.changes.find((c) => c[E.n] === n))
+    .filter((e): e is Event => !!e)
+    .sort((a, b) => (b[E.life] ?? -Infinity) - (a[E.life] ?? -Infinity));
+  const counted = rows.filter((e) => cpkm(e) != null).length;
+  return (
+    <div className="mt-4 rounded-2xl border border-line p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">
+          Vehicles at {ordinal(n)} LIFE: {counted.toLocaleString("en-IN")} counted
+          {rows.length > counted ? ` (+${(rows.length - counted).toLocaleString("en-IN")} with life 0 or less / no km, not counted)` : ""}
+        </h3>
+        <button type="button" onClick={onClose} className="min-h-11 rounded-xl px-3 text-sm text-accent-text hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
+          Close
+        </button>
+      </div>
+      <div className="mt-2 max-h-[28rem] overflow-y-auto">
+        <Table head={["Vehicle", "Vehicle model", "Model year", "Branch", "Bill date", "KM reading", "Life (km)", "Rate", "CPKM"]}>
+          {rows.map((e) => {
+            const info = index.vehicles[e[E.veh]];
+            const bad = cpkm(e) == null;
+            return (
+              <tr key={e[E.veh]}>
+                <td className={`${td} font-medium`}>{info.no}</td>
+                <td className={td}>{info.model}</td>
+                <td className={td}>{info.year || "–"}</td>
+                <td className={td}>{index.branches?.[e[E.branch]] ?? "–"}</td>
+                <td className={td}>{fmtDay(e[E.day])}</td>
+                <td className={td}>{km(e[E.km])}</td>
+                <td className={`${td} ${bad ? "font-semibold text-bad" : ""}`}>{km(e[E.life])}</td>
+                <td className={td}>{rs(e[E.rate])}</td>
+                <td className={td}>{rsKm(cpkm(e))}</td>
+              </tr>
+            );
+          })}
+        </Table>
+      </div>
+    </div>
+  );
+}
+
 function PartDetail({ name, s, index, excelHref, shown, setShown }: {
   name: string;
   s: Summary;
@@ -342,6 +385,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
   shown: number;
   setShown: (f: (n: number) => number) => void;
 }) {
+  const [openFit, setOpenFit] = useState<number | null>(null);
   const excel = (
     <a href={excelHref} className="inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent">
       Download Excel
@@ -387,12 +431,25 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
 
       <Panel
         title="Average life at every fitment"
-        sub={`All ${s.vehicles.toLocaleString("en-IN")} vehicles. First life = km reading at the first fitment. Second life = second km reading minus first, and so on. Only positive lives are counted.`}
+        sub={`All ${s.vehicles.toLocaleString("en-IN")} vehicles. First life = km reading at the first fitment. Second life = second km reading minus first, and so on. Only positive lives are counted. Click a fitment to see its vehicles.`}
       >
         <Table head={["Fitment", "Vehicles reaching it", "Average life (km)", "Total km covered", "Avg cost / km (Rs.)", "Share of fleet"]}>
           {s.fitments.map((f) => (
             <tr key={f.fitment} className={f.fitment === "ALL" ? "font-semibold" : ""}>
-              <td className={td}>{f.fitment === "ALL" ? "ALL CHANGES (2ND ONWARDS)" : `${ordinal(f.fitment)} LIFE`}</td>
+              <td className={td}>
+                {f.fitment === "ALL" ? (
+                  "ALL CHANGES (2ND ONWARDS)"
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setOpenFit(openFit === f.fitment ? null : (f.fitment as number))}
+                    aria-expanded={openFit === f.fitment}
+                    className={linkBtn}
+                  >
+                    {openFit === f.fitment ? "▾" : "▸"} {ordinal(f.fitment)} LIFE
+                  </button>
+                )}
+              </td>
               <td className={td}>{f.vehicles.toLocaleString("en-IN")}</td>
               <td className={td}>{km(f.avgLife)}</td>
               <td className={td}>{km(f.totalKm)}</td>
@@ -401,6 +458,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
             </tr>
           ))}
         </Table>
+        {openFit != null && <FitmentVehicles n={openFit} s={s} index={index} onClose={() => setOpenFit(null)} />}
       </Panel>
 
       <Panel title="Average life by vehicle model and model year" sub="Life in km. Only positive lives are counted.">
