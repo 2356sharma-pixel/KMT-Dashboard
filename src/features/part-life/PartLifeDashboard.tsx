@@ -444,6 +444,109 @@ function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: st
   );
 }
 
+/** Horizontal bars, one series: value at the tip, hover/focus tooltip per bar. Rounded end, square at the baseline. */
+function BarChart({ title, sub, rows, unit = "km" }: { title: string; sub?: string; rows: Array<{ label: string; value: number; tip: string }>; unit?: string }) {
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <section className={panel} aria-label={title}>
+      <h2 className="text-base font-semibold">{title}</h2>
+      {sub && <p className="mt-0.5 text-xs text-muted">{sub}</p>}
+      {rows.length === 0 ? (
+        <p className="mt-3 text-sm text-muted">Nothing to chart for these filters.</p>
+      ) : (
+        <ul className="mt-3 flex flex-col gap-1.5">
+          {rows.map((r) => (
+            <li key={r.label} className="group relative grid grid-cols-[minmax(6rem,11rem)_1fr] items-center gap-2 text-xs" tabIndex={0} aria-label={`${r.label}: ${Math.round(r.value).toLocaleString("en-IN")} ${unit}. ${r.tip}`}>
+              <span className="truncate text-muted" title={r.label}>{r.label}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="h-5 rounded-r bg-accent transition-opacity group-hover:opacity-80 group-focus:opacity-80" style={{ width: `${Math.max((r.value / max) * 85, 0.5)}%` }} />
+                <span className="shrink-0 tabular-nums text-fg">{Math.round(r.value).toLocaleString("en-IN")}</span>
+              </span>
+              <span role="tooltip" className="pointer-events-none absolute left-[min(11rem,40%)] top-full z-20 mt-1 hidden whitespace-nowrap rounded-xl border border-line bg-card px-3 py-2 text-xs text-fg shadow-[0_8px_24px_rgba(20,25,20,.18)] group-hover:block group-focus:block">
+                <strong className="block tabular-nums">{Math.round(r.value).toLocaleString("en-IN")} {unit}</strong>
+                <span className="text-muted">{r.label} · {r.tip}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Average life per fitment and per model + year for the selected part. */
+function LifeCharts({ s }: { s: Summary }) {
+  const fit = s.fitments
+    .filter((f) => f.fitment !== "ALL" && f.avgLife != null)
+    .map((f) => ({ label: `${ordinal(f.fitment as number)} LIFE`, value: f.avgLife!, tip: `${f.vehicles.toLocaleString("en-IN")} vehicles` }));
+  const my = s.modelYear
+    .filter((m) => m.avgAfter != null && m.changesCounted > 0)
+    .sort((a, b) => b.changesCounted - a.changesCounted)
+    .slice(0, 12)
+    .sort((a, b) => b.avgAfter! - a.avgAfter!)
+    .map((m) => ({ label: `${m.model || "–"} · ${m.year || "–"}`, value: m.avgAfter!, tip: `${m.vehicles} vehicles, ${m.changesCounted} changes` }));
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <BarChart title="Average life by fitment" sub="Km. First life counts from 0 km." rows={fit} />
+      <BarChart title="Average life after change by model and year" sub="Km, 2nd fitment onwards. The 12 groups with the most changes, longest life first." rows={my} />
+    </div>
+  );
+}
+
+const EARLY_SHARE = 0.5; // early failure = life below half the part's average life after change
+
+/** Changes (2nd fitment onwards) that lasted less than half the average life after change, shortest share first. */
+function EarlyFailures({ s, index, onLedger }: { s: Summary; index: PartLifeIndex; onLedger: (veh: number) => void }) {
+  const avg = s.fitments[s.fitments.length - 1].avgLife;
+  const [limit, setLimit] = useState(100);
+  if (!avg) return null;
+  const rows = s.byVehicle
+    .flatMap((v) => v.changes)
+    .filter((e) => e[E.n] >= 2 && cpkm(e) != null && e[E.life]! < avg * EARLY_SHARE)
+    .sort((a, b) => a[E.life]! - b[E.life]!);
+  return (
+    <Panel
+      title={`Early failures: ${rows.length.toLocaleString("en-IN")}`}
+      sub={`Changes (2nd fitment onwards) that lasted less than ${Math.round(EARLY_SHARE * 100)}% of this part's average life after change (${km(avg)} km), shortest first. Click a vehicle to see its ledger.`}
+    >
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted">No early failures for these filters.</p>
+      ) : (
+        <>
+          <div className="max-h-[32rem] overflow-y-auto">
+            <Table head={["Vehicle", "Vehicle model", "Model year", "Branch", "Fitment", "Bill date", "Life (km)", "% of average", "Rate", "CPKM"]}>
+              {rows.slice(0, limit).map((e) => {
+                const info = index.vehicles[e[E.veh]];
+                return (
+                  <tr key={`${e[E.veh]}-${e[E.n]}`}>
+                    <td className={`${td} font-medium`}>
+                      <button type="button" onClick={() => onLedger(e[E.veh])} className={linkBtn} title="Open this vehicle's ledger">{info.no}</button>
+                    </td>
+                    <td className={td}>{info.model}</td>
+                    <td className={td}>{info.year || "–"}</td>
+                    <td className={td}>{index.branches?.[e[E.branch]] ?? "–"}</td>
+                    <td className={td}>{ordinal(e[E.n])}</td>
+                    <td className={td}>{fmtDay(e[E.day])}</td>
+                    <td className={td}>{km(e[E.life])}</td>
+                    <td className={td}>{pct(e[E.life]! / avg)}</td>
+                    <td className={td}>{rs(e[E.rate])}</td>
+                    <td className={td}>{rsKm(cpkm(e))}</td>
+                  </tr>
+                );
+              })}
+            </Table>
+          </div>
+          {rows.length > limit && (
+            <button type="button" onClick={() => setLimit((n) => n + 200)} className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
+              Show more ({(rows.length - limit).toLocaleString("en-IN")} left)
+            </button>
+          )}
+        </>
+      )}
+    </Panel>
+  );
+}
+
 function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles }: {
   name: string;
   /** vehicle numbers chosen in the Vehicle no. filter: shown as ledger buttons on the fitment table */
@@ -501,6 +604,8 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         <Kpi label="KM filled" value={fixes.length.toLocaleString("en-IN")} note="Missing or impossible km, filled by the KM method" />
       </div>
 
+      <LifeCharts s={s} />
+
       <Panel
         title="Average life at every fitment"
         sub={`All ${s.vehicles.toLocaleString("en-IN")} vehicles. First life = km reading at the first fitment. Second life = second km reading minus first, and so on. Only positive lives are counted. Click a fitment to see its vehicles.`}
@@ -548,6 +653,8 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         {ledgerVeh != null && <VehicleLedger veh={ledgerVeh} name={name} s={s} index={index} onClose={() => setLedgerVeh(null)} />}
         {openFit != null && <FitmentVehicles n={openFit} s={s} index={index} onClose={() => setOpenFit(null)} onLedger={setLedgerVeh} />}
       </Panel>
+
+      <EarlyFailures s={s} index={index} onLedger={setLedgerVeh} />
 
       <Panel title="Average life by vehicle model and model year" sub="Life in km. Only positive lives are counted.">
         <Table head={["Vehicle model", "Model year", "Vehicles", "Avg first life", "Avg life after change", "Changes counted", ...fits.slice(1).map((n) => `Avg ${ordinal(n).toLowerCase()} life`)]}>
