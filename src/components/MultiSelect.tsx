@@ -49,6 +49,13 @@ export function MultiSelect({
     };
   }, [open]);
 
+  // Deselecting anything (untick, ×, Clear, or "Clear all" outside) empties the search box.
+  const [prevSelected, setPrevSelected] = useState(selected);
+  if (prevSelected !== selected) {
+    setPrevSelected(selected);
+    if (selected.length < prevSelected.length) setQ("");
+  }
+
   const chosen = useMemo(() => new Set(selected), [selected]);
   // Order never changes while ticking, so the list stays where the user is; picks show as tags above it.
   const matches = useMemo(() => {
