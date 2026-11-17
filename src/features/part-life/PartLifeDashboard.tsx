@@ -252,17 +252,14 @@ const COLS: Array<[SortKey, string]> = [
 ];
 const PAGE = 200;
 
-/** Every part with its whole-fleet averages: search, sort by any column, 200 rows at a time. */
+/** Every part with its whole-fleet averages: sort by any column, 200 rows at a time. */
 function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSummary) => void }) {
-  const [q, setQ] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "changes", desc: true });
   const [limit, setLimit] = useState(PAGE);
 
   const list = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    const hit = s ? parts.filter((p) => p.name.toLowerCase().includes(s) || p.partNo.includes(s)) : parts.slice();
     const { key, desc } = sort;
-    return hit.sort((a, b) => {
+    return parts.slice().sort((a, b) => {
       const x = a[key];
       const y = b[key];
       // blanks always last
@@ -271,7 +268,7 @@ function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSum
       const c = typeof x === "string" ? x.localeCompare(String(y)) : x - (y as number);
       return desc ? -c : c;
     });
-  }, [parts, q, sort]);
+  }, [parts, sort]);
 
   const sortBy = (key: SortKey) => {
     setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== "name" && key !== "partNo" }));
@@ -283,15 +280,6 @@ function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSum
       title="All parts"
       sub={`All ${parts.length.toLocaleString("en-IN")} parts, whole fleet, every date. Click a part to see its details with the vehicle and date filters applied; click a column heading to sort.`}
     >
-      <label className="block text-xs text-muted" htmlFor="all-parts-search">Search part name or number</label>
-      <input
-        id="all-parts-search"
-        type="search"
-        value={q}
-        onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }}
-        placeholder="e.g. clutch plate or 272425200267"
-        className={`${field} mt-1 max-w-md`}
-      />
       <p className="mt-2 text-xs text-muted" aria-live="polite">
         {list.length.toLocaleString("en-IN")} {list.length === 1 ? "part" : "parts"}
         {list.length > limit ? `, showing the first ${limit.toLocaleString("en-IN")}` : ""}
@@ -328,7 +316,6 @@ function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSum
             </tbody>
           </table>
         </div>
-        {list.length === 0 && <p className="py-4 text-sm text-muted">No part matches “{q}”. Try fewer letters or part of the number.</p>}
       </div>
       {list.length > limit && (
         <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="mt-3 min-h-11 rounded-xl border border-line px-4 text-sm hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent">
