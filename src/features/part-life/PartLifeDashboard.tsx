@@ -198,7 +198,7 @@ export function PartLifeDashboard() {
           </div>
           <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
             <MultiSelect label="Part name" options={opts.names} selected={names} onChange={setNames} allText="Choose parts" placeholder="Type part name or number" />
-            <MultiSelect label="Part number" options={opts.nos} selected={nos} onChange={setNos} allText="Choose numbers" placeholder="Type number or part name" />
+            <MultiSelect label="Part number" options={opts.nos} selected={nos} onChange={setNos} allText="Choose numbers" placeholder="Type number or part name" numbersMatchValueOnly />
             <MultiSelect label="Vehicle model" options={vehOpts.models} selected={models} onChange={(v) => { setModels(v); setYears([]); setVehicles([]); }} />
             <MultiSelect label="Model year" options={vehOpts.years} selected={years} onChange={(v) => { setYears(v); setVehicles([]); }} />
             <MultiSelect label="Vehicle no." options={vehOpts.vehicles} selected={vehicles} onChange={setVehicles} />

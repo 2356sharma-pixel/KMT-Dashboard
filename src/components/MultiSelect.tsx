@@ -20,6 +20,7 @@ export function MultiSelect({
   onChange,
   allText = "All",
   placeholder,
+  numbersMatchValueOnly = false,
 }: {
   label: string;
   options: Option[];
@@ -27,6 +28,8 @@ export function MultiSelect({
   onChange: (next: string[]) => void;
   allText?: string;
   placeholder?: string;
+  /** a typed word without letters (a number) matches only the value, not the hint */
+  numbersMatchValueOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -53,12 +56,13 @@ export function MultiSelect({
     if (!s) return options;
     const words = s.split(/\s+/);
     const hit = options.filter((o) => {
-      const text = `${valueOf(o)} ${hintOf(o)}`.toLowerCase();
-      return words.every((w) => text.includes(w));
+      const value = valueOf(o).toLowerCase();
+      const text = `${value} ${hintOf(o)}`.toLowerCase();
+      return words.every((w) => (numbersMatchValueOnly && !/[a-z]/.test(w) ? value : text).includes(w));
     });
     const starts = (o: Option) => (valueOf(o).toLowerCase().startsWith(s) ? 0 : 1);
     return hit.sort((a, b) => starts(a) - starts(b)); // stable: otherwise keeps the given order
-  }, [options, q]);
+  }, [options, q, numbersMatchValueOnly]);
 
   const toggle = (o: string) => onChange(chosen.has(o) ? selected.filter((x) => x !== o) : [...selected, o]);
   const summary = selected.length === 0 ? allText : selected.length === 1 ? selected[0] : `${selected.length} selected`;
