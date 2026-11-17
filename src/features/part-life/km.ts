@@ -228,8 +228,8 @@ export interface LifeLine {
 
 /** A double entry = the same part issued manually (GDS / GGS bill) and through a jobsheet (JS bill) within this many days. */
 export const DOUBLE_ENTRY_DAYS = 2;
-const isManual = (b?: string) => /^G[DG]S-/i.test(b ?? ""); // GDS (Gidhani) and GGS (Gurgaon) manual issue
-const isJobsheet = (b?: string) => /^JS\//i.test(b ?? "");
+export const isManual = (b?: string) => /^G[DG]S-/i.test(b ?? ""); // GDS (Gidhani) and GGS (Gurgaon) manual issue
+export const isJobsheet = (b?: string) => /^JS\//i.test(b ?? "");
 
 export interface Change {
   /** index into the input lines */

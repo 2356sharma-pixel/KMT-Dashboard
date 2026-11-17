@@ -2,7 +2,7 @@
 // Usage: npm run import:part-life [-- <folder>]   (default: ../Part Life). Takes a few minutes for six years.
 import { createReadStream, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { buildKm, dayNumber, LABELS, type Label, partLife } from "@/features/part-life/km";
+import { buildKm, dayNumber, isJobsheet, isManual, LABELS, type Label, partLife } from "@/features/part-life/km";
 import { summarize } from "@/features/part-life/stats";
 import { nameKey, parseStockSummary } from "@/features/part-life/stock";
 import { type Event, isMarkedLabour, LABOUR_NATURE, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
@@ -79,7 +79,7 @@ async function main() {
   const branches: string[] = [];
   const LV: number[] = [], LS: number[] = [], LT: number[] = [], LB: number[] = [], LR: number[] = [], LA: number[] = [], LBr: number[] = [];
   const LW: boolean[] = []; // booked as Workshop Maintenance (labour)
-  const LBN: string[] = []; // Bill No
+  const LBN: string[] = []; // bill type only: "GDS-" (manual), "JS/" (jobsheet) or "" — full Bill No for 3M lines runs out of memory
   const NEED = ["Branch", "Bill Date", "Bill No", "Vehicle", "Vehicle Model", "Nature", "Spare", "KM Reading", "Rate", "Amt"];
 
   for (const f of reports) {
@@ -121,7 +121,8 @@ async function main() {
       }
       LBr.push(bi);
       LW.push(text(v[col.Nature]) === LABOUR_NATURE);
-      LBN.push(text(v[col["Bill No"]]));
+      const billNo = text(v[col["Bill No"]]);
+      LBN.push(isManual(billNo) ? "GDS-" : isJobsheet(billNo) ? "JS/" : "");
       lines++;
     });
     if (!col) throw new Error(`${f}: header row with "Bill Date" and "Spare" not found.`);
