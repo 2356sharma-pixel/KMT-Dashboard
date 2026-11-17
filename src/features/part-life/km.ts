@@ -222,14 +222,7 @@ export interface LifeLine {
   /** KM on the bill (to prefer lines with a real reading on a double entry) */
   bill: number;
   rate: number;
-  /** Bill No, e.g. "JS/GID/GID/2024-2025/25429" (jobsheet issue) or "GDS-25-26/08779" (manual issue) */
-  billNo?: string;
 }
-
-/** A double entry = the same part issued manually (GDS / GGS bill) and through a jobsheet (JS bill) within this many days. */
-export const DOUBLE_ENTRY_DAYS = 2;
-const isManual = (b?: string) => /^G[DG]S-/i.test(b ?? ""); // GDS (Gidhani) and GGS (Gurgaon) manual issue
-const isJobsheet = (b?: string) => /^JS\//i.test(b ?? "");
 
 export interface Change {
   /** index into the input lines */
@@ -242,32 +235,27 @@ export interface Change {
 }
 
 /**
- * Changes of ONE part on ONE truck (km_reading.part_life, double-entry rule from the user 2026-11-16, ADR-017):
- * a GDS / GGS (manual issue) line and a JS (jobsheet issue) line on the same day or up to 2 days apart are one change;
- * of the pair, the line with a real km reading wins, then the higher rate. Every other line is its own change.
- * Returns the counted changes in date order.
+ * Changes of ONE part on ONE truck (km_reading.part_life). Same-day double entries count as one change:
+ * the line with a real km reading wins, then the higher rate. Returns the counted changes in date order;
+ * every other line of that day is a duplicate.
  */
 export function partLife(lines: LifeLine[]): Change[] {
   const ok = (l: LifeLine) => (Number.isFinite(l.bill) && l.bill > 0 ? 1 : 0);
-  const order = lines.map((_, i) => i).sort((a, b) => lines[a].t - lines[b].t || a - b);
-  const paired = new Set<number>();
-  const dropped = new Set<number>();
-  for (const g of order) {
-    if (!isManual(lines[g].billNo)) continue;
-    let best = -1;
-    for (const j of order) {
-      if (paired.has(j) || !isJobsheet(lines[j].billNo)) continue;
-      if (Math.abs(Math.floor(lines[j].t) - Math.floor(lines[g].t)) > DOUBLE_ENTRY_DAYS) continue;
-      if (best < 0 || Math.abs(lines[j].t - lines[g].t) < Math.abs(lines[best].t - lines[g].t)) best = j;
-    }
-    if (best < 0) continue;
-    paired.add(g);
-    paired.add(best);
-    const [A, B] = [lines[g], lines[best]];
-    const keepG = ok(A) - ok(B) || A.rate - B.rate || B.t - A.t; // > 0: keep the GDS line
-    dropped.add(keepG > 0 ? best : g);
+  const order = lines
+    .map((_, i) => i)
+    .sort((a, b) => {
+      const A = lines[a];
+      const B = lines[b];
+      return Math.floor(A.t) - Math.floor(B.t) || ok(B) - ok(A) || B.rate - A.rate || A.t - B.t || a - b;
+    });
+  const firsts: number[] = [];
+  let lastDay = NaN;
+  for (const i of order) {
+    const d = Math.floor(lines[i].t);
+    if (d !== lastDay) firsts.push(i);
+    lastDay = d;
   }
-  const firsts = order.filter((i) => !dropped.has(i));
+  firsts.sort((a, b) => lines[a].t - lines[b].t || a - b);
 
   const out: Change[] = [];
   let prevKm = NaN;
