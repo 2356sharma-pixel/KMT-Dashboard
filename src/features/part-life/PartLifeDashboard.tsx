@@ -240,7 +240,7 @@ export function PartLifeDashboard() {
           </Panel>
         )}
 
-        {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={excelHref(detail.p.id)} shown={shown} setShown={setShown} />}
+        {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={excelHref(detail.p.id)} shown={shown} setShown={setShown} pickedVehicles={vehicles} />}
 
         <p className="pb-4 text-xs text-muted">KM source across all lines: {split}. Missing and impossible readings are filled with the agreed KM method (km_reading.py, all parts of the truck).</p>
       </div>
@@ -444,8 +444,10 @@ function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: st
   );
 }
 
-function PartDetail({ name, s, index, excelHref, shown, setShown }: {
+function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles }: {
   name: string;
+  /** vehicle numbers chosen in the Vehicle no. filter: shown as ledger buttons on the fitment table */
+  pickedVehicles: string[];
   s: Summary;
   index: PartLifeIndex;
   excelHref: string;
@@ -454,6 +456,8 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
 }) {
   const [openFit, setOpenFit] = useState<number | null>(null);
   const [ledgerVeh, setLedgerVeh] = useState<number | null>(null);
+  const picked = new Set(pickedVehicles);
+  const pickedRows = s.byVehicle.filter((v) => picked.has(index.vehicles[v.veh].no));
   const excel = (
     <a href={excelHref} className="inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent">
       Download Excel
@@ -501,6 +505,21 @@ function PartDetail({ name, s, index, excelHref, shown, setShown }: {
         title="Average life at every fitment"
         sub={`All ${s.vehicles.toLocaleString("en-IN")} vehicles. First life = km reading at the first fitment. Second life = second km reading minus first, and so on. Only positive lives are counted. Click a fitment to see its vehicles.`}
       >
+        {pickedRows.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-muted">Ledger:</span>
+            {pickedRows.map((v) => (
+              <button
+                key={v.veh}
+                type="button"
+                onClick={() => setLedgerVeh(v.veh)}
+                className="inline-flex min-h-9 items-center rounded-full bg-accent-soft px-3 text-sm font-medium text-accent-text hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {index.vehicles[v.veh].no}
+              </button>
+            ))}
+          </div>
+        )}
         <Table head={["Fitment", "Vehicles reaching it", "Average life (km)", "Total km covered", "Avg cost / km (Rs.)", "Share of fleet"]}>
           {s.fitments.map((f) => (
             <tr key={f.fitment} className={f.fitment === "ALL" ? "font-semibold" : ""}>
