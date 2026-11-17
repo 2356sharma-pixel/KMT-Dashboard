@@ -90,9 +90,6 @@ export function PartLifeDashboard() {
 
   const opts = useMemo(() => {
     if (!index) return null;
-    const vs = index.vehicles;
-    const inModel = vs.filter((v) => !models.length || models.includes(v.model));
-    const inYear = inModel.filter((v) => !years.length || years.includes(v.year));
     const namesByNo = new Map<string, string[]>();
     for (const p of index.parts) for (const n of partNos(p)) (namesByNo.get(n) ?? namesByNo.set(n, []).get(n)!).push(p.name);
     return {
@@ -102,11 +99,8 @@ export function PartLifeDashboard() {
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((p) => ({ value: p.name, hint: p.partNo ? `Part no. ${p.partNo}` : "" })),
       nos: uniq(index.parts.flatMap(partNos)).map((n) => ({ value: n, hint: namesByNo.get(n)?.join(" · ") })),
-      models: uniq(vs.map((v) => v.model).filter(Boolean)),
-      years: uniq(inModel.map((v) => v.year).filter(Boolean)),
-      vehicles: uniq(inYear.map((v) => v.no)),
     };
-  }, [index, models, years]);
+  }, [index]);
 
   // parts chosen by name or by part number
   const selected = useMemo(() => {
@@ -115,6 +109,20 @@ export function PartLifeDashboard() {
     const noSet = new Set(nos);
     return index.parts.filter((p) => nameSet.has(p.name) || partNos(p).some((n) => noSet.has(n)));
   }, [index, names, nos]);
+
+  // Model, year and vehicle choices: only vehicles where a selected part was changed (all vehicles when none is chosen).
+  const vehOpts = useMemo(() => {
+    if (!index) return { models: [], years: [], vehicles: [] };
+    const ids = new Set(selected.flatMap((p) => loaded[p.id]?.events.map((e) => e[E.veh]) ?? []));
+    const vs = ids.size ? [...ids].map((i) => index.vehicles[i]) : index.vehicles;
+    const inModel = vs.filter((v) => !models.length || models.includes(v.model));
+    const inYear = inModel.filter((v) => !years.length || years.includes(v.year));
+    return {
+      models: uniq(vs.map((v) => v.model).filter(Boolean)),
+      years: uniq(inModel.map((v) => v.year).filter(Boolean)),
+      vehicles: uniq(inYear.map((v) => v.no)),
+    };
+  }, [index, selected, loaded, models, years]);
 
   useEffect(() => {
     for (const p of selected) {
@@ -191,9 +199,9 @@ export function PartLifeDashboard() {
           <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
             <MultiSelect label="Part name" options={opts.names} selected={names} onChange={setNames} allText="Choose parts" placeholder="Type part name or number" />
             <MultiSelect label="Part number" options={opts.nos} selected={nos} onChange={setNos} allText="Choose numbers" placeholder="Type number or part name" />
-            <MultiSelect label="Vehicle model" options={opts.models} selected={models} onChange={(v) => { setModels(v); setYears([]); setVehicles([]); }} />
-            <MultiSelect label="Model year" options={opts.years} selected={years} onChange={(v) => { setYears(v); setVehicles([]); }} />
-            <MultiSelect label="Vehicle no." options={opts.vehicles} selected={vehicles} onChange={setVehicles} />
+            <MultiSelect label="Vehicle model" options={vehOpts.models} selected={models} onChange={(v) => { setModels(v); setYears([]); setVehicles([]); }} />
+            <MultiSelect label="Model year" options={vehOpts.years} selected={years} onChange={(v) => { setYears(v); setVehicles([]); }} />
+            <MultiSelect label="Vehicle no." options={vehOpts.vehicles} selected={vehicles} onChange={setVehicles} />
             <label className="text-xs text-muted">From date
               <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={`${field} mt-1`} />
             </label>
