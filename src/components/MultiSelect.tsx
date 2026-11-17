@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-const SHOW = 200; // options rendered at once; typing narrows the rest
 
 /** An option: its value, plus an optional hint shown under it and searched too (e.g. a part's number). */
 export type Option = string | { value: string; hint?: string };
@@ -97,7 +96,7 @@ export function MultiSelect({
             )}
           </div>
           <ul role="listbox" aria-multiselectable="true" aria-label={label} className="mt-2 max-h-72 overflow-y-auto">
-            {matches.slice(0, SHOW).map((o) => {
+            {matches.map((o) => {
               const v = valueOf(o);
               const hint = hintOf(o);
               return (
@@ -114,7 +113,7 @@ export function MultiSelect({
             })}
           </ul>
           {matches.length === 0 && <p className="px-2 py-3 text-sm">Nothing matches “{q}”.</p>}
-          {matches.length > SHOW && <p className="px-2 pt-2">Showing {SHOW} of {matches.length.toLocaleString("en-IN")}. Type to narrow.</p>}
+          {matches.length > 0 && <p className="px-2 pt-2">{matches.length.toLocaleString("en-IN")} {matches.length === 1 ? "item" : "items"}</p>}
           {selected.length > 0 && (
             <ul aria-label={`Selected ${label.toLowerCase()}`} className="mt-2 flex max-h-24 flex-wrap gap-1 overflow-y-auto border-t border-line pt-2">
               {selected.map((o) => (
