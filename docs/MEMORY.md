@@ -40,7 +40,7 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 - Jan–Oct combined report: ORM pending and breakdowns do not equal the sum of the monthly reports (snapshot values); jobs, red, >3 days do. The page's data check lists the differences.
 - Original dashboard HTML converted to `public/legacy/supervisor.html` without its embedded data; it fetches `/api/supervisor`.
 
-- Part Life uses the Supervisor Performance style (section rail `SectionRail.tsx`, header badges, 2nd KPI card highlighted via `.kpis`); its theme key `supDashTheme` is shared with the Supervisor page. Ancillary page UI is untouched by request.
+- Part Life uses the Supervisor Performance style (section rail `SectionRail.tsx`, header badges, 2nd KPI card highlighted via `.kpis`); its theme key `supDashTheme` is shared with the Supervisor page. On 2026-11-18 the user asked for the Ancillary page in the same style too: `public/legacy/ancillary.html` now has the same palette, left rail (its tabs), header badges, Filters card and highlighted 2nd KPI card, with the same theme key.
 - After editing `globals.css` the dev server sometimes keeps serving old CSS on Windows: stop it, delete `.next`, restart.
 
 ## Known Issues
