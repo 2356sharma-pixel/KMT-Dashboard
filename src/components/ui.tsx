@@ -4,7 +4,7 @@ export const rs = (x: number | null | undefined) => (x == null || !Number.isFini
 export const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 export const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 
-export const panel = "rounded-3xl bg-card p-4 shadow-[0_1px_2px_rgba(20,25,20,.04),0_12px_32px_rgba(20,25,20,.06)] sm:p-5";
+export const panel = "rounded-3xl border border-line bg-card p-4 shadow-[var(--shadow)] sm:p-5";
 export const th = "whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-muted";
 export const td = "whitespace-nowrap px-3 py-2 text-sm tabular-nums";
 export const field = "min-h-11 w-full rounded-xl border border-line bg-card2 px-3 text-sm text-fg focus-visible:outline-2 focus-visible:outline-accent";
@@ -23,9 +23,9 @@ export function Table({ head, children }: { head: string[]; children: React.Reac
   );
 }
 
-export function Panel({ title, sub, action, children }: { title: string; sub?: string; action?: React.ReactNode; children: React.ReactNode }) {
+export function Panel({ title, sub, action, children, id }: { title: string; sub?: string; action?: React.ReactNode; children: React.ReactNode; id?: string }) {
   return (
-    <section className={panel} aria-label={title}>
+    <section id={id} className={`${panel} scroll-mt-4`} aria-label={title}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold">{title}</h2>
@@ -38,12 +38,20 @@ export function Panel({ title, sub, action, children }: { title: string; sub?: s
   );
 }
 
-export function Kpi({ label, value, note }: { label: string; value: string; note?: string }) {
+/** Headline card in the Supervisor page's style; inside a `kpis` grid the second card is the highlighted one. */
+export function Kpi({ label, value, note, icon }: { label: string; value: string; note?: string; icon?: React.ReactNode }) {
   return (
-    <div className={panel}>
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-      {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
+    <div className="min-w-0 rounded-[22px] border border-line bg-card p-4 shadow-[var(--shadow)]">
+      <p className="kpi-l flex items-center justify-between gap-1.5 text-[12.5px] text-muted">
+        {label}
+        {icon && (
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="kpi-ic size-8 flex-none rounded-full bg-card2 p-[7px] stroke-fg [fill:none] [stroke-width:1.7] [stroke-linecap:round] [stroke-linejoin:round]">
+            {icon}
+          </svg>
+        )}
+      </p>
+      <p className="mt-2 text-[22px] font-semibold leading-tight tracking-[-0.6px] tabular-nums sm:text-[27px]">{value}</p>
+      {note && <p className="kpi-n mt-0.5 text-xs text-muted">{note}</p>}
     </div>
   );
 }

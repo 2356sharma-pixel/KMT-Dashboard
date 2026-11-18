@@ -12,11 +12,17 @@
   --accent-soft: rgba(95, 128, 107, 0.15);
   --bad: #b34532;
   --line: rgba(20, 22, 20, 0.07);
+  --ink: #141614;
+  --ink-text: #ffffff;
+  --hero1: #6a8d76;
+  --hero2: #46644f;
+  --shadow: 0 1px 2px rgba(20, 25, 20, 0.04), 0 12px 32px rgba(20, 25, 20, 0.06);
   --font: "Inter", "Geist", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* Dark: from the system setting unless the page's theme button chose light, or whenever it chose dark. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #080808;
     --card: #141414;
     --card2: #1e1e1e;
@@ -27,7 +33,29 @@
     --accent-soft: rgba(185, 225, 127, 0.15);
     --bad: #f29a86;
     --line: rgba(255, 255, 255, 0.09);
+    --ink: #f3f3f3;
+    --ink-text: #0a0a0a;
+    --hero1: #c4e78d;
+    --hero2: #9fcf66;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px rgba(0, 0, 0, 0.5);
   }
+}
+:root[data-theme="dark"] {
+  --bg: #080808;
+  --card: #141414;
+  --card2: #1e1e1e;
+  --fg: #f3f3f3;
+  --muted: #8e8e8e;
+  --accent: #b9e17f;
+  --accent-text: #b9e17f;
+  --accent-soft: rgba(185, 225, 127, 0.15);
+  --bad: #f29a86;
+  --line: rgba(255, 255, 255, 0.09);
+  --ink: #f3f3f3;
+  --ink-text: #0a0a0a;
+  --hero1: #c4e78d;
+  --hero2: #9fcf66;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px rgba(0, 0, 0, 0.5);
 }
 
 @theme inline {
@@ -41,6 +69,8 @@
   --color-accent-soft: var(--accent-soft);
   --color-bad: var(--bad);
   --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-text: var(--ink-text);
   --font-sans: var(--font);
 }
 
@@ -48,4 +78,45 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
+}
+
+/* Supervisor-style headline cards: the second card is the highlighted one (as on the Supervisor page). */
+.kpis > :nth-child(2) {
+  background: linear-gradient(135deg, var(--hero1), var(--hero2));
+  border-color: transparent;
+  color: #fff;
+}
+.kpis > :nth-child(2) .kpi-l {
+  color: rgba(255, 255, 255, 0.82);
+}
+.kpis > :nth-child(2) .kpi-ic {
+  background: rgba(255, 255, 255, 0.2);
+  stroke: #fff;
+}
+.kpis > :nth-child(2) .kpi-n {
+  color: #e4f5e8;
+}
+:root[data-theme="dark"] .kpis > :nth-child(2),
+:root[data-theme="dark"] .kpis > :nth-child(2) .kpi-n {
+  color: #10150a;
+}
+:root[data-theme="dark"] .kpis > :nth-child(2) .kpi-l {
+  color: rgba(16, 21, 10, 0.72);
+}
+:root[data-theme="dark"] .kpis > :nth-child(2) .kpi-ic {
+  background: rgba(16, 21, 10, 0.12);
+  stroke: #10150a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kpis > :nth-child(2),
+  :root:not([data-theme="light"]) .kpis > :nth-child(2) .kpi-n {
+    color: #10150a;
+  }
+  :root:not([data-theme="light"]) .kpis > :nth-child(2) .kpi-l {
+    color: rgba(16, 21, 10, 0.72);
+  }
+  :root:not([data-theme="light"]) .kpis > :nth-child(2) .kpi-ic {
+    background: rgba(16, 21, 10, 0.12);
+    stroke: #10150a;
+  }
 }

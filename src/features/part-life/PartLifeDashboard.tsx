@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MultiSelect } from "@/components/MultiSelect";
+import { MoonIcon, type RailItem, SectionRail, SunIcon, useTheme } from "@/components/SectionRail";
 import { BarChart, field, Kpi, linkBtn, panel, Panel, pct, rs, Table, td, th, uniq } from "@/components/ui";
 import { LABELS } from "./km";
 import { cpkm, dayOf, filterEvents, fmtDay, ordinal, summarize, type Summary } from "./stats";
@@ -13,7 +14,23 @@ const rsKm = (x: number | null | undefined) =>
   x == null || !Number.isFinite(x) ? "–" : `₹${x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(x) < 1 ? 4 : 2 })}`;
 const partNos = (p: PartSummary) => (p.partNo ? p.partNo.split(", ") : []);
 
+const BADGE = "inline-flex items-center gap-[9px] rounded-full border border-line bg-card px-4 py-2.5 text-[13px] text-fg shadow-[var(--shadow)]";
+const RAIL_BASE: RailItem[] = [
+  { id: "top", label: "Dashboard", icon: <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></> },
+  { id: "filters", label: "Filters", icon: <path d="M4 5h16l-6 8v5l-4 2v-7z" /> },
+  { id: "parts", label: "Parts", icon: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /> },
+];
+const RAIL_DETAIL: RailItem[] = [
+  { id: "overview", label: "Overview", icon: <><path d="M5 19a9 9 0 1 1 14 0" /><path d="M12 14l4-4" /></> },
+  { id: "fitments", label: "Fitments", icon: <path d="M5 20V10M12 20V4M19 20v-7" /> },
+  { id: "model-year", label: "Model & year", icon: <><path d="M3 16V8h11v8M14 11h4l3 3v2h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></> },
+  { id: "top20", label: "Top 20 vehicles", icon: <path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a2 2 0 002 4M16 6h3a2 2 0 01-2 4M12 13v4M9 20h6M10 17h4" /> },
+  { id: "life-by-vehicle", label: "Life by vehicle", icon: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v16" /></> },
+  { id: "early-failures", label: "Early failures", icon: <><path d="M12 3l9 16H3z" /><path d="M12 10v4M12 17v.5" /></> },
+];
+
 export function PartLifeDashboard() {
+  const { theme, toggle } = useTheme();
   const [index, setIndex] = useState<PartLifeIndex | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -131,17 +148,32 @@ export function PartLifeDashboard() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 p-4 sm:p-6">
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Part Life</h1>
-          <p className="mt-1 text-sm text-muted">
-            Spare issues {fmtDay(dayOf(index.from))} to {fmtDay(dayOf(index.to))} · {index.parts.length.toLocaleString("en-IN")} parts ·{" "}
-            {index.vehicles.length.toLocaleString("en-IN")} vehicles · Data updated{" "}
-            {new Date(index.updatedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}
-          </p>
+      <div className="mx-auto grid max-w-[1760px] gap-[18px] p-3 sm:p-[18px] lg:grid-cols-[76px_minmax(0,1fr)] lg:items-start">
+        <SectionRail items={detail?.s ? [...RAIL_BASE, ...RAIL_DETAIL] : RAIL_BASE} theme={theme} onToggleTheme={toggle} />
+        <div className="flex min-w-0 flex-col gap-4">
+        <header id="top" className="flex scroll-mt-4 flex-wrap items-center justify-between gap-4 px-1.5 pt-1">
+          <div>
+            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.4px] sm:text-[26px]">Part Life Dashboard</h1>
+            <p className="mt-0.5 text-[13px] text-muted">
+              Store parts issued to vehicles, {index.parts.length.toLocaleString("en-IN")} parts, {index.vehicles.length.toLocaleString("en-IN")} vehicles
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <span className={BADGE}>
+              <i className="size-2 rounded-full bg-accent" aria-hidden="true" />
+              {fmtDay(dayOf(index.from))} – {fmtDay(dayOf(index.to))}
+            </span>
+            <span className={BADGE}>
+              Data updated {new Date(index.updatedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}
+            </span>
+            <button type="button" onClick={toggle} aria-label="Switch between light and dark mode" className={`${BADGE} cursor-pointer hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent`}>
+              {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+              {theme === "dark" ? "Light mode" : "Dark mode"}
+            </button>
+          </div>
         </header>
 
-        <section className={`${panel} z-20 lg:sticky lg:top-0`} aria-label="Filters">
+        <section id="filters" className={`${panel} z-20 scroll-mt-4 lg:sticky lg:top-0`} aria-label="Filters">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold">Filters</h2>
             {anyFilter && (
@@ -168,7 +200,7 @@ export function PartLifeDashboard() {
         {selected.length === 0 ? (
           <AllParts parts={index.parts} onPick={(p) => setNames([p.name])} />
         ) : (
-          <Panel title="Average life by part" sub="Each selected part with the filters applied. Click a part to see its details below.">
+          <Panel id="parts" title="Average life by part" sub="Each selected part with the filters applied. Click a part to see its details below.">
             <Table head={["Part", "Part no.", "Vehicles", "Changes", "Avg first life (km)", "Avg life after change (km)", "Avg cost / km (2nd onwards)", "Flagged"]}>
               {rows.map(({ p, s }) => (
                 <tr key={p.id} className={detail?.p.id === p.id ? "bg-accent-soft" : "hover:bg-card2"}>
@@ -197,6 +229,7 @@ export function PartLifeDashboard() {
         {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={excelHref(detail.p.id)} shown={shown} setShown={setShown} pickedVehicles={vehicles} />}
 
         <p className="pb-4 text-xs text-muted">KM source across all lines: {split}. Missing and impossible readings are filled with the agreed KM method (km_reading.py, all parts of the truck).</p>
+        </div>
       </div>
     </div>
   );
@@ -239,6 +272,7 @@ function AllParts({ parts, onPick }: { parts: PartSummary[]; onPick: (p: PartSum
 
   return (
     <Panel
+      id="parts"
       title="All parts"
       sub={`All ${parts.length.toLocaleString("en-IN")} parts, whole fleet, every date. Click a part to see its details with the vehicle and date filters applied; click a column heading to sort.`}
     >
@@ -430,6 +464,7 @@ function EarlyFailures({ s, index, onLedger }: { s: Summary; index: PartLifeInde
     .sort((a, b) => a[E.life]! - b[E.life]!);
   return (
     <Panel
+      id="early-failures"
       title={`Early failures: ${rows.length.toLocaleString("en-IN")}`}
       sub={`Changes (2nd fitment onwards) that lasted less than ${Math.round(EARLY_SHARE * 100)}% of this part's average life after change (${km(avg)} km), shortest first. Click a vehicle to see its ledger.`}
     >
@@ -519,18 +554,19 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         <h2 className="text-lg font-semibold">{name}</h2>
         {excel}
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-        <Kpi label="Avg first life" value={`${km(s.avgFirst)} km`} note="KM reading at the first fitment" />
-        <Kpi label="Avg life after change" value={`${km(all.avgLife)} km`} note="2nd fitment onwards" />
-        <Kpi label="Avg cost / km" value={rsKm(s.costPerKm)} note="Rate ÷ life, 2nd fitment onwards" />
-        <Kpi label="Vehicles" value={s.vehicles.toLocaleString("en-IN")} />
-        <Kpi label="Changes counted" value={all.vehicles.toLocaleString("en-IN")} note="2nd fitment onwards" />
-        <Kpi label="KM filled" value={fixes.length.toLocaleString("en-IN")} note="Missing or impossible km, filled by the KM method" />
+      <div id="overview" className="kpis grid scroll-mt-4 grid-cols-2 gap-3 lg:grid-cols-6">
+        <Kpi label="Avg first life" value={`${km(s.avgFirst)} km`} note="KM reading at the first fitment" icon={<path d="M4 19h16M6 15l4-8 4 6 4-10" />} />
+        <Kpi label="Avg life after change" value={`${km(all.avgLife)} km`} note="2nd fitment onwards" icon={<><path d="M20 12a8 8 0 1 1-2.3-5.7" /><path d="M20 4v5h-5" /></>} />
+        <Kpi label="Avg cost / km" value={rsKm(s.costPerKm)} note="Rate ÷ life, 2nd fitment onwards" icon={<path d="M7 5h10M7 9h10M7 5c5 0 7 2 7 4s-2 4-7 4l7 6" />} />
+        <Kpi label="Vehicles" value={s.vehicles.toLocaleString("en-IN")} icon={<><path d="M3 16V8h11v8M14 11h4l3 3v2h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></>} />
+        <Kpi label="Changes counted" value={all.vehicles.toLocaleString("en-IN")} note="2nd fitment onwards" icon={<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />} />
+        <Kpi label="KM filled" value={fixes.length.toLocaleString("en-IN")} note="Missing or impossible km, filled by the KM method" icon={<><path d="M5 19a9 9 0 1 1 14 0" /><path d="M12 14l4-4" /></>} />
       </div>
 
       <LifeCharts s={s} />
 
       <Panel
+        id="fitments"
         title="Average life at every fitment"
         sub={`All ${s.vehicles.toLocaleString("en-IN")} vehicles. First life = km reading at the first fitment. Second life = second km reading minus first, and so on. Only positive lives are counted. Click a fitment to see its vehicles.`}
       >
@@ -578,7 +614,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         {openFit != null && <FitmentVehicles n={openFit} s={s} index={index} onClose={() => setOpenFit(null)} onLedger={setLedgerVeh} />}
       </Panel>
 
-      <Panel title="Average life by vehicle model and model year" sub="Life in km. Only positive lives are counted.">
+      <Panel id="model-year" title="Average life by vehicle model and model year" sub="Life in km. Only positive lives are counted.">
         <Table head={["Vehicle model", "Model year", "Vehicles", "Avg first life", "Avg life after change", "Changes counted", ...fits.slice(1).map((n) => `Avg ${ordinal(n).toLowerCase()} life`)]}>
           {s.modelYear.map((m) => (
             <tr key={`${m.model}|${m.year}`}>
@@ -594,7 +630,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         </Table>
       </Panel>
 
-      <Panel title="Top 20 vehicles" sub="Most fitments, then highest total amount. Total amount = sum of the rate of every fitment; avg cost / km = total amount ÷ km covered from the 2nd fitment.">
+      <Panel id="top20" title="Top 20 vehicles" sub="Most fitments, then highest total amount. Total amount = sum of the rate of every fitment; avg cost / km = total amount ÷ km covered from the 2nd fitment.">
         <Table
           head={[
             "Rank", "Branch", "Vehicle", "Vehicle model", "Model year", "Total fitments", "Changes",
@@ -630,7 +666,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         </Table>
       </Panel>
 
-      <Panel title="Life by vehicle" sub="One row per vehicle, fitments side by side. Red = life of 0 or less (left out of averages). A source in brackets means the km was filled by the KM method.">
+      <Panel id="life-by-vehicle" title="Life by vehicle" sub="One row per vehicle, fitments side by side. Red = life of 0 or less (left out of averages). A source in brackets means the km was filled by the KM method.">
         <Table
           head={[
             "Branch", "Vehicle", "Vehicle model", "Model year",
