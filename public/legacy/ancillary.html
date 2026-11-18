@@ -171,17 +171,20 @@ svg .gl{stroke:var(--line);stroke-width:1}
 /* ---- Supervisor Performance style: left rail, header badges, white cards, highlighted second card ---- */
 body{font-size:14px}
 .backdrop{display:none}
-.app{display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;padding:18px;max-width:1760px;margin:0 auto;align-items:start}
-.side{position:sticky;top:18px;display:flex;flex-direction:column;align-items:center;gap:14px;height:calc(100vh - 36px);min-height:560px;z-index:20}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0 18px 18px;max-width:1760px;margin:0 auto;align-items:start}
+/* nav bar at the top (user's choice), stays in view while scrolling */
+.side{position:sticky;top:0;display:flex;align-items:center;gap:14px;padding:14px 0 6px;background:var(--bg);z-index:20;overflow-x:auto}
 .logo{width:48px;height:48px;display:grid;place-items:center;flex:none}
 .logo svg{width:34px;height:34px;stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round}
-.nav{flex:none;flex-direction:column;gap:10px;padding:10px 8px;border-radius:36px;max-width:none;overflow:visible}
+.nav{flex:none;gap:8px;padding:8px 10px;border-radius:36px;max-width:none;overflow:visible}
+.nav button[aria-selected=true]{width:auto;padding:0 16px 0 13px;gap:8px;border-radius:999px}
+.nav button[aria-selected=true] span{display:inline}
 .nav button{width:44px;height:44px;min-width:0;padding:0;justify-content:center;border-radius:50%;color:var(--muted)}
 .nav button:hover{background:var(--glass2);color:var(--ink)}
 .nav button[aria-selected=true]{background:var(--ink);color:var(--ink-text);box-shadow:none}
-.nav button span,.nav button[aria-selected=true] span{display:none}
+.nav button span{display:none}
 .nav svg{width:19px;height:19px}
-.railbtn{margin-top:auto;width:46px;height:46px;flex:none;border-radius:50%;background:var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.railbtn{margin-left:auto;width:46px;height:46px;flex:none;border-radius:50%;background:var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);cursor:pointer}
 .railbtn:hover,.badge.themebtn:hover{background:var(--glass2)}
 .railbtn .ic{width:19px;height:19px}
 :root[data-theme="dark"] .i-moon,:root:not([data-theme="dark"]) .i-sun{display:none}
@@ -220,10 +223,8 @@ th{background:var(--glass)}
 .ov>.c-kpi:nth-child(5) .delta{background:rgba(255,255,255,.22);color:inherit}
 .ov>.c-kpi:nth-child(5) rect{fill:var(--hero-ink)}
 @media (max-width:1024px){
-  .app{grid-template-columns:minmax(0,1fr);padding:12px;gap:14px}
-  .side{position:static;flex-direction:row;height:auto;min-height:0;overflow-x:auto;padding-bottom:4px}
-  .nav{flex-direction:row;padding:8px 10px}
-  .railbtn{margin-top:0}
+  .app{padding:0 12px 12px}
+  .side{padding-top:10px}
 }
 @media (max-width:600px){.topbar h1{font-size:22px}.badge{white-space:normal}.fp{flex-basis:calc(50% - 6px);min-width:0}}
 </style>
