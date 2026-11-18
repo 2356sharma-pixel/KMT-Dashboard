@@ -35,6 +35,15 @@
         ],
         "createdAt": "2026-11-18T10:03:26.370Z",
         "reason": "User confirmed (2026-11-18): keep the Ancillary Vendor Scorecard sample's UI exactly as-is (ADR-020, option A)"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "public/legacy/ancillary.html"
+        ],
+        "createdAt": "2026-11-18T10:11:37.431Z",
+        "reason": "User confirmed (2026-11-18): do not change the UI of the Ancillary page (ADR-020)"
       }
     ]
   }
