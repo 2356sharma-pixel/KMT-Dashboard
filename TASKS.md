@@ -33,7 +33,7 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [x] TASK-304 Part Life page: part search (name or number) with every part's average life, filters (model, model year, vehicle, date), fitment summary, model+year averages, top 20, life by vehicle
 ## Phase 3b: Ancillary Vendors (ADR-019)
 - [x] TASK-351 Import both sheets of the ancillary vendor evaluation master; repeats, placeholders, vendor names
-- [x] TASK-352 Ancillary Vendors page: filters, headline numbers, vendor scorecard, item × vendor, issues, monthly trend, repeat jobs, all jobs
+- [x] TASK-352 Ancillary Vendors page — replaced by the user's Vendor Scorecard on live data (ADR-020)
 
 ## Phase 4: Data update
 - [ ] TASK-401 `POST /api/upload` with secret key, validation, `uploads` log

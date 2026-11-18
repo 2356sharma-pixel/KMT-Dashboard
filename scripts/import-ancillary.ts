@@ -1,11 +1,11 @@
-// Imports ANCILLARY VENDOR EVALUATION MASTER (ancillary items + injectors) from a folder.
+// Imports ANCILLARY VENDOR EVALUATION MASTER (ancillary items + injectors) for the Ancillary Vendor Scorecard page.
 // Usage: npm run import:ancillary [-- <folder>]   (default: ../ANCILLARY)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { parseAncillary } from "@/features/ancillary/parse";
+import { buildScorecard } from "@/features/ancillary/parse";
 import { parseVehicleListing } from "@/features/supervisor/parse";
 import { saveAncillaryData } from "@/services/ancillaryStore";
-import { readRows, readSheets } from "@/utils/excel";
+import { readRows, readSheets, text } from "@/utils/excel";
 
 const dir = path.resolve(process.argv[2] ?? path.join(process.cwd(), "..", "ANCILLARY"));
 
@@ -20,15 +20,21 @@ function pick(label: string, re: RegExp, required = true) {
 async function main() {
   const master = pick("vendor evaluation master (*ancillary*.xlsx)", /ancillary.*\.xlsx$/i);
   const listingFile = pick("Vehicle Listing (vehicle listing*.xlsx)", /^vehicle listing.*\.xlsx$/i, false);
-  const listing = listingFile ? parseVehicleListing(await readRows(readFileSync(path.join(dir, listingFile)))) : new Map();
-  const data = parseAncillary(await readSheets(readFileSync(path.join(dir, master))), listing, [master, listingFile].filter(Boolean) as string[]);
+  let listing = new Map<string, { model: string; year: string }>();
+  let listDate = "";
+  if (listingFile) {
+    const rows = await readRows(readFileSync(path.join(dir, listingFile)));
+    listing = parseVehicleListing(rows);
+    listDate = rows.slice(0, 12).flat().map((c) => text(c)).find((t) => /^\d{2}\/\d{2}\/\d{2,4}$/.test(t)) ?? "";
+  }
+  const data = buildScorecard(await readSheets(readFileSync(path.join(dir, master))), listing, listDate, [master, listingFile].filter(Boolean) as string[]);
   await saveAncillaryData(data);
 
-  const by = (k: "ITEM" | "INJECTOR") => data.jobs.filter((j) => j.kind === k);
-  const vendors = [...new Set(data.jobs.map((j) => j.vendor))];
-  console.log(`Imported ${data.jobs.length} jobs: ${by("ITEM").length} ancillary items, ${by("INJECTOR").length} injectors.`);
-  console.log(`Vendors (${vendors.length}): ${vendors.join(" | ")}`);
-  console.log(`Repeats: ${data.jobs.filter((j) => j.repeat).length}. Placeholder amounts (≤ ₹10): ${data.check.placeholderAmounts}. Unreadable in dates: ${data.check.unreadableInDate}, completion dates: ${data.check.unreadableDoneDate}.`);
+  const by = (s: "ANC" | "INJ") => data.recs.filter((r) => r.src === s).length;
+  const months = [...new Set(data.recs.map((r) => r.mon).filter(Boolean))].sort();
+  console.log(`Imported ${data.recs.length} jobs: ${by("ANC")} ancillary, ${by("INJ")} injector; months ${months[0]} to ${months.at(-1)}.`);
+  console.log(`Vendors: ${JSON.stringify(Object.fromEntries([...new Set(data.recs.map((r) => r.vendor))].map((v) => [v, data.recs.filter((r) => r.vendor === v).length])))}`);
+  console.log(`Data-quality notes: ${data.dq.length}. Fleet models: ${Object.keys(data.fleet).length}, Vehicle Listing dated ${listDate || "?"}.`);
 }
 
 main().catch((e: Error) => {

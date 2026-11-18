@@ -1,43 +1,59 @@
-export type JobKind = "ITEM" | "INJECTOR";
-
-/** Jobs within this many days of the previous job on the same unit are repeats (ADR-019). */
-export const REPEAT_DAYS = 90;
-/** Amounts up to this are placeholders: the job counts, the amount stays out of cost averages. */
-export const PLACEHOLDER_MAX = 10;
-
-/** One outside repair job of an ancillary unit (turbo, steering box, fuel pump…) or of injectors. */
-export interface Job {
-  kind: JobKind;
-  item: string;
-  /** serial no. of the unit; for injectors the number of injectors, e.g. "6" */
-  serial: string;
+/** One job in the shape the Ancillary Vendor Scorecard page reads (ADR-020). */
+export interface Rec {
+  src: "ANC" | "INJ";
+  sno: number;
+  /** TURBO, STEERING BOX, STEERING PUMP, FUEL PUMP, INJECTOR */
+  cat: string;
+  part: string;
+  /** PANJWANI, SHEKHAWATI, ARORA, AMAN, or UNMAPPED */
   vendor: string;
-  /** yyyy-mm-dd, or "" when the sheet's date can't be read */
-  inDate: string;
-  doneDate: string;
-  /** completion − in date, in days (the sheet's own value when a date is missing) */
-  leadDays: number | null;
-  jobNo: string;
-  vehicle: string;
-  model: string;
-  year: string;
-  amount: number;
-  /** false for ₹1–10 placeholders: the job counts, its amount stays out of cost averages */
-  costCounted: boolean;
+  vendorRaw: string;
+  serial: string | null;
+  /** number of injectors (injector sheet only) */
+  inj: number | null;
+  /** in date, completion date: yyyy-mm-dd or "" */
+  ind: string;
+  cd: string;
+  /** lead time as recorded on the sheet (days) */
+  lt: number | null;
+  job: string;
+  veh: string;
+  /** null when the amount is "NOT REPAIRED" or unreadable */
+  amt: number | null;
+  amtRaw: string;
   issue: string;
-  /** issue keywords, e.g. ["LOW PICKUP", "LEAK"] */
-  issues: string[];
-  supervisor: string;
-  /** set when this job repeats an earlier one (ADR-019) */
-  repeat: { of: number; days: number | null } | null;
-  /** this job's earlier job was repeated by job `repeatedBy` (counts against this job's vendor) */
-  repeatedBy: number | null;
+  tags: string[];
+  sup: string;
+  supRaw: string;
+  /** not repaired */
+  nr: boolean;
+  /** billed ₹1 (warranty / rework) */
+  w1: boolean;
+  /** issue says REPEAT */
+  rep: boolean;
+  smodel: string;
+  syear: string;
+  /** in-date month yyyy-mm */
+  mon: string;
+  /** the page rebuilds comebacks itself */
+  cb: null;
+  vmatch: "sheet" | "listing" | "none";
+  model: string;
+  /** model without its trailing "(19)" */
+  mfam: string;
+  myear: string;
 }
 
-export interface AncillaryData {
+export interface ScorecardData {
+  recs: Rec[];
+  /** data-quality notes shown on the page */
+  dq: string[];
+  /** vehicles in the fleet per model family and per model year (Vehicle Listing) */
+  fleet: Record<string, number>;
+  fleety: Record<string, number>;
+  listDate: string;
+  /** date the data was prepared, yyyy-mm-dd */
+  gen: string;
   updatedAt: string;
   sources: string[];
-  jobs: Job[];
-  /** rows whose in date could not be read, amounts treated as placeholders, etc. */
-  check: { unreadableInDate: number; unreadableDoneDate: number; placeholderAmounts: number };
 }

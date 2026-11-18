@@ -80,3 +80,10 @@ Decision: new page `/ancillary` from `../ANCILLARY/ANCILLARY VENDOR EVALUATION M
 - Short vendor names in the injector sheet map to the full name used most for that first word (PANJWANI → PANJWANI DIESELS - JAIPUR, ARORA → ARORA DIESELS & TURBOCHARGER, JPR); "ARORA DIESELS (NEW)" stays its own vendor.
 - Lead time = completion − in date; dates typed as dd/mm/yyyy or dd.mm.yyyy are read; a completion before the in date gives no lead time. Supervisor spellings merged (ANSUHMAN → ANSHUMAN, SURESH JI → SURESH).
 Reason: user asked for a vendor evaluation dashboard (2026-11-18) and approved this plan.
+
+## ADR-020 Ancillary Vendors = the user's Ancillary Vendor Scorecard, on live data
+Decision: the `/ancillary` page is the user's `../ANCILLARY/Ancillary_Vendor_Scorecard.html` (11 tabs, weighted vendor score) kept as-is in `public/legacy/ancillary.html`, with its built-in data replaced by `/api/ancillary`. Supersedes the page built under ADR-019 (its own calculations were removed; the page computes everything itself).
+- `npm run import:ancillary` builds the page's data from both sheets of the vendor evaluation master + Vehicle Listing, with the sample's rules: categories from the item name, vendors by first word (Arora NEW = Arora), "NOT REPAIRED" amounts = not repaired, ₹1 = rework, REPEAT in the issue = rework, issue tags, model family. Checked: all 764 jobs in the sample come out identical.
+- Hard-coded months in the sample now follow the data: month list, period text, "latest vs previous" comparisons use the last two full months, the 2026-only year check became "within a year of the latest in-date".
+- Kept from the sample: Shekhawati inactive from 2026-08-01; score weights and anchors.
+Reason: user chose option A (2026-11-18): "make this type of dashboard, do not change UI of current dashboard".
