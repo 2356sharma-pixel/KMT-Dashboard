@@ -27,6 +27,8 @@ Needs Node.js 24.
 npm install
 npm run dev                  # http://localhost:3000
 ```
+Load the data first (`npm run import:part-life` and `npm run import:ancillary` for the other two dashboards).
+
 Load the supervisor data first (reads `../supervisor`; repeat after updating the Excel files):
 ```
 npm run import:supervisor

@@ -28,8 +28,27 @@ export async function readRows(file: ArrayBuffer | Buffer): Promise<Cell[][]> {
   return Array.from(rows, (r) => r ?? []);
 }
 
+/** Rows of every sheet in the workbook, in sheet order. */
+export async function readSheets(file: ArrayBuffer | Buffer): Promise<Cell[][][]> {
+  const buf = Buffer.isBuffer(file) ? file : Buffer.from(file);
+  const reader = new ExcelJS.stream.xlsx.WorkbookReader(Readable.from([buf]), {
+    sharedStrings: "cache",
+    styles: "cache",
+    hyperlinks: "ignore",
+    worksheets: "emit",
+    entries: "emit",
+  });
+  const sheets: Cell[][][] = [];
+  for await (const ws of reader) {
+    const rows: Cell[][] = [];
+    for await (const row of ws) rows[row.number - 1] = (row.values as ExcelJS.CellValue[]).slice(1).map(cellValue);
+    sheets.push(Array.from(rows, (r) => r ?? []));
+  }
+  return sheets;
+}
+
 /** Calls `fn` for every row of the first sheet without keeping the sheet in memory (for 70 MB reports). */
-export async function eachRow(input: NodeJS.ReadableStream, fn: (values: Cell[], number: number) => void) {
+export async function eachRow(input: Readable, fn: (values: Cell[], number: number) => void) {
   const reader = new ExcelJS.stream.xlsx.WorkbookReader(input, {
     sharedStrings: "cache",
     styles: "cache", // needed to recognise date cells

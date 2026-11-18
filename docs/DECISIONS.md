@@ -72,3 +72,11 @@ Supersedes the name-word labour rules of ADR-015 for listing (they remain in the
 ## ADR-018 Back to the same-day double-entry rule
 Decision: ADR-017 (GDS/GGS + JS within 2 days) is withdrawn. As in km_reading.py, lines of the same part on the same vehicle on the same day count as one change; the line with a real km reading wins, then the higher rate.
 Reason: user (2026-11-17): "do as we are doing previously".
+
+## ADR-019 Ancillary Vendors dashboard
+Decision: new page `/ancillary` from `../ANCILLARY/ANCILLARY VENDOR EVALUATION MASTER.xlsx` (both sheets: ancillary items with serial no., and injectors), imported with `npm run import:ancillary`.
+- Repeat job: the same unit (serial no.; injectors: the same vehicle) sent again within 90 days of the earlier job's completion, or the issue says REPEAT. It counts against the vendor who did the earlier job ("came back").
+- Amounts of ₹10 or less are placeholders: the job counts, the amount is left out of cost averages.
+- Short vendor names in the injector sheet map to the full name used most for that first word (PANJWANI → PANJWANI DIESELS - JAIPUR, ARORA → ARORA DIESELS & TURBOCHARGER, JPR); "ARORA DIESELS (NEW)" stays its own vendor.
+- Lead time = completion − in date; dates typed as dd/mm/yyyy or dd.mm.yyyy are read; a completion before the in date gives no lead time. Supervisor spellings merged (ANSUHMAN → ANSHUMAN, SURESH JI → SURESH).
+Reason: user asked for a vendor evaluation dashboard (2026-11-18) and approved this plan.

@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "import:supervisor": "tsx scripts/import-supervisor.ts",
-    "import:part-life": "node --max-old-space-size=6144 --import tsx scripts/import-part-life.ts"
+    "import:part-life": "node --max-old-space-size=6144 --import tsx scripts/import-part-life.ts",
+    "import:ancillary": "tsx scripts/import-ancillary.ts"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

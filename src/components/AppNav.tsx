@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const PAGES: Array<{ href: string; label: string; soon?: boolean }> = [
   { href: "/supervisor", label: "Supervisor Performance" },
   { href: "/part-life", label: "Part Life" },
+  { href: "/ancillary", label: "Ancillary Vendors" },
 ];
 
 function Links() {

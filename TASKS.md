@@ -31,6 +31,10 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [x] TASK-302 Import: stream the six 91158 reports, register + Vehicle Listing from `../Part Life/FILE`, compute KM and life per part, write per-part files
 - [x] TASK-303 API: part index, part events, Excel download (4 sheets)
 - [x] TASK-304 Part Life page: part search (name or number) with every part's average life, filters (model, model year, vehicle, date), fitment summary, model+year averages, top 20, life by vehicle
+## Phase 3b: Ancillary Vendors (ADR-019)
+- [x] TASK-351 Import both sheets of the ancillary vendor evaluation master; repeats, placeholders, vendor names
+- [x] TASK-352 Ancillary Vendors page: filters, headline numbers, vendor scorecard, item × vendor, issues, monthly trend, repeat jobs, all jobs
+
 ## Phase 4: Data update
 - [ ] TASK-401 `POST /api/upload` with secret key, validation, `uploads` log
 - [ ] TASK-402 Sync program for the PC folder: watches `../supervisor`, sends changed master sheet, combined report, Jobsheet Register, Vehicle Listing
