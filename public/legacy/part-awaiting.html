@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle Hold for Parts</title>
+<style>
+:root{
+  --bg:#e9e9e1; --panel:#ffffff; --card2:#f4f4ee; --ink:#141614; --muted:#676a63; --line:rgba(20,22,20,.08);
+  --blue:#5f806b; --blue-soft:rgba(95,128,107,.35); --accent-text:#4a6b57; --sel:rgba(95,128,107,.15);
+  --slow:#b34532; --slow-soft:rgba(179,69,50,.3); --focus:#5f806b; --ink-text:#ffffff;
+  --hero1:#6a8d76; --hero2:#46644f; --hero-ink:#ffffff; --hero-sub:rgba(255,255,255,.82);
+  --shadow:0 1px 2px rgba(20,25,20,.04),0 12px 32px rgba(20,25,20,.06);
+  --font:"Inter","Geist","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080808;--panel:#141414;--card2:#1e1e1e;--ink:#f3f3f3;--muted:#8e8e8e;--line:rgba(255,255,255,.09);--blue:#b9e17f;--blue-soft:rgba(185,225,127,.3);--accent-text:#b9e17f;--sel:rgba(185,225,127,.15);--slow:#f29a86;--slow-soft:rgba(242,154,134,.3);--focus:#b9e17f;--ink-text:#0a0a0a;--hero1:#c4e78d;--hero2:#9fcf66;--hero-ink:#10150a;--hero-sub:rgba(16,21,10,.72);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080808;--panel:#141414;--card2:#1e1e1e;--ink:#f3f3f3;--muted:#8e8e8e;--line:rgba(255,255,255,.09);--blue:#b9e17f;--blue-soft:rgba(185,225,127,.3);--accent-text:#b9e17f;--sel:rgba(185,225,127,.15);--slow:#f29a86;--slow-soft:rgba(242,154,134,.3);--focus:#b9e17f;--ink-text:#0a0a0a;--hero1:#c4e78d;--hero2:#9fcf66;--hero-ink:#10150a;--hero-sub:rgba(16,21,10,.72);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+main{padding:0 18px 40px;max-width:1760px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0}
+/* nav bar at the top, same as the other pages */
+.side{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:14px 0 6px;background:var(--bg);overflow-x:auto}
+.logo{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.logo svg{width:34px;height:34px;stroke:var(--blue);fill:none;stroke-width:2.2;stroke-linecap:round}
+.nav{flex:none;display:flex;gap:8px;padding:8px 10px;border-radius:36px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+.nav a{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border-radius:999px;color:var(--muted);text-decoration:none}
+.nav a:hover{background:var(--card2);color:var(--ink)}
+.nav a.on{background:var(--ink);color:var(--ink-text);padding:0 16px 0 13px}
+.nav a span{display:none;font-size:12.5px;font-weight:500;white-space:nowrap}
+.nav a.on span{display:inline}
+.ic,.nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.railbtn{margin-left:auto;flex:none;width:46px;height:46px;border-radius:50%;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer}
+.railbtn:hover,.badge.themebtn:hover{background:var(--card2)}
+:root[data-theme="dark"] .i-moon,:root:not([data-theme="dark"]) .i-sun{display:none}
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:4px 6px 0}
+.top h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.4px;line-height:1.15}
+.top .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:13px;box-shadow:var(--shadow);white-space:nowrap}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.badge.themebtn{cursor:pointer}
+.badge .ic{width:17px;height:17px}
+/* cards */
+.panel,.filters{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;min-width:0;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.panel h2,.filters h2{margin:0 0 3px;font-size:15px;font-weight:600}
+.panel .hint{color:var(--muted);font-size:12px;margin:0 0 12px}
+/* filters card */
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.topr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.active{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;gap:8px;align-items:center;max-width:260px;background:var(--sel);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer;border:0;text-align:left}
+.tag span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag b{font-weight:400;color:var(--muted)}
+.none{color:var(--muted);font-size:12.5px}
+.btn{background:var(--ink);color:var(--ink-text);border:0;border-radius:999px;padding:0 16px;height:38px;cursor:pointer;font-weight:500;font-size:13px}
+.btn.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.alt[aria-pressed=true]{background:var(--slow);border-color:var(--slow);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.fbar{display:grid;grid-template-columns:220px repeat(6,minmax(0,1fr));gap:12px;align-items:start}
+.fbar>div{position:relative;min-width:0}
+.fbar>div:first-child{background:var(--card2);border-radius:16px;padding:10px 14px}
+.fbar .avg{font-size:27px;font-weight:600;letter-spacing:-.6px;line-height:1.1}
+.fbar .avgcap{font-size:12px;color:var(--muted)}
+.fbar .avgx{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.fbar .avgx b{font-size:14px;font-weight:600;color:var(--ink)}
+.fbar .fl{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.dd{width:100%;height:44px;display:flex;justify-content:space-between;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:0 12px;cursor:pointer;text-align:left;font-size:13px;font-weight:500}
+.dd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd.on{border-color:var(--blue);background:var(--sel)}
+.dd::after{content:"\25BE";color:var(--muted)}
+.ddp{position:absolute;left:0;top:100%;margin-top:6px;width:max(100%,260px);background:var(--panel);border:1px solid var(--line);border-radius:16px;z-index:40;box-shadow:0 14px 34px rgba(0,0,0,.18);display:none;overflow:hidden}
+.fbar>div:last-child .ddp,.fbar>div:nth-last-child(2) .ddp{left:auto;right:0}
+.ddp.open{display:block}
+.ddp input[type=search]{width:calc(100% - 16px);margin:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+.ddl input[type=checkbox]{width:16px;height:16px;margin:0;flex:none;accent-color:var(--blue)}
+.ddl{max-height:260px;overflow:auto;padding:0 4px 4px}
+.ddl label{display:flex;gap:8px;align-items:center;padding:6px 8px;cursor:pointer;border-radius:8px}
+.ddl label:hover{background:var(--card2)}
+.ddl label span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddl label small{color:var(--muted)}
+.ddf{display:flex;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);font-size:13px}
+.ddf button{background:none;border:0;cursor:pointer;color:var(--accent-text);padding:0}
+/* headline cards; the second one is highlighted, as on the other pages */
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.strip>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.strip .big,.strip .num{font-size:27px;line-height:1.15;font-weight:600;letter-spacing:-.6px}
+.strip .cap{color:var(--muted);font-size:12.5px}
+.strip .slow .num{color:var(--slow)}
+.strip>div:nth-child(2){background:linear-gradient(135deg,var(--hero1),var(--hero2));border-color:transparent;color:var(--hero-ink)}
+.strip>div:nth-child(2) .cap{color:var(--hero-sub)}
+/* panels */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.c3{grid-column:span 3}.c9{grid-column:span 9}.c8{grid-column:span 8}.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c12{grid-column:span 12}.c6{grid-column:span 6}
+.dailyflex{display:flex;align-items:flex-start}
+.dailyscroll{overflow-x:auto;flex:1;min-width:0}
+#dailyY{flex:none}
+.panel>.hb{flex:1;justify-content:space-evenly;gap:0}
+.panel>.hb .row{padding-top:6px;padding-bottom:6px}
+.empty{color:var(--muted);padding:18px 0}
+.hb{display:flex;flex-direction:column;gap:2px}
+.row{display:grid;grid-template-columns:minmax(80px,38%) minmax(0,1fr) 64px;gap:10px;align-items:center;padding:4px 8px;border-radius:10px;cursor:pointer;background:none;border:0;width:100%;text-align:left;font-size:12.5px}
+.row:hover{background:var(--card2)}
+.row .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .track{height:12px;position:relative}
+.row .fill{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:999px;transition:width .25s}
+.row .val{text-align:right}
+.row .val small{color:var(--muted);display:block;font-size:11px;line-height:1}
+.row.dim .fill{background:var(--blue-soft)}
+.row.dim .lab{color:var(--muted)}
+.row.sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--blue)}
+.row.slowrow .fill{background:var(--slow)}
+.row.slowrow.dim .fill{background:var(--slow-soft)}
+.row.nohover{cursor:default}
+.row.nohover:hover{background:none}
+.legend{display:flex;gap:14px;color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:3px}
+svg text{font-family:var(--font);fill:var(--muted);font-size:11px}
+svg .bar{cursor:pointer}
+svg .bar:hover{opacity:.85}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--ink-text);padding:7px 10px;border-radius:10px;font-size:12.5px;z-index:50;display:none;max-width:260px}
+/* tables */
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:12.5px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+td.part{white-space:normal;min-width:240px}
+th{position:sticky;top:0;background:var(--card2);color:var(--muted);font-weight:500;cursor:pointer;user-select:none}
+th[aria-sort=ascending]::after{content:" \25B2";font-size:10px}
+th[aria-sort=descending]::after{content:" \25BC";font-size:10px}
+td.r,th.r{text-align:right}
+tr.slowr td:last-child{color:var(--slow);font-weight:600}
+.plwrap{flex:1 1 0;min-height:340px}
+#pl,#ml{min-width:0;width:100%;table-layout:auto}
+#pl th,#pl td,#ml th,#ml td{white-space:normal}
+#pl th.r,#pl td.r,#ml th.r,#ml td.r{width:1%;white-space:nowrap}
+#pl td.pn{min-width:180px}
+#ml tbody tr,#pl tbody tr{cursor:pointer}
+#ml tbody tr:hover td,#pl tbody tr:hover td{background:var(--card2)}
+#ml tbody tr.sel td,#pl tbody tr.sel td{background:var(--sel);font-weight:600}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;color:var(--muted)}
+.pager button{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.note{color:var(--muted);font-size:12px;text-align:center;margin:0}
+@media (max-width:1100px){
+  .c8,.c4,.c5,.c7,.c6,.c3,.c9{grid-column:span 12}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip>div:first-child,.fbar>div:first-child{grid-column:1/-1}
+  .fbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ddp{left:0!important;right:auto!important}
+}
+@media (max-width:760px){main{padding:0 12px 24px}.side{padding-top:10px}.top h1{font-size:22px}.badge{white-space:normal}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.row .fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<aside class="side">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2"/></svg></div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#top" class="on" title="Dashboard" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+    <a href="#filters" title="Filters" aria-label="Filters"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 8v5l-4 2v-7z"/></svg><span>Filters</span></a>
+    <a href="#monthly-p" title="By month" aria-label="By month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>By month</span></a>
+    <a href="#oem-p" title="By OEM" aria-label="By OEM"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13"/></svg><span>By OEM</span></a>
+    <a href="#dailyPanel" title="Daily holds" aria-label="Daily holds"><svg viewBox="0 0 24 24"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-11"/></svg><span>Daily holds</span></a>
+    <a href="#tat-p" title="Days taken" aria-label="Days taken"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Days taken</span></a>
+    <a href="#models-p" title="Vehicle models" aria-label="Vehicle models"><svg viewBox="0 0 24 24"><path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Vehicle models</span></a>
+    <a href="#parts-p" title="Top parts" aria-label="Top parts"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span>Top parts</span></a>
+    <a href="#partlist-p" title="Part list" aria-label="Part list"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Part list</span></a>
+    <a href="#lines-p" title="Part lines" aria-label="Part lines"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span>Part lines</span></a>
+  </nav>
+  <button type="button" class="railbtn themetoggle" aria-label="Switch between light and dark mode" title="Switch light / dark mode"><svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</aside>
+
+  <header class="top" id="top">
+    <div><h1>Vehicle Hold for Parts Dashboard</h1><div class="sub">Vehicles waiting for parts and how long the parts took</div></div>
+    <div class="pills">
+      <span class="badge"><i aria-hidden="true"></i><span id="range"></span></span>
+      <span class="badge" id="upd"></span>
+      <button type="button" class="badge themebtn themetoggle" aria-label="Switch between light and dark mode"><svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="themeLbl">Dark mode</span></button>
+    </div>
+  </header>
+  <section class="filters" id="filters" aria-label="Filters">
+    <div class="fhead"><h2>Filters</h2><div class="topr"><div class="active" id="active"></div><button class="btn alt" id="slowbtn" aria-pressed="false">Show only 3+ day waits</button><button class="btn alt" id="reset">Clear all filters</button></div></div>
+    <div class="fbar" id="fbar"></div>
+  </section>
+  <section class="strip" id="strip" aria-live="polite"></section>
+  <div class="grid">
+    <section class="panel c8" id="monthly-p">
+      <h2>Vehicles held, by month</h2>
+      <p class="hint">Bar = distinct vehicles. Dot = part lines raised. Click a month to see its days.</p>
+      <div id="monthly"></div>
+    </section>
+    <section class="panel c4 compact" id="oem-p">
+      <h2>By OEM</h2>
+      <p class="hint">Unique vehicles per OEM. Click to filter.</p>
+      <div class="hb" id="oem"></div>
+    </section>
+    <section class="panel c12" id="dailyPanel">
+      <h2>Daily hold vehicle for parts</h2>
+      <p class="hint">Count of unique vehicles held each day. Only days with a hold are shown. Scroll sideways for all days. Click a bar to filter the page to that day.</p>
+      <div class="dailyflex"><div id="dailyY"></div><div class="dailyscroll" id="daily"></div></div>
+    </section>
+    <section class="panel c3 compact" id="tat-p">
+      <h2>How long parts took</h2>
+      <p class="hint">Part lines by days taken. Click a bar to filter.</p>
+      <div class="hb" id="tat"></div>
+    </section>
+    <section class="panel c9" id="models-p">
+      <h2>Vehicle model list</h2>
+      <p class="hint" id="mlhint"></p>
+      <div class="tablewrap plwrap"><table id="ml"><thead><tr id="mlhead"></tr></thead><tbody id="mlbody"></tbody></table></div>
+    </section>
+    <section class="panel c5" id="parts-p">
+      <h2>Parts raised most often</h2>
+      <p class="hint">Part lines. Click to search for that part in the table.</p>
+      <div class="hb" id="parts"></div>
+    </section>
+    <section class="panel c7" id="partlist-p">
+      <h2>Complete part list</h2>
+      <p class="hint" id="plhint"></p>
+      <div class="tablewrap plwrap"><table id="pl"><thead><tr id="plhead"></tr></thead><tbody id="plbody"></tbody></table></div>
+    </section>
+    <section class="panel c12" id="lines-p">
+      <div class="tools">
+        <div><h2 style="margin:0">Part lines</h2><p class="hint" style="margin:2px 0 0" id="tcount"></p></div>
+        <button class="btn" id="csv">Download these rows as CSV</button>
+      </div>
+      <div class="tablewrap"><table id="tbl">
+        <thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody>
+      </table></div>
+      <div class="pager"><button id="prev">Previous</button><span id="pinfo"></span><button id="next">Next</button></div>
+    </section>
+  </div>
+  <p class="note" id="note"></p>
+</main>
+<div class="tip" id="tip"></div>
+<div id="loadState" role="status" style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:500 15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--muted);z-index:999">Loading vehicle hold data…</div>
+<script type="text/plain" id="app">
+const DATA = window.__HOLD.rows;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthName=k=>MON[+k.slice(5,7)-1]+' '+k.slice(0,4);
+const dmy=iso=>iso.length===10&&iso[4]==='-'?iso.slice(8,10)+'-'+iso.slice(5,7)+'-'+iso.slice(0,4):iso;
+DATA.forEach(r=>{r.mk=r.d.slice(0,7);r.pk=r.p.toUpperCase();r.s=(r.v+' '+r.p+' '+r.n+' '+r.m).toLowerCase();});
+
+const F={slowOnly:false,part:new Set(),veh:new Set(),month:new Set(),day:new Set(),oem:new Set(),model:new Set(),year:new Set(),tat:new Set(),q:'',slow:3};
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-IN');
+const f1=n=>n.toFixed(2);
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,x=Math.min(e.clientX+14,innerWidth-w-8);tip.style.left=x+'px';tip.style.top=(e.clientY+16)+'px'}
+function hideTip(){tip.style.display='none'}
+
+const DIM={
+  slowOnly:r=>!F.slowOnly||r.t>=F.slow,
+  part:r=>F.part.size===0||F.part.has(r.pk),
+  veh:r=>F.veh.size===0||F.veh.has(r.v),
+  month:r=>F.month.size===0||F.month.has(r.mk),
+  day:r=>F.day.size===0||F.day.has(r.d),
+  oem:r=>F.oem.size===0||F.oem.has(r.o),
+  model:r=>F.model.size===0||F.model.has(r.m),
+  year:r=>F.year.size===0||F.year.has(r.y),
+  tat:r=>F.tat.size===0||F.tat.has(r.t),
+  q:r=>!F.q||r.s.includes(F.q)
+};
+function rows(skip){return DATA.filter(r=>{for(const k in DIM){if(k!==skip&&!DIM[k](r))return false}return true})}
+function toggle(set,v){set.has(v)?set.delete(v):set.add(v);if(set===F.month)F.day.clear();render()}
+const uniq=a=>new Set(a).size;
+const avg=a=>a.length?a.reduce((s,r)=>s+r.t,0)/a.length:0;
+function group(a,key){const m=new Map();for(const r of a){const k=key(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return m}
+
+/* rail */
+function setSort(){sortK='t';sortDir=-1;page=0}
+$('slowbtn').onclick=()=>{F.slowOnly=!F.slowOnly;setSort();render()};
+$('reset').onclick=()=>{F.slowOnly=false;for(const k of ['part','veh','month','day','oem','model','year','tat'])F[k].clear();F.q='';page=0;render()};
+const dmin=DATA.reduce((a,r)=>r.d<a?r.d:a,'9999'),dmax=DATA.reduce((a,r)=>r.d>a?r.d:a,'0000');
+$('range').textContent=dmy(dmin)+' to '+dmy(dmax);
+
+function renderActive(){
+  const t=[];
+  if(F.slowOnly)t.push(['Showing',F.slow+'+ day waits only',()=>{F.slowOnly=false;render()}]);
+  F.part.forEach(v=>t.push(['Part',PL.get(v)||v,()=>{F.part.delete(v);render()}]));
+  F.veh.forEach(v=>t.push(['Vehicle',v,()=>{F.veh.delete(v);render()}]));
+  F.month.forEach(v=>t.push(['Month',monthName(v),()=>{F.month.delete(v);F.day.clear();render()}]));
+  F.day.forEach(v=>t.push(['Day',dmy(v),()=>{F.day.delete(v);render()}]));
+  F.oem.forEach(v=>t.push(['OEM',v,()=>{F.oem.delete(v);render()}]));
+  F.model.forEach(v=>t.push(['Model',v,()=>{F.model.delete(v);render()}]));
+  F.year.forEach(v=>t.push(['Year',v,()=>{F.year.delete(v);render()}]));
+  F.tat.forEach(v=>t.push(['Days',v,()=>{F.tat.delete(v);render()}]));
+  if(F.q)t.push(['Search','"'+F.q+'"',()=>{F.q='';render()}]);
+  const box=$('active');box.innerHTML='';
+  if(!t.length){box.innerHTML='<div class="none">Nothing. Showing every part line.</div>';}
+  t.forEach(([k,v,fn])=>{const b=document.createElement('button');b.className='tag';b.title='Remove this filter';b.innerHTML='<span></span><b>'+k+'</b>';b.firstChild.textContent=v;b.onclick=fn;box.appendChild(b)});
+  $('reset').disabled=!t.length;
+  const sb=$('slowbtn');sb.setAttribute('aria-pressed',F.slowOnly);sb.textContent=F.slowOnly?'Showing '+F.slow+'+ day waits only (click to show all)':'Show only '+F.slow+'+ day waits';
+}
+
+/* filter bar */
+const PL=new Map();DATA.forEach(r=>{if(!PL.has(r.pk))PL.set(r.pk,r.p)});
+const FB=[
+  {id:'part',label:'Scout Parts',set:()=>F.part,key:r=>r.pk,lab:k=>PL.get(k)||k},
+  {id:'veh',label:'Vehicle no.',set:()=>F.veh,key:r=>r.v,lab:k=>k},
+  {id:'oem',label:'OEM',set:()=>F.oem,key:r=>r.o,lab:k=>k},
+  {id:'model',label:'MODEL',set:()=>F.model,key:r=>r.m,lab:k=>k},
+  {id:'year',label:'MODEL YEAR',set:()=>F.year,key:r=>r.y,lab:k=>String(k),num:true},
+  {id:'month',label:'Month',set:()=>F.month,key:r=>r.mk,lab:k=>monthName(k),month:true}
+];
+let openId=null,ddq='';
+function buildBar(){
+  const bar=$('fbar');
+  bar.innerHTML='<div><div class="avg" id="avgv"></div><div class="avgcap">Average of TIME TAKEN</div><div class="avgx"><div><b id="p1"></b> received within 1 day</div><div><b id="ps"></b> of days waited came from slow waits (<span id=\"pn\"></span>+ days)</div></div></div>'+
+   FB.map(f=>`<div><div class="fl">${f.label}</div><button class="dd" data-f="${f.id}" aria-haspopup="listbox"><span></span></button><div class="ddp" id="dp-${f.id}"><input type="search" placeholder="Search" data-s="${f.id}" autocomplete="off"><div class="ddl"></div><div class="ddf"><button data-all="${f.id}">Select all (clear)</button><button data-x="${f.id}">Close</button></div></div></div>`).join('');
+  bar.onclick=e=>{
+    const d=e.target.closest('.dd');
+    if(d){const id=d.dataset.f;openId=openId===id?null:id;ddq='';syncBar(true);return}
+    const a=e.target.closest('[data-all]');if(a){const f=FB.find(x=>x.id===a.dataset.all);f.set().clear();if(f.id==='month')F.day.clear();page=0;render();return}
+    const x=e.target.closest('[data-x]');if(x){openId=null;syncBar();return}
+  };
+  bar.addEventListener('input',e=>{const s=e.target.dataset.s;if(s){ddq=e.target.value.toLowerCase();fillList(FB.find(f=>f.id===s))}});
+  bar.addEventListener('change',e=>{
+    const c=e.target;if(!c.matches('input[type=checkbox]'))return;
+    const f=FB.find(x=>x.id===c.dataset.f),v=f.num?+c.dataset.v:c.dataset.v;
+    f.set().has(v)?f.set().delete(v):f.set().add(v);if(f.id==='month')F.day.clear();page=0;render();
+  });
+  document.addEventListener('click',e=>{if(openId&&!e.target.closest('#fbar')){openId=null;syncBar()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId){openId=null;syncBar()}});
+}
+function fillList(f){
+  const el=$('dp-'+f.id).querySelector('.ddl'),sel=f.set();
+  const g=group(rows(f.id),f.key);
+  sel.forEach(v=>{if(!g.has(v))g.set(v,[])});
+  let items=[...g].map(([k,x])=>({k,l:f.lab(k),n:x.length}));
+  items.sort(f.month||f.num?(a,b)=>a.k<b.k?-1:1:(a,b)=>a.l.localeCompare(b.l,undefined,{numeric:true}));
+  if(ddq)items=items.filter(i=>i.l.toLowerCase().includes(ddq));
+  const cut=items.length>200;items=items.slice(0,200);
+  el.innerHTML='';
+  items.forEach(i=>{
+    const lb=document.createElement('label'),c=document.createElement('input');
+    c.type='checkbox';c.dataset.f=f.id;c.dataset.v=i.k;c.checked=sel.has(i.k);
+    const s=document.createElement('span');s.textContent=i.l;s.title=i.l;const m=document.createElement('small');m.textContent=i.n;
+    lb.append(c,s,m);el.appendChild(lb);
+  });
+  if(!items.length)el.innerHTML='<div class="empty" style="padding:8px 10px">Nothing matches.</div>';
+  if(cut){const n=document.createElement('div');n.className='empty';n.style.padding='6px 10px';n.textContent='Showing first 200. Type to narrow the list.';el.appendChild(n)}
+}
+function syncBar(focus){
+  FB.forEach(f=>{
+    const sel=f.set(),b=document.querySelector(`.dd[data-f="${f.id}"]`),p=$('dp-'+f.id);
+    b.classList.toggle('on',sel.size>0);
+    const txt=sel.size===0?'All':sel.size===1?f.lab([...sel][0]):sel.size+' selected';
+    b.firstChild.textContent=txt;b.title=txt;
+    const open=openId===f.id;p.classList.toggle('open',open);
+    if(open){if(!p.dataset.q||focus){p.querySelector('input').value=ddq}fillList(f);if(focus)p.querySelector('input').focus()}
+  });
+}
+function renderBar(){
+  if(!$('fbar').firstChild)buildBar();
+  const a=rows();$('avgv').textContent=a.length?f1(avg(a)):'-';
+  const tot=a.reduce((s,r)=>s+r.t,0),sd=a.filter(r=>r.t>=F.slow).reduce((s,r)=>s+r.t,0);
+  $('pn').textContent=F.slow;
+  $('p1').textContent=a.length?(a.filter(r=>r.t<=1).length/a.length*100).toFixed(1)+'%':'-';
+  $('ps').textContent=tot?(sd/tot*100).toFixed(1)+'%':'-';
+  syncBar();
+}
+/* strip */
+function renderStrip(){
+  const a=rows(),n=a.length,v=uniq(a.map(r=>r.v)),base=rows('slowOnly'),sl=base.filter(r=>r.t>=F.slow),days=a.reduce((s,r)=>s+r.t,0);
+  $('strip').innerHTML=
+   `<div><div class="big">${fmt(v)}</div><div class="cap">vehicles held for parts</div></div>
+    <div><div class="num">${fmt(n)}</div><div class="cap">part lines raised</div></div>
+    <div><div class="num">${n?Math.max(...a.map(r=>r.t)):'-'}</div><div class="cap">days, longest single wait</div></div>
+    <div class="slow"><div class="num">${fmt(sl.length)}</div><div class="cap">Part count: parts that took ${F.slow}+ days to arrange<br>${base.length?(sl.length/base.length*100).toFixed(1)+'% of '+fmt(base.length)+' parts':''}</div></div>
+    <div><div class="num">${fmt(days)}</div><div class="cap">days waited, all lines added</div></div>`;
+}
+
+/* generic horizontal bars */
+function hbars(el,items,{selected,onClick,max,slowFn,valFmt,subFn,tipFn}){
+  if(!items.length){el.innerHTML='<div class="empty">No part lines match these filters.</div>';return}
+  const mx=max||Math.max(...items.map(i=>i.value),1),hasSel=selected&&selected.size>0;
+  el.innerHTML='';
+  items.forEach(i=>{
+    const b=document.createElement('button');
+    const sel=hasSel&&selected.has(i.key);
+    b.className='row'+(sel?' sel':'')+(hasSel&&!sel?' dim':'')+(slowFn&&slowFn(i)?' slowrow':'')+(onClick?'':' nohover');
+    b.innerHTML=`<span class="lab"></span><span class="track"><span class="fill" style="width:${Math.max(i.value/mx*100,1.5)}%"></span></span><span class="val">${valFmt?valFmt(i):fmt(i.value)}${subFn?'<small>'+subFn(i)+'</small>':''}</span>`;
+    b.firstChild.textContent=i.label;b.firstChild.title=i.label;
+    if(onClick)b.onclick=()=>onClick(i);
+    b.onmousemove=e=>showTip(e,tipFn?tipFn(i):i.label);b.onmouseleave=hideTip;
+    el.appendChild(b);
+  });
+}
+
+/* monthly svg */
+function renderMonthly(){
+  const a=rows('month'),g=group(a,r=>r.mk);
+  const allM=[...new Set(DATA.map(r=>r.mk))].sort();
+  const data=allM.map(k=>{const x=g.get(k)||[];return{k,veh:uniq(x.map(r=>r.v)),lines:x.length,avg:avg(x)}});
+  const el=$('monthly'),W=Math.max(el.clientWidth,320),H=262,m={l:34,r:8,t:30,b:26};
+  const mx=Math.max(...data.map(d=>Math.max(d.veh,d.lines)),5),niceMax=Math.ceil(mx/20)*20||20;
+  const bw=(W-m.l-m.r)/data.length,y=v=>m.t+(H-m.t-m.b)*(1-v/niceMax);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vehicles held by month">`;
+  for(let t=0;t<=niceMax;t+=niceMax/4){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`}
+  data.forEach((d,i)=>{
+    const x=m.l+i*bw,sel=F.month.has(d.k),dim=F.month.size&&!sel;
+    s+=`<g class="bar" data-k="${d.k}"><rect x="${x}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent"/>`+
+       `<rect x="${x+bw*.2}" y="${y(d.veh)}" width="${bw*.6}" height="${H-m.b-y(d.veh)}" fill="${dim?'var(--blue-soft)':'var(--blue)'}"/>`+
+       `<circle cx="${x+bw/2}" cy="${y(d.lines)}" r="4.5" fill="var(--panel)" stroke="${dim?'var(--muted)':'var(--ink)'}" stroke-width="2"/>`+
+       `<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" ${sel?'style="fill:var(--ink);font-weight:700"':''}>${MON[+d.k.slice(5,7)-1]}</text>`+
+       (d.lines?(H-m.b-y(d.veh)>24?`<text x="${x+bw/2}" y="${y(d.veh)+17}" text-anchor="middle" style="fill:var(--ink-text);font-weight:600">${d.veh}</text>`:`<text x="${x+bw/2}" y="${y(Math.max(d.veh,d.lines))-9}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${d.veh}</text>`):'')+`</g>`;
+  });
+  s+='</svg>';
+  el.innerHTML=`<div class="legend"><span><i style="background:var(--blue)"></i>Vehicles</span><span><i style="border:2px solid var(--ink);border-radius:50%;background:var(--panel);width:11px;height:11px"></i>Part lines</span></div>`+s;
+  el.querySelectorAll('.bar').forEach(gx=>{
+    const d=data.find(x=>x.k===gx.dataset.k);
+    gx.onclick=()=>toggle(F.month,d.k);
+    gx.onmousemove=e=>showTip(e,`<b>${monthName(d.k)}</b><br>${d.veh} vehicles, ${d.lines} part lines<br>${d.lines?f1(d.avg)+' days on average':'No lines for these filters'}`);
+    gx.onmouseleave=hideTip;
+  });
+}
+
+/* daily svg */
+function renderDaily(){
+  const a=rows('day'),g=group(a,r=>r.d);
+  const days=[];
+  const start=new Date(dmin+'T00:00:00'),end=new Date(dmax+'T00:00:00');
+  for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(F.month.size===0||F.month.has(k.slice(0,7)))days.push(k);
+  }
+  const data=days.map(k=>{const x=g.get(k)||[];return{k,veh:uniq(x.map(r=>r.v)),lines:x.length}}).filter(d=>d.veh>0);
+  if(!data.length){$('dailyY').innerHTML='';$('daily').innerHTML='<div class="empty">No held vehicles match these filters.</div>';return}
+  const mx=Math.max(...data.map(d=>d.veh),5),top=Math.ceil(mx/5)*5;
+  const BW=22,H=250,m={t:22,b:44},ch=H-m.t-m.b,y=v=>m.t+ch*(1-v/top);
+  const W=Math.max(data.length*BW,10);
+  // y axis
+  let ya=`<svg width="34" height="${H}" aria-hidden="true">`;
+  for(let v=0;v<=top;v+=top/5)ya+=`<text x="28" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;
+  $('dailyY').innerHTML=ya+'</svg>';
+  let s=`<svg width="${W}" height="${H}" role="img" aria-label="Unique vehicles held per day">`;
+  for(let v=0;v<=top;v+=top/5)s+=`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+  let curM='',mStart=0;
+  const flush=(endIdx)=>{if(curM!==''){const x1=mStart*BW,x2=endIdx*BW;s+=`<line x1="${x1+2}" x2="${x2-2}" y1="${H-18}" y2="${H-18}" stroke="var(--muted)"/><text x="${(x1+x2)/2}" y="${H-4}" text-anchor="middle">${(x2-x1)>40?monthName(curM):MON[+curM.slice(5,7)-1]}</text>`}};
+  data.forEach((d,i)=>{
+    const mk=d.k.slice(0,7);
+    if(mk!==curM){flush(i);curM=mk;mStart=i}
+    const x=i*BW,sel=F.day.has(d.k),dim=F.day.size&&!sel,h=ch*d.veh/top;
+    s+=`<g class="bar" data-k="${d.k}"><rect x="${x}" y="${m.t}" width="${BW}" height="${ch+14}" fill="transparent"/>`+
+      (d.veh?`<rect x="${x+3}" y="${y(d.veh)}" width="${BW-6}" height="${h}" fill="${dim?'var(--blue-soft)':'var(--blue)'}"/><text x="${x+BW/2}" y="${y(d.veh)-5}" text-anchor="middle" style="fill:var(--ink);font-size:11px">${d.veh}</text>`:'')+
+      `<text x="${x+BW/2}" y="${H-m.b+14}" text-anchor="middle" ${sel?'style="fill:var(--ink);font-weight:700"':''}>${+d.k.slice(8)}</text></g>`;
+  });
+  flush(data.length);
+  s+='</svg>';
+  const el=$('daily'),keep=el.scrollLeft;el.innerHTML=s;el.scrollLeft=keep;
+  el.querySelectorAll('.bar').forEach(gx=>{
+    const d=data.find(x=>x.k===gx.dataset.k);
+    gx.onclick=()=>toggle(F.day,d.k);
+    gx.onmousemove=e=>showTip(e,`<b>${dmy(d.k)}</b><br>${d.veh} vehicles held<br>${d.lines} part lines`);
+    gx.onmouseleave=hideTip;
+  });
+}
+
+/* breakdowns */
+function renderTat(){
+  const g=group(rows('tat'),r=>r.t),keys=[...new Set(DATA.map(r=>r.t))].sort((a,b)=>a-b);
+  const items=keys.map(k=>({key:k,label:k+(k===1?' day':' days'),value:(g.get(k)||[]).length}));
+  hbars($('tat'),items,{selected:F.tat,onClick:i=>toggle(F.tat,i.key),slowFn:i=>i.key>=F.slow,
+    tipFn:i=>`<b>${i.label}</b><br>${i.value} part lines`});
+}
+function renderOem(){
+  const g=group(rows('oem'),r=>r.o);
+  const items=[...g].map(([k,x])=>({key:k,label:k,value:uniq(x.map(r=>r.v))})).sort((a,b)=>b.value-a.value);
+  hbars($('oem'),items,{selected:F.oem,onClick:i=>toggle(F.oem,i.key),
+    tipFn:i=>`<b>${i.label}</b><br>${i.value} unique vehicles`});
+}
+let mlK='v',mlDir=-1;
+const MLC=[['m','Vehicle model'],['v','Vehicles held','r'],['c','Part lines','r'],['a','Average time taken (days)','r']];
+$('mlhead').innerHTML=MLC.map(c=>`<th data-k="${c[0]}" class="${c[2]||''}" tabindex="0">${c[1]}</th>`).join('');
+$('mlhead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;if(mlK===k)mlDir*=-1;else{mlK=k;mlDir=k==='m'?1:-1}renderModel()};
+$('mlhead').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}};
+function renderModel(){
+  const g=group(rows('model'),r=>r.m);
+  F.model.forEach(k=>{if(!g.has(k))g.set(k,[])});
+  const items=[...g].map(([k,x])=>({m:k,v:uniq(x.map(r=>r.v)),c:x.length,a:avg(x)}));
+  items.sort((x,y)=>{let p=x[mlK],q=y[mlK];if(typeof p==='string'){p=p.toLowerCase();q=q.toLowerCase()}if(p<q)return -mlDir;if(p>q)return mlDir;return y.v-x.v||x.m.localeCompare(y.m)});
+  document.querySelectorAll('#mlhead th').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===mlK?(mlDir>0?'ascending':'descending'):'none'));
+  $('mlhint').textContent=items.length+' models for the current filters. Click a heading to sort, click a row to filter by that model.';
+  const body=$('mlbody');body.innerHTML='';
+  if(!items.length){body.innerHTML='<tr><td colspan="4" class="empty">No models match these filters.</td></tr>';return}
+  items.forEach(i=>{
+    const tr=document.createElement('tr');if(F.model.has(i.m))tr.className='sel';
+    [[i.m,''],[fmt(i.v),'r'],[fmt(i.c),'r'],[i.c?f1(i.a):'-','r']].forEach(([v,c])=>{const td=document.createElement('td');td.textContent=v;if(c)td.className=c;tr.appendChild(td)});
+    tr.onclick=()=>{toggle(F.model,i.m);page=0};
+    body.appendChild(tr);
+  });
+}
+function renderParts(){
+  const a=rows(),g=group(a,r=>r.pk);
+  const items=[...g].map(([k,x])=>{const c=group(x,r=>r.p);const nm=[...c].sort((p,q)=>q[1].length-p[1].length)[0][0];return{key:k,label:nm,value:x.length,avg:avg(x),veh:uniq(x.map(r=>r.v))}})
+    .sort((a,b)=>b.value-a.value||b.avg-a.avg).slice(0,12);
+  hbars($('parts'),items,{onClick:i=>{F.q=i.label.toLowerCase();page=0;render()},subFn:i=>f1(i.avg)+' d avg',
+    tipFn:i=>`<b>${i.label}</b><br>${i.value} lines on ${i.veh} vehicles<br>${f1(i.avg)} days on average`});
+}
+let plK='c',plDir=-1;
+const PLC=[['p','Part name'],['n','Part no.'],['c','Count of part','r'],['a','Average time taken (days)','r']];
+$('plhead').innerHTML=PLC.map(c=>`<th data-k="${c[0]}" class="${c[2]||''}" tabindex="0">${c[1]}</th>`).join('');
+$('plhead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;if(plK===k)plDir*=-1;else{plK=k;plDir=(k==='c'||k==='a')?-1:1}renderPartList()};
+$('plhead').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}};
+function renderPartList(){
+  const g=group(rows('part'),r=>r.pk+'\u0001'+r.n.toUpperCase());
+  let items=[...g].map(([k,x])=>({pk:x[0].pk,p:x[0].p,n:x[0].n,c:x.length,a:avg(x)}));
+  items.sort((x,y)=>{let p=x[plK],q=y[plK];if(typeof p==='string'){p=p.toLowerCase();q=q.toLowerCase()}if(p<q)return -plDir;if(p>q)return plDir;return y.c-x.c||x.p.localeCompare(y.p)});
+  document.querySelectorAll('#plhead th').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===plK?(plDir>0?'ascending':'descending'):'none'));
+  $('plhint').textContent=fmt(items.length)+' parts for the current filters. Click a heading to sort, click a row to filter by that part.';
+  const body=$('plbody');body.innerHTML='';
+  if(!items.length){body.innerHTML='<tr><td colspan="4" class="empty">No parts match these filters.</td></tr>';return}
+  const frag=document.createDocumentFragment();
+  items.forEach(i=>{
+    const tr=document.createElement('tr');if(F.part.has(i.pk))tr.className='sel';
+    [[i.p,'pn'],[i.n,''],[fmt(i.c),'r'],[f1(i.a),'r']].forEach(([v,c])=>{const td=document.createElement('td');td.textContent=v;if(c)td.className=c;tr.appendChild(td)});
+    tr.onclick=()=>{toggle(F.part,i.pk);page=0};
+    frag.appendChild(tr);
+  });
+  body.appendChild(frag);
+}
+
+/* table */
+const COLS=[['d','Date raised'],['v','Vehicle'],['m','Model'],['y','Year','r'],['o','OEM'],['p','Part'],['n','Part no.'],['f','Fulfilled'],['t','Days','r']];
+let sortK='t',sortDir=-1,page=0;const PS=25;
+$('thead').innerHTML=COLS.map(c=>`<th data-k="${c[0]}" class="${c[2]||''}" tabindex="0" role="columnheader">${c[1]}</th>`).join('');
+$('thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='t'||k==='y')?-1:1}page=0;renderTable()};
+$('thead').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}};
+$('prev').onclick=()=>{page--;renderTable()};$('next').onclick=()=>{page++;renderTable()};
+function sorted(){const a=rows().slice();a.sort((x,y)=>{let p=x[sortK],q=y[sortK];if(p<q)return -sortDir;if(p>q)return sortDir;return x.d<y.d?1:-1});return a}
+function renderTable(){
+  const a=sorted(),pages=Math.max(1,Math.ceil(a.length/PS));if(page>=pages)page=pages-1;if(page<0)page=0;
+  document.querySelectorAll('#thead th').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===sortK?(sortDir>0?'ascending':'descending'):'none'));
+  const slice=a.slice(page*PS,page*PS+PS);
+  $('tbody').innerHTML='';
+  slice.forEach(r=>{
+    const tr=document.createElement('tr');if(r.t>=F.slow)tr.className='slowr';
+    COLS.forEach(c=>{const td=document.createElement('td');if(c[0]==='p')td.className='part';else if(c[2])td.className=c[2];
+      let v=r[c[0]];if(c[0]==='d'||c[0]==='f')v=dmy(v);td.textContent=v;tr.appendChild(td)});
+    $('tbody').appendChild(tr);
+  });
+  if(!a.length)$('tbody').innerHTML='<tr><td colspan="9" class="empty">No part lines match these filters.</td></tr>';
+  $('tcount').textContent=fmt(a.length)+' part lines. Click a heading to sort.';
+  $('pinfo').textContent=a.length?`${page*PS+1}-${Math.min(a.length,page*PS+PS)} of ${fmt(a.length)}`:'0 rows';
+  $('prev').disabled=page<=0;$('next').disabled=page>=pages-1;
+}
+$('csv').onclick=()=>{
+  const a=sorted(),esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const head=['Date raised','Vehicle','Model','Year','OEM','Part','Part no.','Fulfilled','Days'];
+  const lines=[head.map(esc).join(',')].concat(a.map(r=>[dmy(r.d),r.v,r.m,r.y,r.o,r.p,r.n,dmy(r.f),r.t].map(esc).join(',')));
+  const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
+  const l=document.createElement('a');l.href=url;l.download='parts_awaiting_filtered.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
+};
+
+function render(){renderBar();renderActive();renderStrip();renderMonthly();renderDaily();renderTat();renderOem();renderModel();renderParts();renderPartList();renderTable()}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderMonthly()},120)});
+render();
+</script>
+<script>
+/* theme: shared with the other pages */
+(function(){
+  var K="supDashTheme",r=document.documentElement,t=null;
+  try{t=localStorage.getItem(K)}catch(_){}
+  if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+  function set(v,save){r.dataset.theme=t=v;document.getElementById("themeLbl").textContent=v==="dark"?"Light mode":"Dark mode";if(save)try{localStorage.setItem(K,v)}catch(_){}}
+  set(t,false);
+  document.querySelectorAll(".themetoggle").forEach(function(b){b.addEventListener("click",function(){set(t==="dark"?"light":"dark",true)})});
+})();
+/* nav bar: highlight the section in view */
+(function(){
+  var links=[].slice.call(document.querySelectorAll(".nav a"));
+  function mark(id){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+id)})}
+  var io=new IntersectionObserver(function(es){
+    var vis=es.filter(function(e){return e.isIntersecting}).sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top});
+    if(vis[0])mark(vis[0].target.id);
+  },{rootMargin:"-90px 0px -70% 0px"});
+  links.forEach(function(a){var el=document.getElementById(a.getAttribute("href").slice(1));if(el)io.observe(el);a.addEventListener("click",function(){mark(el.id)})});
+})();
+/* data */
+(function(){
+  var box=document.getElementById("loadState");
+  fetch("/api/part-awaiting",{cache:"no-store"}).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(j){
+      if(!r.ok)throw new Error(j.error||"The server could not provide the vehicle hold data.");
+      return j;
+    });
+  }).then(function(data){
+    window.__HOLD=data;
+    document.getElementById("upd").textContent="Data updated "+new Date(data.updatedAt).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+    document.getElementById("note").textContent="Source: "+data.source+". Days taken is the value in the sheet. Blank rows removed; extra spaces in names trimmed; fulfilment dates typed as text were read as day/month/year.";
+    var sc=document.createElement("script");sc.textContent=document.getElementById("app").textContent;
+    document.body.appendChild(sc);box.remove();
+  }).catch(function(e){
+    box.style.color="var(--slow)";
+    box.textContent=(e&&e.message&&e.message!=="Failed to fetch")?e.message:"Could not load the vehicle hold data. Check your connection and refresh the page.";
+  });
+})();
+</script>
+</body>
+</html>

@@ -35,6 +35,10 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [x] TASK-351 Import both sheets of the ancillary vendor evaluation master; repeats, placeholders, vendor names
 - [x] TASK-352 Ancillary Vendors page — replaced by the user's Vendor Scorecard on live data (ADR-020)
 
+## Phase 3c: Vehicle Hold for Parts (ADR-021)
+- [x] TASK-361 Import the Vehicle Hold For Parts sheet (845/845 lines match the reference)
+- [x] TASK-362 Vehicle Hold for Parts page: the user's Part Awaiting dashboard on live data, shared look
+
 ## Phase 4: Data update
 - [ ] TASK-401 `POST /api/upload` with secret key, validation, `uploads` log
 - [ ] TASK-402 Sync program for the PC folder: watches `../supervisor`, sends changed master sheet, combined report, Jobsheet Register, Vehicle Listing

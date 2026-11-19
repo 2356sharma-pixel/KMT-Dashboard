@@ -43,6 +43,8 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 - Part Life uses the Supervisor Performance style (section rail `SectionRail.tsx`, header badges, 2nd KPI card highlighted via `.kpis`); its theme key `supDashTheme` is shared with the Supervisor page. On 2026-11-18 the user asked for the Ancillary page in the same style too: `public/legacy/ancillary.html` now has the same palette, left rail (its tabs), header badges, Filters card and highlighted 2nd KPI card, with the same theme key.
 - After editing `globals.css` the dev server sometimes keeps serving old CSS on Windows: stop it, delete `.next`, restart.
 
+- Vehicle Hold for Parts (`/part-awaiting`, ADR-021): data from `../Vehicle Hold For Parts` via `npm run import:part-awaiting`; page `public/legacy/part-awaiting.html` built from the user's PART_AWAITING_DASHBOARD.html. All four pages share the look and the top nav bar.
+
 ## Known Issues
 - For the testing pass: Sandeep Kumar (GDNI) monthly jobsheets add up to 149 but the combined report says 150, so the unit test "jobsheet counts add up" will flag him; decide whether to accept that 1-jobsheet difference.
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.

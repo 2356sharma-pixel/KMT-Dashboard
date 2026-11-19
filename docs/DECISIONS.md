@@ -87,3 +87,8 @@ Decision: the `/ancillary` page is the user's `../ANCILLARY/Ancillary_Vendor_Sco
 - Hard-coded months in the sample now follow the data: month list, period text, "latest vs previous" comparisons use the last two full months, the 2026-only year check became "within a year of the latest in-date".
 - Kept from the sample: Shekhawati inactive from 2026-08-01; score weights and anchors.
 Reason: user chose option A (2026-11-18): "make this type of dashboard, do not change UI of current dashboard".
+
+## ADR-021 Vehicle Hold for Parts = the user's Part Awaiting dashboard, on live data, in the shared look
+Decision: the `/part-awaiting` page is the user's `../Vehicle Hold For Parts/PART_AWAITING_DASHBOARD.html` in `public/legacy/part-awaiting.html`, with its built-in data replaced by `/api/part-awaiting` and its look changed to the shared Supervisor style (nav bar at the top, header badges, Filters card, highlighted 2nd card, shared theme). Its calculations and filters are unchanged.
+- `npm run import:part-awaiting` reads the one .xlsx in that folder: blank rows dropped, spaces trimmed, Excel and text dates (day/month/year; a date typed twice in a cell uses the first). Checked: all 845 part lines identical to the reference's data, and the headline figures match.
+Reason: user added the folder and reference dashboard (2026-11-19) after asking for the same UI on every page.
