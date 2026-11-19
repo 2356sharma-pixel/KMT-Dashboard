@@ -147,8 +147,8 @@ export function PartLifeDashboard() {
   const anyFilter = names.length + nos.length + models.length + years.length + vehicles.length > 0 || !!from || !!to;
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto grid max-w-[1760px] gap-[18px] p-3 sm:p-[18px] lg:grid-cols-[76px_minmax(0,1fr)] lg:items-start">
+    <div className="h-full scroll-pt-[84px] lg:scroll-pt-[240px] overflow-y-auto">
+      <div className="mx-auto grid max-w-[1760px] gap-[18px] px-3 pb-3 sm:px-[18px] sm:pb-[18px]">
         <SectionRail items={detail?.s ? [...RAIL_BASE, ...RAIL_DETAIL] : RAIL_BASE} theme={theme} onToggleTheme={toggle} />
         <div className="flex min-w-0 flex-col gap-4">
         <header id="top" className="flex scroll-mt-4 flex-wrap items-center justify-between gap-4 px-1.5 pt-1">
@@ -173,7 +173,7 @@ export function PartLifeDashboard() {
           </div>
         </header>
 
-        <section id="filters" className={`${panel} z-20 scroll-mt-4 lg:sticky lg:top-0`} aria-label="Filters">
+        <section id="filters" className={`${panel} z-20 scroll-mt-4 lg:sticky lg:top-[78px]`} aria-label="Filters">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold">Filters</h2>
             {anyFilter && (

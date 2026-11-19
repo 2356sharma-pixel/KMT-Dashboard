@@ -70,26 +70,26 @@ export function SectionRail({ items, theme, onToggleTheme }: { items: RailItem[]
   };
 
   return (
-    <aside className="z-20 flex items-center gap-3.5 overflow-x-auto pb-1 lg:sticky lg:top-[18px] lg:h-[calc(100vh-36px)] lg:min-h-[560px] lg:flex-col lg:overflow-visible lg:pb-0">
+    // nav bar at the top (user's choice), stays in view while scrolling
+    <aside className="sticky top-0 z-30 flex items-center gap-3.5 overflow-x-auto bg-bg pb-1.5 pt-2.5 sm:pt-3.5">
       <div className="grid size-12 flex-none place-items-center text-accent" aria-hidden="true">
         <Svg className="size-[34px] [stroke-width:2.2]">
           <path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2" />
         </Svg>
       </div>
-      <nav aria-label="Sections" className="flex flex-none gap-2.5 rounded-[36px] border border-line bg-card px-2.5 py-2 shadow-[var(--shadow)] lg:flex-col lg:px-2 lg:py-2.5">
+      <nav aria-label="Sections" className="flex flex-none gap-2 rounded-[36px] border border-line bg-card px-2.5 py-2 shadow-[var(--shadow)]">
         {items.map((i) => (
           <button
             key={i.id}
             type="button"
             onClick={() => go(i.id)}
             aria-label={i.label}
+            title={i.label}
             aria-current={active === i.id ? "true" : undefined}
-            className={`group relative grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-accent ${active === i.id ? "bg-ink text-ink-text" : "text-muted hover:bg-card2 hover:text-fg"}`}
+            className={`flex h-11 min-w-11 items-center justify-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-accent ${active === i.id ? "bg-ink pl-[13px] pr-4 text-ink-text" : "text-muted hover:bg-card2 hover:text-fg"}`}
           >
             <Svg>{i.icon}</Svg>
-            <span className="pointer-events-none absolute left-14 top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-[10px] bg-ink px-2.5 py-1.5 text-xs text-ink-text shadow-[var(--shadow)] lg:group-hover:block lg:group-focus-visible:block">
-              {i.label}
-            </span>
+            {active === i.id && <span className="whitespace-nowrap text-[12.5px] font-medium">{i.label}</span>}
           </button>
         ))}
       </nav>
@@ -98,7 +98,7 @@ export function SectionRail({ items, theme, onToggleTheme }: { items: RailItem[]
         onClick={onToggleTheme}
         aria-label="Switch between light and dark mode"
         title="Switch light / dark mode"
-        className="grid size-[46px] flex-none place-items-center rounded-full border border-line bg-card text-fg shadow-[var(--shadow)] hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent lg:mt-auto"
+        className="ml-auto grid size-[46px] flex-none place-items-center rounded-full border border-line bg-card text-fg shadow-[var(--shadow)] hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent"
       >
         {theme === "dark" ? <SunIcon /> : <MoonIcon />}
       </button>
