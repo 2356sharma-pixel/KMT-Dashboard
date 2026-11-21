@@ -456,6 +456,8 @@ function open_(k){
   ['Last order',p[col.LORD]||'—'],['Order status',p[col.OSTAT]]];
  if(p[col.KMLQ]>0)f.push(['KML pending',F(p[col.KMLQ])+' since '+p[col.KMLD]]);
  if(p[col.KMTQ]>0)f.push(['KMT pending',F(p[col.KMTQ])+' since '+p[col.KMTD]]);
+ const hv=H.filter(h=>h[5]==k);
+ f.push(['Vehicles on hold',hv.length?hv.map(h=>h[0]+'<span style="display:block;font-size:12px;font-weight:400;color:var(--mut)">since '+h[3]+' · '+h[4]+' day'+(h[4]==1?'':'s')+'</span>').join(''):'None']);
  document.getElementById('mFacts').innerHTML=f.map(x=>
   '<div class="fact"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('');
  document.getElementById('mAw').innerHTML = p[col.AWN]>0 ?
