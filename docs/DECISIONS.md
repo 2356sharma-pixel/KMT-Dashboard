@@ -87,6 +87,7 @@ Decision: the `/ancillary` page is the user's `../ANCILLARY/Ancillary_Vendor_Sco
 - Hard-coded months in the sample now follow the data: month list, period text, "latest vs previous" comparisons use the last two full months, the 2026-only year check became "within a year of the latest in-date".
 - Kept from the sample: Shekhawati inactive from 2026-08-01; score weights and anchors.
 Reason: user chose option A (2026-11-18): "make this type of dashboard, do not change UI of current dashboard".
+- Updated 2026-11-21 from the user's revised scorecard: comebacks for ancillary units match on serial + category (units float between trucks), injectors still on vehicle + category; Monthly Trend tables show the count behind each figure.
 
 ## ADR-021 Vehicle Hold for Parts = the user's Part Awaiting dashboard, on live data, in the shared look
 Decision: the `/part-awaiting` page is the user's `../Vehicle Hold For Parts/PART_AWAITING_DASHBOARD.html` in `public/legacy/part-awaiting.html`, with its built-in data replaced by `/api/part-awaiting` and its look changed to the shared Supervisor style (nav bar at the top, header badges, Filters card, highlighted 2nd card, shared theme). Its calculations and filters are unchanged.

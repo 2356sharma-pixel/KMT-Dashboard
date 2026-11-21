@@ -133,6 +133,7 @@ tr.grp td{background:var(--line2);font-family:var(--f-disp);font-size:13px;color
 .tx4{background:repeating-linear-gradient(45deg,var(--c) 0 3px,color-mix(in srgb,var(--c) 45%,transparent) 3px 6px)}
 tr.late td{opacity:.62}
 tr.late td:nth-child(6){font-weight:600;color:var(--ink2)}
+.cellsub{display:block;font:500 10.5px var(--f-body);color:var(--muted);margin-top:2px;letter-spacing:.01em}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink2);background:color-mix(in srgb,var(--cta) 16%,transparent);border:1px solid color-mix(in srgb,var(--cta) 40%,transparent);border-radius:10px;padding:8px 12px}
@@ -329,7 +330,17 @@ const LASTD=Math.max(...ALL.map(r=>_dnm(r.ind)).filter(Boolean));
    at CBW, so it cannot answer "did anything come back later". */
 (function linkReturns(){
   const g={};
-  ALL.forEach(r=>{if(r.veh&&r.veh!=='STORE SPARE'&&r.ind)(g[r.veh+'|'+r.cat]=g[r.veh+'|'+r.cat]||[]).push(r)});
+  /* Ancillary parts carry a serial, and they float: a repaired unit goes back to
+     the pool and is fitted to whichever truck needs it next. So the unit, not the
+     truck, is what a vendor repaired — match ANC rows on SERIAL alone. A different
+     serial on the same truck is a different unit and is not that vendor's failure.
+     Injectors have no serial in the sheet, so they still match on vehicle + part. */
+  ALL.forEach(r=>{
+    if(!r.ind) return;
+    const key=(r.src==='ANC'&&r.serial) ? 'S|'+r.serial+'|'+r.cat
+      : (r.veh&&r.veh!=='STORE SPARE'&&r.veh!=='STORESPARE') ? 'V|'+r.veh+'|'+r.cat : null;
+    if(key)(g[key]=g[key]||[]).push(r);
+  });
   Object.values(g).forEach(v=>{
     v.sort((a,b)=>a.ind<b.ind?-1:1);
     for(let i=0;i<v.length-1;i++){
@@ -777,17 +788,17 @@ function vTrend(rows,V){
   const mons=[...new Set(rows.map(r=>r.mon))].sort().filter(Boolean);
   const ser=fn=>V.map(v=>({name:v,col:VCOL[v],vals:mons.map(m=>{const rr=rows.filter(r=>r.vendor===v&&r.mon===m);return rr.length?fn(rr):null}),n:mons.map(m=>rows.filter(r=>r.vendor===v&&r.mon===m).length)}));
   const leg=`<div class="legend">${V.map(v=>`<span><span class="sw" style="background:${VCOL[v]}"></span>${v}</span>`).join('')}</div>`;
-  const tbl=(fn,f)=>`<div class="tw"><table><thead><tr><th>Vendor</th>${mons.map(m=>`<th class="n">${MON[m]||m}</th>`).join('')}</tr></thead><tbody>${V.map(v=>`<tr><td>${vh(v)}</td>${mons.map(m=>{const rr=rows.filter(r=>r.vendor===v&&r.mon===m);return `<td class="n">${rr.length?f(fn(rr)):'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const P=(t,s,fn,f,o)=>`<section class="panel"><h3>${t}</h3><p class="sub">${s}</p>${leg}${lineChart(ser(fn),mons,{fmt:f,...o})}${tbl(fn,f)}</section>`;
+  const tbl=(fn,f,sub)=>`<div class="tw"><table><thead><tr><th>Vendor</th>${mons.map(m=>`<th class="n">${MON[m]||m}</th>`).join('')}</tr></thead><tbody>${V.map(v=>`<tr><td>${vh(v)}</td>${mons.map(m=>{const rr=rows.filter(r=>r.vendor===v&&r.mon===m);return `<td class="n">${rr.length?f(fn(rr))+(sub?`<span class="cellsub">${sub(rr)}</span>`:''):'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const P=(t,s,fn,f,o,sub)=>`<section class="panel"><h3>${t}</h3><p class="sub">${s}</p>${leg}${lineChart(ser(fn),mons,{fmt:f,...o})}${tbl(fn,f,sub)}</section>`;
   const avgP=rr=>{const p=rr.filter(paid);return p.length?mean(p.map(r=>r.amt)):null};
   return `<div class="grid">${trendCumulative(rows,V,mons)}</div>
   <div class="grid g2" style="margin-top:14px">
-  ${P('Jobs per month','Volume routed to each vendor by in-date month.',rr=>rr.length,x=>f2(x,0))}
+  ${P('Jobs per month','Volume routed to each vendor by in-date month. The latest month may be part-complete, so read its last point with that in mind.',rr=>rr.length,x=>f2(x,0))}
   ${P('Total billed per month','Exact sum of TOTAL AMOUNT.',rr=>rr.reduce((s,r)=>s+(r.amt||0),0),x=>inr(x,0))}
-  ${P('Average cost per paid job','Watch for drift in a vendor’s rates.',avgP,x=>inr(x,0))}
-  ${P('Average lead time (days)','Is a vendor getting slower?',rr=>mean(rr.map(r=>r.lt)),x=>f2(x,1))}
-  ${P('Comeback rate ≤90 days','Recent months have a shorter observation window, so their rate will look lower.',rr=>rr.filter(r=>r.cb).length/rr.length,x=>pct(x,0))}
-  ${P('Rework rate (₹1 + REPEAT)','Warranty / repeat work share by month.',rr=>rr.filter(r=>r.w1||r.rep).length/rr.length,x=>pct(x,0))}
+  ${P('Average cost per paid job','Watch for drift in a vendor’s rates. The figure under each amount is the paid jobs the average is built on, out of that vendor’s jobs for the month — warranty and not-repaired jobs carry no price, so they are left out.',avgP,x=>inr(x,0),null,rr=>`${rr.filter(paid).length} paid of ${rr.length}`)}
+  ${P('Average lead time (days)','Is a vendor getting slower? The figure under each average is the jobs with a turnaround logged.',rr=>mean(rr.map(r=>r.lt)),x=>f2(x,1),null,rr=>`${rr.filter(r=>r.lt!=null).length} job${rr.filter(r=>r.lt!=null).length===1?'':'s'}`)}
+  ${P('Comeback rate ≤90 days','Recent months have a shorter observation window, so their rate will look lower. The figure under each percentage is comebacks out of that vendor’s jobs for the month.',rr=>rr.filter(r=>r.cb).length/rr.length,x=>pct(x,0),null,rr=>`${rr.filter(r=>r.cb).length} of ${rr.length}`)}
+  ${P('Rework rate (₹1 + REPEAT)','Warranty / repeat work share by month. The figure under each percentage is rework jobs out of that vendor’s jobs for the month.',rr=>rr.filter(r=>r.w1||r.rep).length/rr.length,x=>pct(x,0),null,rr=>`${rr.filter(r=>r.w1||r.rep).length} of ${rr.length}`)}
   </div>`;
 }
 
