@@ -41,6 +41,8 @@ export interface PoData {
   nat: string[];
   /** last 90 days of ledger lines per part key: [day offset from base, particulars index, nature index, in, out, balance] */
   led: Record<string, number[][]>;
+  /** every Part Awaiting entry per part key, newest first: [awaited on, vehicle, fulfilled on, days taken] */
+  aw: Record<string, (string | number)[][]>;
   updatedAt: string;
   sources: string[];
 }
@@ -183,6 +185,7 @@ export function buildPoData(
   const veh: string[] = [];
   const nat: string[] = [];
   const led: PoData["led"] = {};
+  const awLed: PoData["aw"] = {};
   let nled = 0;
 
   const rows = parts.map((p, i) => {
@@ -212,6 +215,7 @@ export function buildPoData(
     const awl = aw.map((a) => a.d).sort().pop() ?? "";
 
     const k = String(i);
+    if (aw.length) awLed[k] = [...aw].sort((x, y) => y.d.localeCompare(x.d)).map((a) => [dmy(a.d), a.veh, dmy(a.f), a.f ? daysBetween(a.d, a.f) : ""]);
     const recent = p.tx.filter((t) => t[0] >= w0);
     if (recent.length) {
       led[k] = recent.map((t) => {
@@ -250,6 +254,7 @@ export function buildPoData(
     veh,
     nat,
     led,
+    aw: awLed,
     updatedAt: new Date().toISOString(),
     sources,
   };

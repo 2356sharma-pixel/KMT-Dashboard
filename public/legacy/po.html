@@ -120,7 +120,11 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .fact{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .fact .l{font-size:11.5px;color:var(--mut)}
 .fact .v{font-size:17px;font-weight:600;margin-top:2px}
-.fact.aw{background:var(--warn-bg);border-color:transparent}
+.fact.aw{background:var(--warn-bg);border-color:transparent;cursor:pointer}
+.fact.aw:hover{box-shadow:inset 0 0 0 1px var(--warn)}
+.fact.aw[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--warn)}
+.fact.aw .l:after{content:' ▾'}
+.fact.aw[aria-expanded=true] .l:after{content:' ▴'}
 #age .fact{cursor:pointer}
 #age .fact:hover{border-color:var(--accent)}
 #age .fact.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--sel)}
@@ -491,6 +495,11 @@ function open_(k){
  document.getElementById('mFacts').innerHTML=f.map(x=>
   '<div class="fact'+(x[2]?' '+x[2]:'')+'"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('');
  document.getElementById('mAw').innerHTML='';
+ /* Part awaiting card opens this part's awaiting ledger below the cards */
+ const awc=document.querySelector('#mFacts .fact.aw');
+ if(awc){awc.tabIndex=0;awc.setAttribute('role','button');awc.setAttribute('aria-expanded','false');awc.title='Show the part awaiting ledger';
+  const t=()=>{const on=awc.getAttribute('aria-expanded')!=='true';awc.setAttribute('aria-expanded',on);document.getElementById('mAw').innerHTML=on?awLedger(k):'';};
+  awc.onclick=t;awc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}};}
  const rows=LED[k]||[];
  document.querySelector('#mLed tbody').innerHTML=rows.length?rows.map(r=>
   '<tr><td>'+dstr(r[0])+'</td><td>'+VEH[r[1]]+'</td><td>'+NAT[r[2]]+'</td>'+
@@ -499,6 +508,11 @@ function open_(k){
   :'<tr><td colspan="6" style="color:var(--mut)">No ledger movement in the last 90 days.</td></tr>';
  document.getElementById('modal').classList.add('on');
 }
+function awLedger(k){const a=(D.aw||{})[k]||[];
+ return '<h2 style="font-size:15px;font-weight:600;margin:0 0 8px">Part awaiting ledger — '+a.length+' time'+(a.length>1?'s':'')+'</h2>'+
+  '<div class="scroll" style="max-height:260px;margin-bottom:16px"><table><thead><tr><th>AWAITED ON</th><th>VEHICLE</th><th>FULFILLED ON</th><th class="num">DAYS TAKEN</th></tr></thead><tbody>'+
+  a.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+(x[2]||'<span style="color:var(--bad)">not yet</span>')+'</td><td class="num">'+(x[3]===''?'—':x[3])+'</td></tr>').join('')+
+  '</tbody></table></div>';}
 function shut(){document.getElementById('modal').classList.remove('on');}
 document.getElementById('modal').onclick=e=>{if(e.target.id=='modal')shut();};
 document.addEventListener('keydown',e=>{if(e.key=='Escape')shut();});
