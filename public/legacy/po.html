@@ -156,6 +156,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="ctl"><input type="search" id="q" placeholder="Search part name or number">
 <label><input type="checkbox" id="onlyNet" checked> Only parts needing an order</label>
 <label><input type="checkbox" id="onlyRise"> Only rising demand</label>
+<label><input type="checkbox" id="onlyHold"> Only parts holding vehicles</label>
 <button id="clr">Clear all filters</button>
 <span id="cnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll"><table id="tOrder"><thead><tr id="hdr"></tr></thead><tbody></tbody></table></div></div>
@@ -165,7 +166,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="card" id="pend-c"><h2>Pending with suppliers — ageing</h2>
 <div id="age"></div>
 <div class="ctl" style="margin-top:12px"><input type="search" id="pq" placeholder="Search part, supplier or PO number">
-<button id="pclrf">Show all</button><button id="pclr2">Clear column filters</button><span id="pcnt" style="font-size:12px;color:var(--mut)"></span></div>
+<label><input type="checkbox" id="ponlyHold"> Only parts holding vehicles</label><button id="pclrf">Show all</button><button id="pclr2">Clear column filters</button><span id="pcnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll" style="max-height:520px"><table id="tPend"><thead><tr id="hdrP"></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="rise-c"><h2>Rising demand — last 30 days running ahead of the 90 day rate</h2>
 <div class="ctl"><button id="rclr">Clear column filters</button>
@@ -198,6 +199,7 @@ function histCell(h){const a=h[6]||[];if(!a.length)return '<span style="color:va
 function histRows(h){const a=h[6]||[];if(!OPENH.has(hid(h))||!a.length)return '';
  return '<tr class="hist"><td colspan="6"><table><thead><tr><th>AWAITED ON</th><th>VEHICLE</th><th>FULFILLED ON</th><th class="num">DAYS TAKEN</th></tr></thead><tbody>'+
   a.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+(x[2]||'<span style="color:var(--mut)">not yet</span>')+'</td><td class="num">'+(x[3]===''?'—':x[3])+'</td></tr>').join('')+'</tbody></table></td></tr>';}
+const heldFirst=(a,k)=>a.filter(x=>HOLD[k(x)]).concat(a.filter(x=>!HOLD[k(x)])); // held parts on top, rest in the chosen order
 const holdTr=k=>HOLD[k]?'<tr class="held">':'<tr>';
 const holdTag=k=>HOLD[k]?' <span class="tag hold" title="Vehicles waiting: '+HOLD[k].join(', ')+'">ON HOLD</span>':'';
 const BASE=new Date(M.base+'T00:00:00');
@@ -378,7 +380,9 @@ function baseRise(){
 function baseOrder(){
  let rows=P.slice();
  if(band)rows=rows.filter(p=>p[col.CRIT]==band);
- if(document.getElementById('onlyNet').checked)rows=rows.filter(p=>p[col.OQ]>0);
+ const onlyHold=document.getElementById('onlyHold').checked;
+ if(onlyHold)rows=rows.filter(p=>HOLD[p[col.K]]);
+ else if(document.getElementById('onlyNet').checked)rows=rows.filter(p=>p[col.OQ]>0); // held parts show even without an order qty
  if(document.getElementById('onlyRise').checked)rows=rows.filter(p=>p[col.TREND].startsWith('RISING'));
  const q=document.getElementById('q').value.trim().toLowerCase();
  if(q)rows=rows.filter(p=>(p[col.NAME]+' '+p[col.NUM]).toLowerCase().includes(q));
@@ -394,6 +398,7 @@ function allPend(){
 function basePend(){
  let pr=allPend();
  if(AGEB!==null)pr=pr.filter(BK[AGEB][1]);
+ if(document.getElementById('ponlyHold').checked)pr=pr.filter(x=>HOLD[x[0][col.K]]);
  const pq=document.getElementById('pq').value.trim().toLowerCase();
  if(pq)pr=pr.filter(x=>(x[0][col.NAME]+' '+x[0][col.NUM]+' '+(x[5]||'')+' '+(x[4]||'')).toLowerCase().includes(pq));
  return pr;}
@@ -403,7 +408,7 @@ document.getElementById('clr').onclick=()=>{O.flt={};O.hdr();draw();};
 document.getElementById('pclr2').onclick=()=>{PND.flt={};PND.hdr();draw();};
 document.getElementById('rclr').onclick=()=>{RIS.flt={};RIS.hdr();draw();};
 function draw(){
- let rows=O.sortRows(O.apply(baseOrder(),-1));
+ let rows=heldFirst(O.sortRows(O.apply(baseOrder(),-1)),p=>p[col.K]);
  const onlyNet=document.getElementById('onlyNet').checked;
  const noNeed=onlyNet&&rows.length==0&&band&&['MEDIUM','LOW','NON-MOVING'].includes(band);
  document.getElementById('cnt').innerHTML=I(rows.length)+' parts · '+I(rows.reduce((a,p)=>a+p[col.OQ],0))+' pcs to order'+
@@ -437,7 +442,7 @@ function draw(){
     ' parts · '+I(arr.reduce((a,x)=>a+x[2],0))+' pcs</div></div>';}).join('')+'</div>';
  document.querySelectorAll('#age .fact').forEach(e=>e.onclick=()=>{
    const i=+e.dataset.i; AGEB=(AGEB===i)?null:i; draw();});
- let pr=PND.sortRows(PND.apply(basePend(),-1));
+ let pr=heldFirst(PND.sortRows(PND.apply(basePend(),-1)),x=>x[0][col.K]);
  document.getElementById('pcnt').innerHTML=I(pr.length)+' lines · '+
    I(new Set(pr.map(x=>x[0][col.K])).size)+' parts · '+F(pr.reduce((a,x)=>a+x[2],0),0)+' pcs'+
    (AGEB!==null?'  ·  '+BK[AGEB][0]:'')+
@@ -493,7 +498,7 @@ function open_(k){
 function shut(){document.getElementById('modal').classList.remove('on');}
 document.getElementById('modal').onclick=e=>{if(e.target.id=='modal')shut();};
 document.addEventListener('keydown',e=>{if(e.key=='Escape')shut();});
-['q','onlyNet','onlyRise','pq'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
+['q','onlyNet','onlyRise','onlyHold','pq','ponlyHold'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
 document.getElementById('pclrf').onclick=()=>{AGEB=null;document.getElementById('pq').value='';draw();};
 document.getElementById('foot').textContent=
  'Click any part name to open its stock ledger, order history and pending quantities. MEDIUM, LOW and NON-MOVING parts carry no order quantity by definition — untick the box above to list them. Figures are fixed at the ledger closing date '+M.pe+'.';
