@@ -208,8 +208,8 @@ async function main() {
       return {
         id: p.id,
         name: p.name,
-        // stock Code/Alias, plus any long number written in the name itself
-        partNo: [...new Set([...stock[p.id].numbers, ...(p.name.match(/\d{8,}/g) ?? [])])].join(", "),
+        // stock Code/Alias, plus a long number written in the name, or one in brackets: "GUIDE PLATE BS4 ( 5447782 )"
+        partNo: [...new Set([...stock[p.id].numbers, ...(p.name.match(/\d{8,}|(?<=\(\s*)\d{5,}(?=\s*\))/g) ?? [])])].join(", "),
         lines: lineCount[p.id],
         vehicles: s.vehicles,
         changes: s.changes,
