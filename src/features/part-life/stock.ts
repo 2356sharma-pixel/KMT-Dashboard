@@ -13,6 +13,12 @@ export const nameKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, "")
 /** A code or alias counts as a part number when it is one token containing a digit (e.g. 580525200108, B12TM10000). */
 const looksLikeNumber = (s: string) => /\d/.test(s) && /^[A-Z0-9./-]+$/i.test(s);
 
+/** The ERP export puts the group name (often twice) before some codes: "GeneralGeneral 00073", "Body Body 00085", "Body] [Body 00047" → the code. */
+export const stripGroup = (code: string, group: string) =>
+  (group ? code.replace(new RegExp(`^(?:[\\s[\\]]*${group.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})+[\\s[\\]]+`, "i"), "") : code)
+    // same pattern with an older group name: "RadiatorRadiator 00417" (item since moved to Brake)
+    .replace(/^([A-Z].{2,}?)[\s[\]]*\1[\s[\]]+(?=\S+$)/i, "");
+
 /**
  * Stock Summary Statement [4184]: the store items issued to vehicles (ADR-016).
  * Item rows have a numeric S.No; store and group heading rows do not.
@@ -29,7 +35,7 @@ export function parseStockSummary(rows: Cell[][]): StockItem[] {
     if (!/^\d+$/.test(text(r[sno]))) continue;
     const n = text(r[name]);
     if (!n) continue;
-    const nums = [text(r[code]), ...text(r[alias]).split(/\s*,\s*/)].filter(looksLikeNumber);
+    const nums = [stripGroup(text(r[code]), grp >= 0 ? text(r[grp]) : ""), ...text(r[alias]).split(/\s*,\s*/)].filter(looksLikeNumber);
     const k = nameKey(n);
     const item = byKey.get(k) ?? byKey.set(k, { name: n, group: grp >= 0 ? text(r[grp]) : "", numbers: [] }).get(k)!;
     for (const x of nums) if (!item.numbers.includes(x)) item.numbers.push(x);
