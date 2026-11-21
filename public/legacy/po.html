@@ -83,7 +83,8 @@ tr.held td{background:var(--warn-bg)}
 tr.hist>td{background:var(--card2);padding:8px 12px 12px}
 tr.hist table{background:var(--card);border-radius:12px;overflow:hidden}
 tr.hist th{position:static}
-.tag.hold{background:var(--warn);color:var(--card);margin-left:4px;cursor:help}.neg{color:var(--bad);font-weight:600}
+.tag.hold{background:var(--warn);color:var(--card);margin-left:4px;cursor:help}
+.tag.heldb{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);margin-left:4px;cursor:help}.neg{color:var(--bad);font-weight:600}
 input[type=search]{width:280px;max-width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card2);font-size:13px}
 .ctl{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .ctl label{font-size:12.5px;color:var(--mut);display:inline-flex;gap:6px;align-items:center}
@@ -156,7 +157,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="ctl"><input type="search" id="q" placeholder="Search part name or number">
 <label><input type="checkbox" id="onlyNet" checked> Only parts needing an order</label>
 <label><input type="checkbox" id="onlyRise"> Only rising demand</label>
-<label><input type="checkbox" id="onlyHold"> Only parts holding vehicles</label>
+<label><input type="checkbox" id="onlyHold"> Only parts that held vehicles</label>
 <button id="clr">Clear all filters</button>
 <span id="cnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll"><table id="tOrder"><thead><tr id="hdr"></tr></thead><tbody></tbody></table></div></div>
@@ -166,7 +167,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="card" id="pend-c"><h2>Pending with suppliers — ageing</h2>
 <div id="age"></div>
 <div class="ctl" style="margin-top:12px"><input type="search" id="pq" placeholder="Search part, supplier or PO number">
-<label><input type="checkbox" id="ponlyHold"> Only parts holding vehicles</label><button id="pclrf">Show all</button><button id="pclr2">Clear column filters</button><span id="pcnt" style="font-size:12px;color:var(--mut)"></span></div>
+<label><input type="checkbox" id="ponlyHold"> Only parts that held vehicles</label><button id="pclrf">Show all</button><button id="pclr2">Clear column filters</button><span id="pcnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll" style="max-height:520px"><table id="tPend"><thead><tr id="hdrP"></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="rise-c"><h2>Rising demand — last 30 days running ahead of the 90 day rate</h2>
 <div class="ctl"><button id="rclr">Clear column filters</button>
@@ -188,8 +189,10 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <script type="text/plain" id="app">
 const D=window.__PO;
 const M=D.meta,P=D.parts,H=D.held,VEH=D.veh,NAT=D.nat,LED=D.led;
-/* parts with a vehicle on hold: highlighted in the order list and the pending table */
-const HOLD={};H.forEach(h=>{if(h[5])(HOLD[h[5]]=HOLD[h[5]]||[]).push(h[0])});
+/* parts that have ever held a vehicle (Part Awaiting history), highlighted in the order list and the pending table;
+   ON HOLD = a vehicle is waiting for it now */
+const NOW={};H.forEach(h=>{if(h[5])(NOW[h[5]]=NOW[h[5]]||[]).push(h[0])});
+const HELD=k=>!!NOW[k]||!!(P[+k]&&P[+k][col.AWN]>0);
 /* vehicles on hold: earlier waits for the same part, opened from the history column */
 const OPENH=new Set();
 const hid=h=>h[0]+'|'+h[1]+'|'+h[3];
@@ -199,9 +202,10 @@ function histCell(h){const a=h[6]||[];if(!a.length)return '<span style="color:va
 function histRows(h){const a=h[6]||[];if(!OPENH.has(hid(h))||!a.length)return '';
  return '<tr class="hist"><td colspan="6"><table><thead><tr><th>AWAITED ON</th><th>VEHICLE</th><th>FULFILLED ON</th><th class="num">DAYS TAKEN</th></tr></thead><tbody>'+
   a.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+(x[2]||'<span style="color:var(--mut)">not yet</span>')+'</td><td class="num">'+(x[3]===''?'—':x[3])+'</td></tr>').join('')+'</tbody></table></td></tr>';}
-const heldFirst=(a,k)=>a.filter(x=>HOLD[k(x)]).concat(a.filter(x=>!HOLD[k(x)])); // held parts on top, rest in the chosen order
-const holdTr=k=>HOLD[k]?'<tr class="held">':'<tr>';
-const holdTag=k=>HOLD[k]?' <span class="tag hold" title="Vehicles waiting: '+HOLD[k].join(', ')+'">ON HOLD</span>':'';
+const heldFirst=(a,k)=>a.filter(x=>NOW[k(x)]).concat(a.filter(x=>!NOW[k(x)]&&HELD(k(x))),a.filter(x=>!HELD(k(x)))); // on hold now, then held before, then the rest; each in the chosen order
+const holdTr=k=>HELD(k)?'<tr class="held">':'<tr>';
+const holdTag=k=>{const p=P[+k];if(NOW[k])return ' <span class="tag hold" title="Vehicles waiting now: '+NOW[k].join(', ')+'">ON HOLD</span>';
+ return HELD(k)?' <span class="tag heldb" title="Held vehicles '+p[col.AWN]+' time'+(p[col.AWN]>1?'s':'')+' ('+p[col.AWV]+' vehicle'+(p[col.AWV]>1?'s':'')+'), last '+p[col.AWL]+'">HELD '+p[col.AWN]+'×</span>':'';};
 const BASE=new Date(M.base+'T00:00:00');
 const F=(n,d)=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:d===undefined?2:d,maximumFractionDigits:d===undefined?2:d});
 const I=n=>Number(n).toLocaleString('en-IN');
@@ -381,7 +385,7 @@ function baseOrder(){
  let rows=P.slice();
  if(band)rows=rows.filter(p=>p[col.CRIT]==band);
  const onlyHold=document.getElementById('onlyHold').checked;
- if(onlyHold)rows=rows.filter(p=>HOLD[p[col.K]]);
+ if(onlyHold)rows=rows.filter(p=>HELD(p[col.K]));
  else if(document.getElementById('onlyNet').checked)rows=rows.filter(p=>p[col.OQ]>0); // held parts show even without an order qty
  if(document.getElementById('onlyRise').checked)rows=rows.filter(p=>p[col.TREND].startsWith('RISING'));
  const q=document.getElementById('q').value.trim().toLowerCase();
@@ -398,7 +402,7 @@ function allPend(){
 function basePend(){
  let pr=allPend();
  if(AGEB!==null)pr=pr.filter(BK[AGEB][1]);
- if(document.getElementById('ponlyHold').checked)pr=pr.filter(x=>HOLD[x[0][col.K]]);
+ if(document.getElementById('ponlyHold').checked)pr=pr.filter(x=>HELD(x[0][col.K]));
  const pq=document.getElementById('pq').value.trim().toLowerCase();
  if(pq)pr=pr.filter(x=>(x[0][col.NAME]+' '+x[0][col.NUM]+' '+(x[5]||'')+' '+(x[4]||'')).toLowerCase().includes(pq));
  return pr;}
