@@ -39,6 +39,11 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [x] TASK-361 Import the Vehicle Hold For Parts sheet (845/845 lines match the reference)
 - [x] TASK-362 Vehicle Hold for Parts page: the user's Part Awaiting dashboard on live data, shared look
 
+## Phase 3d: PO Dashboard (ADR-022)
+- [x] TASK-371 Import Stock Ledger, PO Register, R PARTS order lists and Part Awaiting
+- [x] TASK-372 PO Dashboard page: the user's template on live data, shared look
+- [ ] TASK-373 KML pending orders: source to be confirmed by the user
+
 ## Phase 4: Data update
 - [ ] TASK-401 `POST /api/upload` with secret key, validation, `uploads` log
 - [ ] TASK-402 Sync program for the PC folder: watches `../supervisor`, sends changed master sheet, combined report, Jobsheet Register, Vehicle Listing

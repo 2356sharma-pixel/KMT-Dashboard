@@ -1,0 +1,250 @@
+import { isoDate } from "@/features/ancillary/parse";
+import { stripGroup } from "@/features/part-life/stock";
+import { type Cell, text } from "@/utils/excel";
+
+/** Ledger transaction: [ISO date, particulars, nature, in, out, balance] */
+type Tx = [string, string, string, number, number, number];
+interface LedgerPart {
+  name: string;
+  no: string;
+  close: number;
+  tx: Tx[];
+}
+interface Order {
+  d: string;
+  tokens: string[]; // "580525200108|Tie Rod End SIGNA|" -> ["580525200108", "Tie Rod End SIGNA"]
+  q: number;
+}
+interface PoLine {
+  poNo: string;
+  d: string;
+  supplier: string;
+  item: string;
+  balance: number;
+}
+interface Awaiting {
+  d: string;
+  veh: string;
+  part: string;
+  no: string;
+  f: string;
+}
+
+/** The page's data, in the shape the user's PO dashboard template reads (ADR-022). */
+export interface PoData {
+  meta: { ps: string; pe: string; w0: string; rp: string; aw: string; base: string; nparts: number; nled: number };
+  /** one row per part; column order = `col` in public/legacy/po.html */
+  parts: (string | number)[][];
+  /** open part-awaiting entries: [vehicle, part, part no, since dd/mm/yyyy, days, part key] */
+  held: (string | number)[][];
+  veh: string[];
+  nat: string[];
+  /** last 90 days of ledger lines per part key: [day offset from base, particulars index, nature index, in, out, balance] */
+  led: Record<string, number[][]>;
+  updatedAt: string;
+  sources: string[];
+}
+
+const USAGE = new Set(["Material Issue", "Soft Issue", "Material Trip Advance"]);
+const isReceipt = (nature: string) => nature.includes("MRN") && !nature.includes("Short");
+const key = (s: unknown) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+const dmy = (iso: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
+const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+const num = (c: Cell) => (typeof c === "number" ? c : Number(text(c).replace(/,/g, "")) || 0);
+const firstDate = (s: string) => {
+  const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/g);
+  return m ? m.map((x) => isoDate(x)) : [];
+};
+
+/** Stock Ledger [4182]: one block per item ("  NAME[PART NO]"), then its lines, ending with Closing Balance. */
+export function parseLedger(rows: Cell[][]) {
+  const head = rows.slice(0, 12).flat().map((c) => text(c)).find((t) => /Form Date/i.test(t)) ?? "";
+  const [from, to] = firstDate(head);
+  if (!from || !to) throw new Error('Stock Ledger: "Form Date … To Date …" line not found.');
+  const parts: LedgerPart[] = [];
+  let cur: LedgerPart | null = null;
+  for (const r of rows) {
+    const a = text(r[0]);
+    if (/Jobgroup/i.test(text(r[9])) && a) {
+      const m = a.match(/^(.*)\[([^\]]*)\]$/);
+      const group = text(r[9]).replace(/^Jobgroup\s*:\s*/i, "");
+      cur = { name: (m ? m[1] : a).trim(), no: m ? stripGroup(m[2].trim(), group).trim() : "", close: 0, tx: [] };
+      parts.push(cur);
+    } else if (!cur) continue;
+    else if (a === "Closing Balance") cur.close = num(r[12]);
+    else if (a !== "Opening Balance" && text(r[4]) && !/^Alias/i.test(text(r[4]))) {
+      cur.tx.push([isoDate(r[2]), text(r[3]), text(r[4]), num(r[9]), num(r[11]), num(r[12])]);
+    }
+  }
+  if (!parts.length) throw new Error("Stock Ledger: no item blocks found.");
+  return { from, to, parts };
+}
+
+/** PO_Register [4618]: open lines (Balance MRN Qty > 0). */
+export function parsePoRegister(rows: Cell[][]) {
+  const at = rows.findIndex((r) => r.some((c) => text(c) === "PO No") && r.some((c) => text(c) === "Item Name"));
+  if (at < 0) throw new Error('PO Register: header row with "PO No" and "Item Name" not found.');
+  const h = rows[at].map((c) => text(c));
+  const c = (n: string) => h.findIndex((x) => x === n);
+  const [po, d, sup, item, bal] = ["PO No", "PO Date", "Supplier", "Item Name", "Balance MRN Qty"].map(c);
+  if ([po, d, item, bal].some((i) => i < 0)) throw new Error("PO Register: PO No, PO Date, Item Name or Balance MRN Qty column missing.");
+  const to = firstDate(rows.slice(0, at).flat().map((x) => text(x)).join(" "))[1] ?? "";
+  const lines: PoLine[] = [];
+  for (const r of rows.slice(at + 1)) {
+    if (!text(r[po]) || num(r[bal]) <= 0) continue;
+    lines.push({ poNo: text(r[po]), d: isoDate(r[d]), supplier: text(r[sup]), item: text(r[item]), balance: num(r[bal]) });
+  }
+  return { to, lines };
+}
+
+const tokens = (s: string) => s.split(/\||\s+-\s+/).map((x) => x.trim()).filter(Boolean);
+
+/** R PARTS: the dated order book (DATE + Parts Name + Order Qty) and the lists headed "DATE:-dd/mm/yyyy". */
+export function parseOrders(sheets: Cell[][][]): Order[] {
+  const out: Order[] = [];
+  for (const rows of sheets) {
+    const at = rows.findIndex((r) => r.some((c) => text(c).toUpperCase() === "DATE") && r.some((c) => /^PARTS NAME$/i.test(text(c))));
+    if (at >= 0) {
+      const h = rows[at].map((c) => text(c).toUpperCase());
+      const [d, n, q] = ["DATE", "PARTS NAME", "ORDER QTY"].map((x) => h.indexOf(x));
+      for (const r of rows.slice(at + 1)) if (text(r[n]) && isoDate(r[d])) out.push({ d: isoDate(r[d]), tokens: tokens(text(r[n])), q: num(r[q]) });
+      continue;
+    }
+    const dated = rows.slice(0, 2).flat().map((c) => text(c)).find((t) => /DATE\s*:-?\s*\d/i.test(t));
+    const hi = rows.findIndex((r) => r.some((c) => /^PARTS NAME$/i.test(text(c))));
+    if (!dated || hi < 0) continue;
+    const d = firstDate(dated)[0];
+    const h = rows[hi].map((c) => text(c).toUpperCase());
+    const [n, q] = ["PARTS NAME", "ORDER QTY"].map((x) => h.indexOf(x));
+    for (const r of rows.slice(hi + 1)) if (text(r[n])) out.push({ d, tokens: tokens(text(r[n])), q: num(r[q]) });
+  }
+  return out;
+}
+
+/** PART AWAITING DATA: every sheet with VEHICLE NO. and PARTS NAME columns. */
+export function parseAwaiting(sheets: Cell[][][]): Awaiting[] {
+  const out: Awaiting[] = [];
+  for (const rows of sheets) {
+    const at = rows.findIndex((r) => r.some((c) => /^VEHICLE NO/i.test(text(c))) && r.some((c) => /^PARTS NAME/i.test(text(c))));
+    if (at < 0) continue;
+    const h = rows[at].map((c) => text(c).toUpperCase());
+    const c = (re: RegExp) => h.findIndex((x) => re.test(x));
+    const [d, v, p, n, f] = [/^DATE/, /^VEHICLE NO/, /^PARTS NAME/, /^PARTS NO/, /^FUL+FIL+MENT/].map(c);
+    for (const r of rows.slice(at + 1)) {
+      const veh = text(r[v]).replace(/\s+/g, "").toUpperCase();
+      const dd = isoDate(r[d]);
+      if (!veh || !dd) continue;
+      out.push({ d: dd, veh, part: text(r[p]).replace(/\s+/g, " ").trim(), no: text(r[n]).trim(), f: isoDate(typeof r[f] === "string" ? r[f].trim().split(/\s+/)[0] : r[f]) });
+    }
+  }
+  return out;
+}
+
+/** All figures, with the rules of the user's PO dashboard template (ADR-022). */
+export function buildPoData(
+  ledger: ReturnType<typeof parseLedger>,
+  register: ReturnType<typeof parsePoRegister>,
+  orders: Order[],
+  awaiting: Awaiting[],
+  sources: string[],
+): PoData {
+  const { from, to, parts } = ledger;
+  const w0 = addDays(to, -90);
+  const w30 = addDays(to, -30);
+  const base = `${from.slice(0, 4)}-01-01`;
+
+  // part lookups: by part no, and by name
+  const byNo = new Map<string, number[]>();
+  const byName = new Map<string, number[]>();
+  const push = (m: Map<string, number[]>, k: string, i: number) => k && (m.get(k) ?? m.set(k, []).get(k)!).push(i);
+  parts.forEach((p, i) => {
+    push(byNo, key(p.no), i);
+    push(byName, key(p.name), i);
+  });
+  const ordersOf: Order[][] = parts.map(() => []);
+  for (const o of orders) {
+    const hit = new Set<number>([...(o.tokens.length > 1 ? (byNo.get(key(o.tokens[0])) ?? []) : []), ...o.tokens.flatMap((t) => byName.get(key(t)) ?? [])]);
+    for (const i of hit) ordersOf[i].push(o);
+  }
+  const pending: PoLine[][] = parts.map(() => []);
+  for (const l of register.lines) {
+    const i = (byName.get(key(l.item)) ?? [])[0];
+    if (i !== undefined) pending[i].push(l);
+  }
+  const awOf: Awaiting[][] = parts.map(() => []);
+  const awPart = (a: Awaiting) => (a.no ? byNo.get(key(a.no))?.[0] : undefined) ?? byName.get(key(a.part))?.[0];
+  for (const a of awaiting) {
+    const i = awPart(a);
+    if (i !== undefined) awOf[i].push(a);
+  }
+
+  const vehIdx = new Map<string, number>();
+  const veh: string[] = [];
+  const nat: string[] = [];
+  const led: PoData["led"] = {};
+  let nled = 0;
+
+  const rows = parts.map((p, i) => {
+    const used = p.tx.filter((t) => USAGE.has(t[2]));
+    const v3 = used.filter((t) => t[0] >= w0).reduce((s, t) => s + t[4], 0);
+    const v30 = used.filter((t) => t[0] >= w30).reduce((s, t) => s + t[4], 0);
+    const d15 = (v3 / 90) * 15;
+    const stock = p.close;
+    const oq = Math.max(0, Math.ceil(d15 - Math.max(stock, 0) - 1e-9));
+    const crit = v3 <= 0 ? "NON-MOVING" : stock <= 0 ? "CRITICAL" : stock / (v3 / 90) < 15 ? "HIGH" : stock / (v3 / 90) < 30 ? "MEDIUM" : "LOW";
+    const ratio = v3 > 0 ? v30 / (v3 / 3) : 0;
+    const trend = v3 <= 0 ? "" : v3 < 3 ? "TOO FEW ISSUES TO JUDGE" : ratio >= 1.5 ? "RISING - 15 DAY QTY MAY BE LOW" : ratio <= 0.5 ? "FALLING" : "STEADY";
+    const mrn = p.tx.filter((t) => t[2] === "Material MRN");
+    const vend = mrn.length ? mrn[mrn.length - 1][1].trim() : "";
+
+    const os = ordersOf[i];
+    const lord = os.map((o) => o.d).sort().pop() ?? "";
+    const lastQ = os.filter((o) => o.d === lord).reduce((s, o) => s + o.q, 0);
+    const recv = lord ? p.tx.filter((t) => isReceipt(t[2]) && t[0] >= lord).reduce((s, t) => s + t[3], 0) : 0;
+    const ostat = !lord ? "NO ORDER" : recv === 0 ? "PENDING" : recv < lastQ ? "PART RECEIVED" : "RECEIVED";
+
+    const pl = [...pending[i]].sort((a, b) => a.d.localeCompare(b.d));
+    const kmtq = pl.reduce((s, l) => s + l.balance, 0);
+    const net = Math.max(0, oq - kmtq);
+
+    const aw = awOf[i];
+    const awl = aw.map((a) => a.d).sort().pop() ?? "";
+
+    const k = String(i);
+    const recent = p.tx.filter((t) => t[0] >= w0);
+    if (recent.length) {
+      led[k] = recent.map((t) => {
+        if (!vehIdx.has(t[1])) vehIdx.set(t[1], veh.push(t[1]) - 1);
+        let n = nat.indexOf(t[2]);
+        if (n < 0) n = nat.push(t[2]) - 1;
+        return [daysBetween(base, t[0]), vehIdx.get(t[1])!, n, t[3], t[4], t[5]];
+      });
+      nled += recent.length;
+    }
+    return [
+      p.name, p.no, crit, stock, v3, v30, Math.round(d15 * 100) / 100, oq, net, trend, vend,
+      dmy(lord), lord ? daysBetween(lord, to) : -1, ostat,
+      0, "", kmtq, dmy(pl[0]?.d ?? ""), pl[0]?.supplier ?? "", "", pl[0]?.poNo ?? "",
+      aw.length, new Set(aw.map((a) => a.veh)).size, dmy(awl), k,
+    ];
+  });
+
+  const held = awaiting
+    .filter((a) => !a.f && a.d <= to)
+    .map((a) => {
+      const i = awPart(a);
+      return [a.veh, a.part, a.no, dmy(a.d), daysBetween(a.d, to), i === undefined ? "" : String(i)];
+    });
+
+  return {
+    meta: { ps: dmy(from), pe: dmy(to), w0: dmy(w0), rp: dmy(register.to), aw: dmy(awaiting.map((a) => a.d).sort().pop() ?? ""), base, nparts: parts.length, nled },
+    parts: rows,
+    held,
+    veh,
+    nat,
+    led,
+    updatedAt: new Date().toISOString(),
+    sources,
+  };
+}

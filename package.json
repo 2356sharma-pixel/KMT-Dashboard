@@ -15,7 +15,8 @@
     "import:supervisor": "tsx scripts/import-supervisor.ts",
     "import:part-life": "node --max-old-space-size=6144 --import tsx scripts/import-part-life.ts",
     "import:ancillary": "tsx scripts/import-ancillary.ts",
-    "import:part-awaiting": "tsx scripts/import-part-awaiting.ts"
+    "import:part-awaiting": "tsx scripts/import-part-awaiting.ts",
+    "import:po": "node --max-old-space-size=4096 --import tsx scripts/import-po.ts"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

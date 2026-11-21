@@ -8,6 +8,7 @@ const PAGES: Array<{ href: string; label: string; soon?: boolean }> = [
   { href: "/part-life", label: "Part Life" },
   { href: "/ancillary", label: "Ancillary Vendors" },
   { href: "/part-awaiting", label: "Vehicle Hold for Parts" },
+  { href: "/po", label: "PO Dashboard" },
   { href: "/supervisor", label: "Supervisor Performance" },
 ];
 

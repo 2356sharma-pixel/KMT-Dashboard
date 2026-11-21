@@ -1,0 +1,44 @@
+// Imports the PO DATA folder (Stock Ledger, PO Register, R PARTS order lists, Part Awaiting) for the PO Dashboard.
+// Usage: npm run import:po [-- <folder>]   (default: ../PO DATA)
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { buildPoData, parseAwaiting, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
+import { savePoData } from "@/services/poStore";
+import { readRows, readSheets } from "@/utils/excel";
+
+const dir = path.resolve(process.argv[2] ?? path.join(process.cwd(), "..", "PO DATA"));
+
+function pick(label: string, re: RegExp) {
+  const hits = readdirSync(dir).filter((f) => re.test(f) && !f.startsWith("~$"));
+  if (hits.length !== 1) throw new Error(`Expected exactly one ${label} in ${dir}, found ${hits.length ? hits.join(", ") : "none"}.`);
+  return hits[0];
+}
+
+async function main() {
+  const t0 = Date.now();
+  const files = {
+    ledger: pick("Stock Ledger (stock ledger*.xlsx)", /^stock ledger.*\.xlsx$/i),
+    register: pick("PO Register (po_register*.xlsx)", /^po[_ ]register.*\.xlsx$/i),
+    orders: pick("R PARTS order lists (r parts*.xlsx)", /^r parts.*\.xlsx$/i),
+    awaiting: pick("Part Awaiting (part*awaiting*.xlsx)", /^part\s+awaiting.*\.xlsx$/i),
+  };
+  const read = (f: string) => readFileSync(path.join(dir, f));
+  const ledger = parseLedger(await readRows(read(files.ledger)));
+  const register = parsePoRegister(await readRows(read(files.register)));
+  const orders = parseOrders(await readSheets(read(files.orders)));
+  const awaiting = parseAwaiting(await readSheets(read(files.awaiting)));
+  const data = buildPoData(ledger, register, orders, awaiting, Object.values(files));
+  await savePoData(data);
+
+  const by = (c: number) => data.parts.reduce<Record<string, number>>((o, p) => ((o[String(p[c])] = (o[String(p[c])] ?? 0) + 1), o), {});
+  console.log(`Ledger ${data.meta.ps} to ${data.meta.pe}: ${data.parts.length} parts, ${ledger.parts.reduce((s, p) => s + p.tx.length, 0)} lines.`);
+  console.log(`Bands: ${JSON.stringify(by(2))}`);
+  console.log(`Order status: ${JSON.stringify(by(13))}`);
+  console.log(`Orders read: ${orders.length}; open PO lines: ${register.lines.length} (to ${data.meta.rp}); awaiting rows: ${awaiting.length}, open: ${data.held.length}.`);
+  console.log(`Parts to order: ${data.parts.filter((p) => Number(p[7]) > 0).length}. Done in ${((Date.now() - t0) / 1000).toFixed(0)} s.`);
+}
+
+main().catch((e: Error) => {
+  console.error(`Import failed: ${e.message}`);
+  process.exit(1);
+});

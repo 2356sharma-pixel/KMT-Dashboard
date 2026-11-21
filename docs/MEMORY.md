@@ -45,6 +45,8 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 
 - Vehicle Hold for Parts (`/part-awaiting`, ADR-021): data from `../Vehicle Hold For Parts` via `npm run import:part-awaiting`; page `public/legacy/part-awaiting.html` built from the user's PART_AWAITING_DASHBOARD.html. All four pages share the look and the top nav bar.
 
+- PO Dashboard (`/po`, ADR-022): data from `../PO DATA` via `npm run import:po` (~10 s); page `public/legacy/po.html` from the user's PO DASHBOARD REF template. KML source still unknown.
+
 ## Known Issues
 - For the testing pass: Sandeep Kumar (GDNI) monthly jobsheets add up to 149 but the combined report says 150, so the unit test "jobsheet counts add up" will flag him; decide whether to accept that 1-jobsheet difference.
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.

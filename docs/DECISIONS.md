@@ -93,3 +93,12 @@ Reason: user chose option A (2026-11-18): "make this type of dashboard, do not c
 Decision: the `/part-awaiting` page is the user's `../Vehicle Hold For Parts/PART_AWAITING_DASHBOARD.html` in `public/legacy/part-awaiting.html`, with its built-in data replaced by `/api/part-awaiting` and its look changed to the shared Supervisor style (nav bar at the top, header badges, Filters card, highlighted 2nd card, shared theme). Its calculations and filters are unchanged.
 - `npm run import:part-awaiting` reads the one .xlsx in that folder: blank rows dropped, spaces trimmed, Excel and text dates (day/month/year; a date typed twice in a cell uses the first). Checked: all 845 part lines identical to the reference's data, and the headline figures match.
 Reason: user added the folder and reference dashboard (2026-11-19) after asking for the same UI on every page.
+
+## ADR-022 PO Dashboard from the PO DATA folder, the user's template in the shared look
+Decision: `/po` is the user's `../PO DATA/PO  DASHBOARD REF..html` (design/template only) in `public/legacy/po.html`, data from `/api/po`, shared look with the top nav bar. `npm run import:po` builds every figure from the four Excel files:
+- Stock Ledger [4182]: stock = closing balance; usage = Material Issue + Soft Issue + Material Trip Advance; 3-month = last 90 days to the ledger end, 30-day likewise; 15-day need = 3-month ÷ 90 × 15; order qty = need − stock (negative stock as 0), rounded up; supplier = party on the latest Material MRN. Part numbers lose the ERP's doubled group prefix (as in Part Life).
+- Bands: no 3-month usage = NON-MOVING; used with stock ≤ 0 = CRITICAL; else days of cover (stock ÷ daily usage) < 15 HIGH, < 30 MEDIUM, else LOW. Trend: < 3 used = too few to judge; last 30 days ≥ 1.5× the monthly rate = RISING, ≤ 0.5× = FALLING, else STEADY.
+- R PARTS: the dated order book plus the lists headed "DATE:-dd/mm/yyyy" give the last order date; status = NO ORDER / PENDING (nothing received since) / PART RECEIVED (received < ordered) / RECEIVED.
+- PO_Register [4618]: open lines (balance > 0) are the KMT pending orders; net qty = order qty − pending. KML: no source yet (shows none).
+- Part Awaiting: open entries (no fulfilment date) = vehicles on hold; per part, times awaited and vehicles.
+Reason: user added the folder and template (2026-11-21); rules read from the template's figures (calculation reference only, ADR on offline files = design only).
