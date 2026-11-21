@@ -35,8 +35,8 @@ export interface PoData {
   meta: { ps: string; pe: string; w0: string; rp: string; aw: string; base: string; nparts: number; nled: number };
   /** one row per part; column order = `col` in public/legacy/po.html */
   parts: (string | number)[][];
-  /** open part-awaiting entries: [vehicle, part, part no, since dd/mm/yyyy, days, part key] */
-  held: (string | number)[][];
+  /** open part-awaiting entries: [vehicle, part, part no, since dd/mm/yyyy, days, part key, earlier waits for the same part: [date, vehicle, fulfilled, days][]] */
+  held: (string | number | (string | number)[][])[][];
   veh: string[];
   nat: string[];
   /** last 90 days of ledger lines per part key: [day offset from base, particulars index, nature index, in, out, balance] */
@@ -230,11 +230,17 @@ export function buildPoData(
     ];
   });
 
+  // same part = same part no, or the same name when the entry has no number
+  const samePart = (a: Awaiting, b: Awaiting) => (a.no && b.no ? key(a.no) === key(b.no) : key(a.part) === key(b.part));
   const held = awaiting
     .filter((a) => !a.f && a.d <= to)
     .map((a) => {
       const i = awPart(a);
-      return [a.veh, a.part, a.no, dmy(a.d), daysBetween(a.d, to), i === undefined ? "" : String(i)];
+      const history = awaiting
+        .filter((b) => b !== a && samePart(a, b))
+        .sort((x, y) => y.d.localeCompare(x.d))
+        .map((b) => [dmy(b.d), b.veh, dmy(b.f), b.f ? daysBetween(b.d, b.f) : ""]);
+      return [a.veh, a.part, a.no, dmy(a.d), daysBetween(a.d, to), i === undefined ? "" : String(i), history];
     });
 
   return {

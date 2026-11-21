@@ -78,6 +78,11 @@ tbody tr:hover{background:var(--card2)}
 .kml{background:var(--sel);color:var(--accent-text)}.kmt{background:var(--high-bg);color:var(--high)}
 .rise{background:var(--bad-bg);color:var(--bad)}
 tr.held td{background:var(--warn-bg)}
+.hx{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
+.hx:hover{border-color:var(--accent)}
+tr.hist>td{background:var(--card2);padding:8px 12px 12px}
+tr.hist table{background:var(--card);border-radius:12px;overflow:hidden}
+tr.hist th{position:static}
 .tag.hold{background:var(--warn);color:var(--card);margin-left:4px;cursor:help}.neg{color:var(--bad);font-weight:600}
 input[type=search]{width:280px;max-width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card2);font-size:13px}
 .ctl{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
@@ -154,7 +159,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <span id="cnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll"><table id="tOrder"><thead><tr id="hdr"></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="hold-c"><h2>Vehicles on hold now</h2><div class="scroll" style="max-height:320px"><table id="tHold"><thead><tr>
-<th>VEHICLE</th><th>PART AWAITED</th><th>PART NO</th><th>HELD SINCE</th><th class="num">DAYS</th>
+<th>VEHICLE</th><th>PART AWAITED</th><th>PART NO</th><th>HELD SINCE</th><th class="num">DAYS</th><th>AWAITING HISTORY</th>
 </tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="pend-c"><h2>Pending with suppliers — ageing</h2>
 <div id="age"></div>
@@ -183,6 +188,15 @@ const D=window.__PO;
 const M=D.meta,P=D.parts,H=D.held,VEH=D.veh,NAT=D.nat,LED=D.led;
 /* parts with a vehicle on hold: highlighted in the order list and the pending table */
 const HOLD={};H.forEach(h=>{if(h[5])(HOLD[h[5]]=HOLD[h[5]]||[]).push(h[0])});
+/* vehicles on hold: earlier waits for the same part, opened from the history column */
+const OPENH=new Set();
+const hid=h=>h[0]+'|'+h[1]+'|'+h[3];
+function histCell(h){const a=h[6]||[];if(!a.length)return '<span style="color:var(--mut)">first time</span>';
+ const done=a.filter(x=>x[3]!=='');const avg=done.length?done.reduce((s,x)=>s+x[3],0)/done.length:null;
+ return '<button class="hx" data-h="'+hid(h).replace(/"/g,'&quot;')+'" aria-expanded="'+OPENH.has(hid(h))+'">'+a.length+' time'+(a.length>1?'s':'')+' before'+(avg===null?'':done.length===1?' · took '+done[0][3]+' day'+(done[0][3]==1?'':'s'):' · avg '+F(avg,1)+' days')+' '+(OPENH.has(hid(h))?'▴':'▾')+'</button>';}
+function histRows(h){const a=h[6]||[];if(!OPENH.has(hid(h))||!a.length)return '';
+ return '<tr class="hist"><td colspan="6"><table><thead><tr><th>AWAITED ON</th><th>VEHICLE</th><th>FULFILLED ON</th><th class="num">DAYS TAKEN</th></tr></thead><tbody>'+
+  a.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+(x[2]||'<span style="color:var(--mut)">not yet</span>')+'</td><td class="num">'+(x[3]===''?'—':x[3])+'</td></tr>').join('')+'</tbody></table></td></tr>';}
 const holdTr=k=>HOLD[k]?'<tr class="held">':'<tr>';
 const holdTag=k=>HOLD[k]?' <span class="tag hold" title="Vehicles waiting: '+HOLD[k].join(', ')+'">ON HOLD</span>':'';
 const BASE=new Date(M.base+'T00:00:00');
@@ -408,8 +422,9 @@ function draw(){
  document.querySelector('#tHold tbody').innerHTML=hr.length?hr.map(h=>
   '<tr><td><b>'+h[0]+'</b></td><td'+(h[5]?' class="pn" data-k="'+h[5]+'"':'')+'>'+h[1]+'</td>'+
   '<td>'+(h[2]||'<span style="color:var(--mut)">not given</span>')+'</td><td>'+h[3]+'</td>'+
-  '<td class="num neg">'+h[4]+'</td></tr>').join('')
-  :'<tr><td colspan="5" style="color:var(--mut)">No vehicle is on hold.</td></tr>';
+  '<td class="num neg">'+h[4]+'</td><td>'+histCell(h)+'</td></tr>'+histRows(h)).join('')
+  :'<tr><td colspan="6" style="color:var(--mut)">No vehicle is on hold.</td></tr>';
+ document.querySelectorAll('#tHold .hx').forEach(e=>e.onclick=()=>{const id=e.dataset.h;OPENH.has(id)?OPENH.delete(id):OPENH.add(id);draw();});
  bindNames();
  const pendAll=allPend();
  document.getElementById('age').innerHTML='<div class="facts" style="margin:0">'+BK.map((b,i)=>{
