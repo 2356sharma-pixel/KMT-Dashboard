@@ -3,26 +3,15 @@ import { type Cell, text } from "@/utils/excel";
 export interface StockItem {
   name: string;
   group: string;
-  /** part numbers: the Code, plus Alias values that look like numbers */
+  /** part numbers: the Code exactly as written (user's choice, even "fog 24v"), plus Alias values that look like numbers */
   numbers: string[];
 }
 
 /** Matching key for a part name: case, spacing and punctuation ignored. */
 export const nameKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, "");
 
-/** A code or alias counts as a part number when it is one token containing a digit (e.g. 580525200108, B12TM10000). */
+/** An alias counts as a part number when it is one token containing a digit (e.g. 580525200108, B12TM10000). */
 const looksLikeNumber = (s: string) => /\d/.test(s) && /^[A-Z0-9./-]+$/i.test(s);
-
-/**
- * Part numbers in a Code: the whole code when it is one token ("580525200108"), BPW numbers typed with
- * commas ("02,6010,35,60" -> "02.6010.35.60"), or a long number inside a text code ("KIT 000063 ABS VALVE KIT").
- */
-export function codeNumbers(code: string): string[] {
-  const c = code.trim();
-  if (looksLikeNumber(c)) return [c];
-  if (/^\d+(,\d+)+$/.test(c)) return [c.replace(/,/g, ".")];
-  return c.split(/\s+/).filter((t) => /\d{6,}/.test(t) && looksLikeNumber(t));
-}
 
 /** The ERP export puts the group name (often twice) before some codes: "GeneralGeneral 00073", "Body Body 00085", "Body] [Body 00047" → the code. */
 export const stripGroup = (code: string, group: string) =>
@@ -46,7 +35,8 @@ export function parseStockSummary(rows: Cell[][]): StockItem[] {
     if (!/^\d+$/.test(text(r[sno]))) continue;
     const n = text(r[name]);
     if (!n) continue;
-    const nums = [...codeNumbers(stripGroup(text(r[code]), grp >= 0 ? text(r[grp]) : "")), ...text(r[alias]).split(/\s*,\s*/).filter(looksLikeNumber)];
+    const c = stripGroup(text(r[code]), grp >= 0 ? text(r[grp]) : "").trim();
+    const nums = [...(c ? [c] : []), ...text(r[alias]).split(/\s*,\s*/).filter(looksLikeNumber)];
     const k = nameKey(n);
     const item = byKey.get(k) ?? byKey.set(k, { name: n, group: grp >= 0 ? text(r[grp]) : "", numbers: [] }).get(k)!;
     for (const x of nums) if (!item.numbers.includes(x)) item.numbers.push(x);

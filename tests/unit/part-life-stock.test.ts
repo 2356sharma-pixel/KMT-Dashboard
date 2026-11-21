@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeNumbers, stripGroup } from "@/features/part-life/stock";
+import { stripGroup } from "@/features/part-life/stock";
 
 describe("stripGroup", () => {
   it.each([
@@ -18,14 +18,3 @@ describe("stripGroup", () => {
   ])("%s (group %s) -> %s", (code, group, want) => expect(stripGroup(code, group)).toBe(want));
 });
 
-describe("codeNumbers", () => {
-  it.each([
-    ["580525200108", ["580525200108"]],
-    ["02,6010,35,60", ["02.6010.35.60"]],
-    ["KIT 000063 ABS VALVE KIT", ["000063"]],
-    ["218248 Bearing Lohr", ["218248"]],
-    ["MARUTI FUSE 10 AMP", []],
-    ["KIT 8590", []],
-    ["IRON PIPE 2 X 2", []],
-  ])("%s -> %j", (code, want) => expect(codeNumbers(code)).toEqual(want));
-});
