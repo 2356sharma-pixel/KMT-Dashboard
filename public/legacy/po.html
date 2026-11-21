@@ -76,7 +76,9 @@ tbody tr:hover{background:var(--card2)}
 .MEDIUM{background:var(--warn-bg);color:var(--warn)}.LOW{background:var(--good-bg);color:var(--good)}
 .NONMOVING{background:var(--card2);color:var(--mut)}
 .kml{background:var(--sel);color:var(--accent-text)}.kmt{background:var(--high-bg);color:var(--high)}
-.rise{background:var(--bad-bg);color:var(--bad)}.neg{color:var(--bad);font-weight:600}
+.rise{background:var(--bad-bg);color:var(--bad)}
+tr.held td{background:var(--warn-bg)}
+.tag.hold{background:var(--warn);color:var(--card);margin-left:4px;cursor:help}.neg{color:var(--bad);font-weight:600}
 input[type=search]{width:280px;max-width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card2);font-size:13px}
 .ctl{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .ctl label{font-size:12.5px;color:var(--mut);display:inline-flex;gap:6px;align-items:center}
@@ -179,6 +181,10 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <script type="text/plain" id="app">
 const D=window.__PO;
 const M=D.meta,P=D.parts,H=D.held,VEH=D.veh,NAT=D.nat,LED=D.led;
+/* parts with a vehicle on hold: highlighted in the order list and the pending table */
+const HOLD={};H.forEach(h=>{if(h[5])(HOLD[h[5]]=HOLD[h[5]]||[]).push(h[0])});
+const holdTr=k=>HOLD[k]?'<tr class="held">':'<tr>';
+const holdTag=k=>HOLD[k]?' <span class="tag hold" title="Vehicles waiting: '+HOLD[k].join(', ')+'">ON HOLD</span>':'';
 const BASE=new Date(M.base+'T00:00:00');
 const F=(n,d)=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:d===undefined?2:d,maximumFractionDigits:d===undefined?2:d});
 const I=n=>Number(n).toLocaleString('en-IN');
@@ -390,7 +396,7 @@ function draw(){
   (noNeed?' &nbsp;<span style="color:var(--bad)">— no part in '+band+' needs an order. Untick the box to see all '+
    I(P.filter(p=>p[col.CRIT]==band).length)+' parts in this band.</span>':'');
  document.querySelector('#tOrder tbody').innerHTML=rows.slice(0,400).map(p=>
-  '<tr><td class="pn" data-k="'+p[col.K]+'">'+p[col.NAME]+'</td><td>'+p[col.NUM]+'</td><td>'+tag(p[col.CRIT])+'</td>'+
+  holdTr(p[col.K])+'<td><span class="pn" data-k="'+p[col.K]+'">'+p[col.NAME]+'</span>'+holdTag(p[col.K])+'</td><td>'+p[col.NUM]+'</td><td>'+tag(p[col.CRIT])+'</td>'+
   '<td class="num'+(p[col.STOCK]<0?' neg':'')+'">'+F(p[col.STOCK])+'</td><td class="num">'+F(p[col.V3])+'</td>'+
   '<td class="num">'+F(p[col.D15])+'</td>'+
   '<td class="num"><b>'+(p[col.OQ]?I(p[col.OQ]):'<span style="color:var(--mut)">—</span>')+'</b></td>'+
@@ -421,7 +427,7 @@ function draw(){
    (AGEB!==null?'  ·  '+BK[AGEB][0]:'')+
    (Object.keys(PND.flt).length?' · '+Object.keys(PND.flt).length+' column filter(s) on':'');
  document.querySelector('#tPend tbody').innerHTML=pr.length?pr.slice(0,400).map(x=>
-  '<tr><td class="pn" data-k="'+x[0][col.K]+'">'+x[0][col.NAME]+'</td><td>'+x[0][col.NUM]+'</td>'+
+  holdTr(x[0][col.K])+'<td><span class="pn" data-k="'+x[0][col.K]+'">'+x[0][col.NAME]+'</span>'+holdTag(x[0][col.K])+'</td><td>'+x[0][col.NUM]+'</td>'+
   '<td>'+tag(x[0][col.CRIT])+'</td>'+
   '<td><span class="tag '+(x[1]=='KML'?'kml':'kmt')+'">'+x[1]+'</span></td>'+
   '<td class="num'+(x[0][col.STOCK]<0?' neg':'')+'">'+F(x[0][col.STOCK])+'</td>'+
