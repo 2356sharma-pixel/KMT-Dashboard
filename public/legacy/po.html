@@ -294,7 +294,7 @@ function FX(ctx){
     '<span class="fi'+act+'" data-c="'+i+'">▼</span></div></th>';}).join('');
   document.querySelectorAll('#'+ctx.hdrId+' .sl').forEach(e=>e.onclick=()=>{
     const i=+e.dataset.c; ctx.sort=(ctx.sort.c==i)?{c:i,dir:-ctx.sort.dir}:{c:i,dir:1}; ctx.hdr(); draw();});
-  document.querySelectorAll('#'+ctx.hdrId+' .fi').forEach(e=>e.onclick=ev=>{ev.stopPropagation();ctx.pop(+e.dataset.c,e);});};
+  document.querySelectorAll('#'+ctx.hdrId+' .fi').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const pp=document.getElementById('pop'),id=ctx.hdrId+':'+e.dataset.c;if(pp.classList.contains('on')&&pp.dataset.for===id){pp.classList.remove('on');return}pp.dataset.for=id;ctx.pop(+e.dataset.c,e);});};
  ctx.pop=function(i,anchor){
   const c=ctx.tc[i],pop=document.getElementById('pop'),f=ctx.flt[i];
   const r=anchor.getBoundingClientRect();
