@@ -53,7 +53,7 @@ function header(rows: Cell[][]) {
     src: (col("SERIAL NO") >= 0 ? "ANC" : "INJ") as Rec["src"],
     c: {
       sno: col("S.NO"), part: col("FLOAT NAME"), serial: col("SERIAL NO", "NO.OF INJECTOR", "NO. OF INJECTOR"), vendor: col("VENDOR"),
-      ind: col("IN DATE"), cd: col("COMPLETION DATE"), lt: col("LEAD TIME"), job: col("JOB NO"), veh: col("VEHICLE NO"),
+      ind: col("IN DATE", "DATE"), cd: col("COMPLETION DATE"), lt: col("LEAD TIME"), job: col("JOB NO"), veh: col("VEHICLE NO"),
       model: col("MODEL"), year: col("MODEL YEAR"), amt: col("TOTAL AMOUNT"), issue: col("ISSUE"), sup: col("SUPERVISOR"),
     },
   };
