@@ -60,7 +60,8 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [ ] TASK-551 Lint, typecheck, unit and E2E over the whole code; fix failures
 - [ ] TASK-552 Review against PRD, ARCHITECTURE, DESIGN, SECURITY; fix issues one by one
 
-## Phase 6: Deploy
+## Phase 6: Deploy (decided: online, ADR-025; waiting for the user's GitHub / Supabase / Vercel accounts)
+- [ ] TASK-600 Move data + logins to Supabase; sync program on the office PC (publishes data, picks up online uploads)
 - [ ] TASK-601 Security review (SECURITY.md checklist)
 - [ ] TASK-602 Code review (/ponytail-audit, /impeccable audit)
 - [ ] TASK-603 Vercel preview deploy + QA on PC and phone

@@ -116,3 +116,8 @@ Decision: each dashboard's Excel files live in its folder next to the project (t
 Imports run one at a time (Part Life needs GBs of memory); a failed import keeps the previous data; every upload and update is logged with who and when (`data/update-history.json`). Accounts have roles: admin (update data) and viewer (look only); the first account counts as admin; `npm run user:add -- <name> --admin|--viewer`. Upload checks: admin, same-site request, .xlsx name and real workbook content, ≤ 100 MB, replace only a file listed for that folder.
 Limit: works while the server runs on the PC with the folders. Online hosting needs the uploads stored in Supabase (Phase 6).
 Reason: user's choice (2026-11-23): "either I change the data in the dashboard folder or the admin uploads Excel on the website".
+
+## ADR-025 Going online; the office PC stays the update station
+Decision (user, 2026-11-23): the dashboard goes online. Plan: the website (Vercel) reads finished data and logins from Supabase (region Mumbai). Imports keep running on the office PC next to the data folders (Part Life needs ~5 min and GBs of memory, beyond a web host), and a sync program sends the finished data to Supabase. Admin uploads on the online Update data page go to Supabase Storage; the PC picks them up, files them in the folder, runs the import and publishes. If the PC is off, updates wait; the site shows the last data.
+Needs from the user: GitHub, Supabase and Vercel accounts (Vercel free plan is non-commercial: company use needs Pro), and DNS for the chosen address.
+Limits: free Supabase storage caps files at 50 MB, so Part Life reports (~70 MB) are updated in the folder on the PC unless on a paid plan.
