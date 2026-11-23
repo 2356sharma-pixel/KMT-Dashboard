@@ -16,6 +16,7 @@
   --ink-text: #ffffff;
   --hero1: #6a8d76;
   --hero2: #46644f;
+  --hero-ink: #ffffff;
   --shadow: 0 1px 2px rgba(20, 25, 20, 0.04), 0 12px 32px rgba(20, 25, 20, 0.06);
   --font: "Inter", "Geist", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
@@ -37,6 +38,7 @@
     --ink-text: #0a0a0a;
     --hero1: #c4e78d;
     --hero2: #9fcf66;
+    --hero-ink: #10150a;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px rgba(0, 0, 0, 0.5);
   }
 }
@@ -55,6 +57,7 @@
   --ink-text: #0a0a0a;
   --hero1: #c4e78d;
   --hero2: #9fcf66;
+  --hero-ink: #10150a;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px rgba(0, 0, 0, 0.5);
 }
 
@@ -71,6 +74,7 @@
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-ink-text: var(--ink-text);
+  --color-hero-ink: var(--hero-ink);
   --font-sans: var(--font);
 }
 

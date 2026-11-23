@@ -20,20 +20,53 @@ export default function Home() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex max-w-[1760px] flex-col gap-[18px] p-3 sm:p-[18px]">
-        <header className="flex flex-wrap items-center justify-between gap-4 px-1.5 pt-1">
-          <div>
-            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.4px] sm:text-[26px]">KM Trans Fleet Dashboard</h1>
-            <p className="mt-0.5 text-[13px] text-muted">Repair Store Gidhani · every dashboard in one place</p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
+        <header className="relative isolate flex min-h-[170px] flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--hero1),var(--hero2))] p-5 text-hero-ink shadow-[var(--shadow)] sm:min-h-[210px] sm:p-7">
+          <Truck />
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-[12.5px] font-medium opacity-80">K M Trans Logistics · Repair Store Gidhani</p>
+              <h1 className="mt-1 text-[24px] font-semibold leading-tight tracking-[-0.5px] sm:text-[32px]">KM Trans Fleet Dashboard</h1>
+            </div>
             <ThemeButton className={BADGE} />
           </div>
+          <p className="max-w-[46ch] text-[13.5px] opacity-85">Every dashboard in one place: parts, vendors, vehicles on hold, orders and supervisors.</p>
         </header>
         <Suspense fallback={<p className="px-1.5 text-sm text-muted">Loading the latest figures…</p>}>
           <Overview />
         </Suspense>
       </div>
     </div>
+  );
+}
+
+/** Tractor-trailer drawn in the banner's text colour, faded behind the title (no image file needed). */
+function Truck() {
+  return (
+    <svg viewBox="0 0 640 210" aria-hidden="true" className="pointer-events-none absolute -bottom-2 -right-6 -z-10 w-[85%] max-w-[640px] fill-current opacity-[0.16] sm:right-4 sm:w-[60%]">
+      {/* trailer with ribs */}
+      <rect x="10" y="22" width="392" height="122" rx="8" />
+      <g className="fill-[var(--hero2)]" opacity="0.55">
+        {[60, 110, 160, 210, 260, 310, 360].map((x) => (
+          <rect key={x} x={x} y="34" width="6" height="98" rx="3" />
+        ))}
+      </g>
+      {/* cab, window, bumper */}
+      <path d="M412 144V64q0-20 20-20h78q20 0 34 18l36 46q10 12 10 26v10z" />
+      <path className="fill-[var(--hero2)]" opacity="0.6" d="M492 58h20q10 0 17 9l24 33h-61z" />
+      <rect x="560" y="124" width="40" height="12" rx="4" />
+      {/* chassis and wheels */}
+      <rect x="10" y="144" width="596" height="12" rx="5" />
+      {[60, 118, 300, 356, 456, 548].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="166" r="24" />
+          <circle cx={x} cy="166" r="9" className="fill-[var(--hero2)]" opacity="0.7" />
+        </g>
+      ))}
+      {/* road */}
+      {[0, 90, 180, 270, 360, 450, 540].map((x) => (
+        <rect key={x} x={x} y="200" width="54" height="5" rx="2.5" />
+      ))}
+    </svg>
   );
 }
 
