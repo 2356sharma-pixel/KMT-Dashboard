@@ -102,19 +102,6 @@
 .lg-login:focus-visible { outline: 3px solid #f3f3f3; outline-offset: 6px; }
 .lg-leaving .lg-login { opacity: 0; transform: scale(1.5); transition: transform 500ms cubic-bezier(0.7, 0, 0.84, 0), opacity 450ms ease-in; }
 
-.lg-caption {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 22px;
-  text-align: center;
-  font-size: 13px;
-  color: #a9b5ab;
-  opacity: 0;
-  transition: opacity 600ms ease-out 500ms;
-}
-.lg-on .lg-caption { opacity: 1; }
-
 /* sign-in card */
 .lg-cardwrap {
   position: absolute;
@@ -140,6 +127,6 @@
 @media (prefers-reduced-motion: reduce) {
   .lg-word, .lg-card { animation-duration: 1ms; }
   .lg-ring { animation: none; }
-  .lg-stage, .lg-rings, .lg-login, .lg-caption { transition-duration: 1ms !important; transition-delay: 0s !important; }
+  .lg-stage, .lg-rings, .lg-login { transition-duration: 1ms !important; transition-delay: 0s !important; }
   .lg-leaving .lg-rings { transform: none; }
 }

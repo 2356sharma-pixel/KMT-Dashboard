@@ -95,14 +95,11 @@ export function LoginScreen() {
         </div>
       </div>
       {phase !== "form" && (
-        <>
-          <div className="lg-centre">
-            <button type="button" className="lg-login" onClick={open} disabled={phase !== "on"} tabIndex={phase === "on" ? 0 : -1}>
-              Login
-            </button>
-          </div>
-          <p className="lg-caption">Breakdowns · workshop visits · spare parts · vehicles — one view of the KMT fleet.</p>
-        </>
+        <div className="lg-centre">
+          <button type="button" className="lg-login" onClick={open} disabled={phase !== "on"} tabIndex={phase === "on" ? 0 : -1}>
+            Login
+          </button>
+        </div>
       )}
       {phase === "form" && (
         <div className="lg-cardwrap">
