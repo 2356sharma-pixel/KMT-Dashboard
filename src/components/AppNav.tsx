@@ -19,8 +19,15 @@ export function AppNav() {
         KM Trans Fleet Dashboard
       </Link>
       {path !== "/" && (
-        <Link href="/" className="whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent">
-          ← All dashboards
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-card2 px-3.5 py-2 text-sm font-medium hover:border-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] [fill:none] [stroke:currentColor] [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round]">
+            <path d="M3 11l9-7 9 7" />
+            <path d="M5 10v10h5v-6h4v6h5V10" />
+          </svg>
+          Home
         </Link>
       )}
     </header>
