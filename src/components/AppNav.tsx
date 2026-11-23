@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 // One entry per dashboard; a later dashboard is one more line here.
 const PAGES: Array<{ href: string; label: string; soon?: boolean }> = [
+  { href: "/", label: "Home" },
   { href: "/part-life", label: "Part Life" },
   { href: "/ancillary", label: "Ancillary Vendors" },
   { href: "/part-awaiting", label: "Vehicle Hold for Parts" },

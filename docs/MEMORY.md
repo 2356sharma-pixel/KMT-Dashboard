@@ -47,6 +47,8 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 
 - PO Dashboard (`/po`, ADR-022): data from `../PO DATA` via `npm run import:po` (~10 s); page `public/legacy/po.html` from the user's PO DASHBOARD REF template. KML source still unknown.
 
+- Home page (`/`, src/app/page.tsx): headline KPIs + one card per dashboard, read from the imported data on each visit (connection() + Suspense, Cache Components). Supervisor figures exclude Upendra Singh as on that page (ADR-010).
+
 ## Known Issues
 - For the testing pass: Sandeep Kumar (GDNI) monthly jobsheets add up to 149 but the combined report says 150, so the unit test "jobsheet counts add up" will flag him; decide whether to accept that 1-jobsheet difference.
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.
