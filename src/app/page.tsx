@@ -75,8 +75,82 @@ interface Board {
   href: string;
   title: string;
   about: string;
+  icon: React.ReactNode;
   updated?: string;
+  source?: string;
   stats: Stat[] | null; // null = no data imported yet
+}
+
+const ICONS = {
+  life: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  anc: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />,
+  hold: <><path d="M3 16V8h11v8M14 11h4l3 3v2h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></>,
+  po: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></>,
+  sup: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5a3.4 3.4 0 010 6.6M18 14.8c2 .7 3.2 2.5 3.5 5.2" /></>,
+};
+const IconTile = ({ children }: { children: React.ReactNode }) => (
+  <span className="grid size-11 flex-none place-items-center rounded-2xl bg-accent text-ink-text" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-[21px] [fill:none] [stroke:currentColor] [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round]">{children}</svg>
+  </span>
+);
+const Live = ({ on }: { on: boolean }) => (
+  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${on ? "bg-accent-soft text-accent-text" : "bg-card2 text-muted"}`}>
+    {on ? "✓ Live" : "No data"}
+  </span>
+);
+const sourceLine = (b: Board) => [b.source, b.updated && `updated ${day(b.updated)}`].filter(Boolean).join(" · ");
+
+/** One module card, laid out like the overview design reference. */
+function Card({ b, wide, children }: { b: Board; wide?: boolean; children?: React.ReactNode }) {
+  return (
+    <Link
+      href={b.href}
+      className={`group flex flex-col gap-3.5 rounded-3xl border border-line bg-card p-5 shadow-[var(--shadow)] hover:border-accent focus-visible:outline-2 focus-visible:outline-accent ${wide ? "md:col-span-2" : ""}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <IconTile>{b.icon}</IconTile>
+        <Live on={!!b.stats} />
+      </div>
+      <div>
+        <h2 className="text-[18px] font-semibold tracking-[-0.2px]">{b.title}</h2>
+        <p className="mt-1 text-[13px] text-muted">{b.about}</p>
+      </div>
+      {children ??
+        (b.stats ? (
+          <dl className="grid grid-cols-3 gap-3 rounded-2xl bg-card2 px-4 py-3.5">
+            {b.stats.map(([label, value]) => (
+              <div key={label} className="flex min-w-0 flex-col-reverse justify-end">
+                <dt className="mt-0.5 text-[11.5px] leading-snug text-muted">{label}</dt>
+                <dd className="truncate text-[20px] font-semibold tabular-nums tracking-[-0.4px]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="rounded-2xl bg-card2 px-4 py-3.5 text-[13px] text-muted">No data imported yet. Run this dashboard&apos;s import.</p>
+        ))}
+      <div className="mt-auto flex flex-col gap-1.5 pt-1">
+        <span className="text-[12px] text-muted">{sourceLine(b)}</span>
+        <span className="text-[13.5px] font-semibold group-hover:underline">Open ›</span>
+      </div>
+    </Link>
+  );
+}
+
+type Tile = { label: string; now: number; before: number; show: (x: number) => string; unit: "%" | "pts" };
+/** Last 30 days against the 30 days before; lower is better for every hold figure. */
+function TrendTile({ t }: { t: Tile }) {
+  const diff = t.unit === "pts" ? t.now - t.before : t.before ? ((t.now - t.before) / t.before) * 100 : 0;
+  const better = t.now <= t.before;
+  return (
+    <div className={`min-w-0 rounded-2xl border-l-4 bg-card2 px-3.5 py-3 ${better ? "border-l-accent" : "border-l-bad"}`}>
+      <p className="text-[12px] text-muted">{t.label}</p>
+      <p className="mt-0.5 text-[22px] font-semibold tabular-nums tracking-[-0.4px]">{t.show(t.now)}</p>
+      <p className={`text-[12px] font-semibold ${better ? "text-accent-text" : "text-bad"}`}>
+        {diff === 0 ? "no change" : `${diff > 0 ? "↑" : "↓"} ${Math.abs(diff).toFixed(0)}${t.unit === "pts" ? " pts" : "%"}`}
+      </p>
+      <p className="text-[11.5px] text-muted">30 days before: {t.show(t.before)}</p>
+    </div>
+  );
 }
 
 /** Reads every dashboard's imported data on each visit, so the figures match the dashboards. */
@@ -100,62 +174,62 @@ async function Overview() {
 
   const holdRows = hold?.rows ?? [];
   const holdTaken = holdRows.filter((r) => r.t != null);
+  // featured card: the 30 days up to the latest hold in the register, against the 30 days before
+  const lastHold = holdRows.map((r) => r.d).sort().pop() ?? "";
+  const back = (days: number) => new Date(Date.parse(lastHold) - days * 86400000).toISOString().slice(0, 10);
+  const holdWindow = (from: string, to: string) => holdRows.filter((r) => r.d > from && r.d <= to);
+  const holdFigures = (rows: typeof holdRows) => {
+    const done = rows.filter((r) => r.t != null);
+    return {
+      vehicles: new Set(rows.map((r) => r.v)).size,
+      lines: rows.length,
+      avg: done.length ? done.reduce((s, r) => s + (r.t ?? 0), 0) / done.length : 0,
+      slow: rows.length ? (rows.filter((r) => (r.t ?? 0) >= 3).length / rows.length) * 100 : 0,
+    };
+  };
+  const hNow = lastHold ? holdFigures(holdWindow(back(30), lastHold)) : null;
+  const hBefore = lastHold ? holdFigures(holdWindow(back(60), back(30))) : null;
+  const holdTiles: Tile[] =
+    hNow && hBefore
+      ? [
+          { label: "Vehicles held", now: hNow.vehicles, before: hBefore.vehicles, show: n, unit: "%" },
+          { label: "Part lines", now: hNow.lines, before: hBefore.lines, show: n, unit: "%" },
+          { label: "Avg days taken", now: hNow.avg, before: hBefore.avg, show: (x) => x.toFixed(2), unit: "%" },
+          { label: "Waits of 3+ days", now: hNow.slow, before: hBefore.slow, show: (x) => `${x.toFixed(1)}%`, unit: "pts" },
+        ]
+      : [];
 
+  const many = (src?: string[]) => (!src?.length ? undefined : src.length > 1 ? `${src.length} source files` : src[0]);
+  const lifeBoard: Board = {
+    href: "/part-life", title: "Part Life", icon: ICONS.life,
+    about: "How long each store part lasts on a vehicle, and its cost per km.",
+    updated: life?.updatedAt, source: many(life?.sources),
+    stats: life && [["parts tracked", n(life.parts.length)], ["vehicles", n(life.vehicles.length)], ["years of data", `${life.from.slice(0, 4)}–${life.to.slice(2, 4)}`]],
+  };
+  const holdBoard: Board = {
+    href: "/part-awaiting", title: "Vehicle Hold for Parts", icon: ICONS.hold,
+    about: "Vehicles that waited for a part, and how long the part took.",
+    updated: hold?.updatedAt, source: hold?.source,
+    stats: hold && [["part lines", n(holdRows.length)], ["vehicles held", n(new Set(holdRows.map((r) => r.v)).size)], ["avg days taken", holdTaken.length ? (holdTaken.reduce((s, r) => s + (r.t ?? 0), 0) / holdTaken.length).toFixed(2) : "–"]],
+  };
   const boards: Board[] = [
     {
-      href: "/part-life",
-      title: "Part Life",
-      about: "How long each store part lasts on a vehicle, and its cost per km.",
-      updated: life?.updatedAt,
-      stats: life && [
-        ["Parts tracked", n(life.parts.length)],
-        ["Vehicles", n(life.vehicles.length)],
-        ["Period", `${life.from.slice(0, 4)}–${life.to.slice(2, 4)}`],
-      ],
-    },
-    {
-      href: "/ancillary",
-      title: "Ancillary Vendors",
+      href: "/ancillary", title: "Ancillary Vendors", icon: ICONS.anc,
       about: "Repair vendors scored on cost, turnaround, comebacks and rework.",
-      updated: anc?.updatedAt,
-      stats: anc && [
-        ["Jobs", n(ancRecs.length)],
-        ["Billed", lakh(ancBilled)],
-        ["Vendors", n(new Set(ancRecs.map((r) => r.vendor)).size)],
-      ],
+      updated: anc?.updatedAt, source: many(anc?.sources),
+      stats: anc && [["jobs", n(ancRecs.length)], ["billed", lakh(ancBilled)], ["vendors", n(new Set(ancRecs.map((r) => r.vendor)).size)]],
     },
     {
-      href: "/part-awaiting",
-      title: "Vehicle Hold for Parts",
-      about: "Vehicles that waited for a part, and how long the part took.",
-      updated: hold?.updatedAt,
-      stats: hold && [
-        ["Part lines", n(holdRows.length)],
-        ["Vehicles held", n(new Set(holdRows.map((r) => r.v)).size)],
-        ["Avg days taken", holdTaken.length ? (holdTaken.reduce((s, r) => s + (r.t ?? 0), 0) / holdTaken.length).toFixed(2) : "–"],
-      ],
-    },
-    {
-      href: "/po",
-      title: "PO Dashboard",
+      href: "/po", title: "PO Dashboard", icon: ICONS.po,
       about: "What to order, what is pending with suppliers, and parts holding vehicles.",
-      updated: po?.updatedAt,
-      stats: po && [
-        ["Parts to order", n(toOrder)],
-        ["Critical parts", n(critical)],
-        ["Open PO lines", n(poParts.filter((p) => Number(p[16]) > 0).length)],
-      ],
+      updated: po?.updatedAt, source: many(po?.sources),
+      stats: po && [["parts to order", n(toOrder)], ["critical parts", n(critical)], ["open PO lines", n(poParts.filter((p) => Number(p[16]) > 0).length)]],
     },
     {
-      href: "/supervisor",
-      title: "Supervisor Performance",
+      href: "/supervisor", title: "Supervisor Performance", icon: ICONS.sup,
       about: "Jobsheets, turnaround time and pending work per supervisor.",
-      updated: sup?.updatedAt,
-      stats: sup && [
-        ["Jobsheets", n(supJobs)],
-        ["Avg TAT", tat(supTat)],
-        ["Above 3 days", supJobs ? `${((supGt3 / supJobs) * 100).toFixed(1)}%` : "–"],
-      ],
+      updated: sup?.updatedAt, source: many(sup?.sources),
+      stats: sup && [["jobsheets", n(supJobs)], ["avg TAT", tat(supTat)], ["above 3 days", supJobs ? `${((supGt3 / supJobs) * 100).toFixed(1)}%` : "–"]],
     },
   ];
 
@@ -170,33 +244,24 @@ async function Overview() {
       </section>
 
       <section aria-label="Dashboards" className="grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
-        {boards.map((b) => (
-          <Link
-            key={b.href}
-            href={b.href}
-            className="group flex flex-col gap-4 rounded-3xl border border-line bg-card p-5 shadow-[var(--shadow)] hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <div>
-              <h2 className="text-[17px] font-semibold">{b.title}</h2>
-              <p className="mt-1 text-[13px] text-muted">{b.about}</p>
-            </div>
-            {b.stats ? (
-              <dl className="grid grid-cols-3 gap-2.5">
-                {b.stats.map(([label, value]) => (
-                  <div key={label} className="min-w-0 rounded-2xl bg-card2 px-3 py-2.5">
-                    <dt className="text-[11.5px] text-muted">{label}</dt>
-                    <dd className="mt-0.5 truncate text-[17px] font-semibold tabular-nums">{value}</dd>
-                  </div>
+        <Card b={lifeBoard} />
+        <Card b={holdBoard} wide>
+          {holdTiles.length ? (
+            <div className="flex flex-col gap-2.5">
+              <p className="text-[12px] text-muted">Last 30 days (to {day(`${lastHold}T00:00:00`)}), compared with the 30 days before</p>
+              <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+                {holdTiles.map((t) => (
+                  <TrendTile key={t.label} t={t} />
                 ))}
-              </dl>
-            ) : (
-              <p className="rounded-2xl bg-card2 px-3 py-2.5 text-[13px] text-muted">No data imported yet.</p>
-            )}
-            <div className="mt-auto flex items-center justify-between text-[12.5px]">
-              <span className="text-muted">{b.updated ? `Data updated ${day(b.updated)}` : ""}</span>
-              <span className="font-medium text-accent-text group-hover:underline">Open dashboard →</span>
+              </div>
+              <p className="rounded-2xl bg-accent-soft px-3.5 py-2.5 text-[12.5px]">
+                <b>Green</b> = lower than the 30 days before (better), <b>red</b> = higher. Days taken is the value in the hold register; a 3+ day wait is a part that took 3 days or more.
+              </p>
             </div>
-          </Link>
+          ) : undefined}
+        </Card>
+        {boards.map((b) => (
+          <Card key={b.href} b={b} />
         ))}
       </section>
     </>
