@@ -1,10 +1,12 @@
 import type { NextRequest } from "next/server";
-import { checkPassword, createSession, isSetUp, LONG_SESSION_S, SESSION_COOKIE, SHORT_SESSION_S } from "@/lib/auth";
+import { checkPassword, createSession, hashPassword, isSetUp, LONG_SESSION_S, SESSION_COOKIE, SHORT_SESSION_S } from "@/lib/auth";
 import { loadUsers } from "@/services/userStore";
 
 // shortcut: attempt counts live in this server's memory (reset on restart); fine for one local server, move to the database with Supabase.
 const fails = new Map<string, { n: number; until: number }>();
 const MAX_FAILS = 5;
+// an unknown username is checked against this, so it takes as long as a wrong password (no guessing names by timing)
+const NOBODY = { username: "", ...hashPassword("no such user") };
 const LOCK_MS = 10 * 60 * 1000;
 
 const deny = (error: string, status: number) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
@@ -21,7 +23,8 @@ export async function POST(req: NextRequest) {
   if (!username || !password || username.length > 100 || password.length > 200) return deny("Enter your username and password.", 400);
 
   const user = (await loadUsers()).find((u) => u.username === username);
-  if (!user || !checkPassword(user, password)) {
+  const ok = checkPassword(user ?? NOBODY, password) && !!user;
+  if (!user || !ok) {
     const n = f && f.until > Date.now() ? f.n + 1 : 1;
     fails.set(ip, { n, until: Date.now() + LOCK_MS });
     return deny("Wrong username or password.", 401);
