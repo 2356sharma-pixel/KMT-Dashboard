@@ -9,27 +9,34 @@ const MAX_FAILS = 5;
 const NOBODY = { username: "", ...hashPassword("no such user") };
 const LOCK_MS = 10 * 60 * 1000;
 
+// counted per visitor address AND per username: the address header can be faked, the username cannot dodge its own count
+const locked = (key: string) => { const f = fails.get(key); return !!f && f.n >= MAX_FAILS && f.until > Date.now(); };
+const addFail = (key: string) => { const f = fails.get(key); fails.set(key, { n: f && f.until > Date.now() ? f.n + 1 : 1, until: Date.now() + LOCK_MS }); };
+const TOO_MANY = "Too many wrong attempts. Try again in a few minutes.";
+
 const deny = (error: string, status: number) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(req: NextRequest) {
   if (!isSetUp()) return deny("Sign-in is not set up yet. On the dashboard PC run: npm run user:add -- <username>, then restart the server.", 503);
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  const f = fails.get(ip);
-  if (f && f.n >= MAX_FAILS && f.until > Date.now()) return deny("Too many wrong attempts. Try again in a few minutes.", 429);
+  const ip = `ip:${req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local"}`;
+  if (locked(ip)) return deny(TOO_MANY, 429);
 
   const body = (await req.json().catch(() => null)) as { username?: unknown; password?: unknown; remember?: unknown } | null;
   const username = typeof body?.username === "string" ? body.username.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
   if (!username || !password || username.length > 100 || password.length > 200) return deny("Enter your username and password.", 400);
+  const name = `user:${username}`;
+  if (locked(name)) return deny(TOO_MANY, 429);
 
   const user = (await loadUsers()).find((u) => u.username === username);
   const ok = checkPassword(user ?? NOBODY, password) && !!user;
   if (!user || !ok) {
-    const n = f && f.until > Date.now() ? f.n + 1 : 1;
-    fails.set(ip, { n, until: Date.now() + LOCK_MS });
+    addFail(ip);
+    addFail(name);
     return deny("Wrong username or password.", 401);
   }
   fails.delete(ip);
+  fails.delete(name);
 
   const long = body?.remember === true;
   const res = Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });

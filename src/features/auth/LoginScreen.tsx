@@ -51,6 +51,16 @@ export function LoginScreen() {
   const [phase, setPhase] = useState<Phase>("greet");
   const [word, setWord] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
+  const loginBtn = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
+
+  // closing the card puts keyboard focus back on the Login button
+  useEffect(() => {
+    if (phase === "on" && returning.current) {
+      returning.current = false;
+      loginBtn.current?.focus();
+    }
+  }, [phase]);
 
   // greeting, then the rings (straight to the rings when the user prefers less motion)
   useEffect(() => {
@@ -97,14 +107,14 @@ export function LoginScreen() {
       </div>
       {phase !== "form" && (
         <div className="lg-centre">
-          <button type="button" className="lg-login" onClick={open} disabled={phase !== "on"} tabIndex={phase === "on" ? 0 : -1}>
+          <button ref={loginBtn} type="button" className="lg-login" onClick={open} disabled={phase !== "on"} tabIndex={phase === "on" ? 0 : -1}>
             Login
           </button>
         </div>
       )}
       {phase === "form" && (
         <div className="lg-cardwrap">
-          <SignInCard onBack={() => setPhase("on")} />
+          <SignInCard onBack={() => ((returning.current = true), setPhase("on"))} />
         </div>
       )}
     </div>
