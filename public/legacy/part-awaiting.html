@@ -164,6 +164,7 @@ tr.slowr td:last-child{color:var(--slow);font-weight:600}
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2"/></svg></div>
   <nav class="nav" aria-label="Sections">
     <a href="#top" class="on" title="Dashboard" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+    <a href="#holdnow-p" title="On hold now" aria-label="On hold now"><svg viewBox="0 0 24 24"><path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M18 3v3M18 9h.01"/></svg><span>On hold now</span></a>
     <a href="#filters" title="Filters" aria-label="Filters"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 8v5l-4 2v-7z"/></svg><span>Filters</span></a>
     <a href="#monthly-p" title="By month" aria-label="By month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>By month</span></a>
     <a href="#oem-p" title="By OEM" aria-label="By OEM"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13"/></svg><span>By OEM</span></a>
@@ -190,6 +191,11 @@ tr.slowr td:last-child{color:var(--slow);font-weight:600}
     <div class="fbar" id="fbar"></div>
   </section>
   <section class="strip" id="strip" aria-live="polite"></section>
+  <section class="panel" id="holdnow-p" aria-labelledby="hn-title">
+    <h2 id="hn-title">Vehicles on hold now</h2>
+    <p class="hint" id="hncount"></p>
+    <div class="tablewrap" id="hnwrap"><table id="hn"><thead><tr><th>Vehicle no.</th><th>Model</th><th>OEM</th><th>Part name</th><th>Part no.</th><th>Held since</th><th class="r">Days waiting</th></tr></thead><tbody id="hnbody"></tbody></table></div>
+  </section>
   <div class="grid">
     <section class="panel c8" id="monthly-p">
       <h2>Vehicles held, by month</h2>
@@ -368,6 +374,18 @@ function renderBar(){
   syncBar();
 }
 /* strip */
+/* vehicles on hold now: register lines with no fulfilment date yet, days counted to today; independent of the filters */
+function renderHoldNow(){
+  const today=Date.now();
+  const open=DATA.filter(r=>!r.f).map(r=>({r,w:Math.max(0,Math.floor((today-Date.parse(r.d))/864e5))})).sort((a,b)=>b.w-a.w);
+  $('hncount').textContent=open.length?fmt(uniq(open.map(x=>x.r.v)))+' vehicle'+(uniq(open.map(x=>x.r.v))>1?'s':'')+' waiting · '+fmt(open.length)+' part line'+(open.length>1?'s':'')+' without a fulfilment date · days counted to today · 3+ days in red'
+    :'No vehicle is waiting for a part: every line in the register has a fulfilment date.';
+  $('hnwrap').hidden=!open.length;
+  const body=$('hnbody');body.innerHTML='';
+  open.forEach(({r,w})=>{const tr=document.createElement('tr');if(w>=3)tr.className='slowr';
+    [r.v,r.m,r.o,r.p,r.n||'—',dmy(r.d),String(w)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===3)td.className='part';if(i===6)td.className='r';tr.appendChild(td)});
+    body.appendChild(tr)});
+}
 function renderStrip(){
   const a=rows(),n=a.length,v=uniq(a.map(r=>r.v)),base=rows('slowOnly'),sl=base.filter(r=>r.t>=F.slow),days=a.reduce((s,r)=>s+r.t,0);
   $('strip').innerHTML=
@@ -560,7 +578,7 @@ $('csv').onclick=()=>{
   const l=document.createElement('a');l.href=url;l.download='parts_awaiting_filtered.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
 };
 
-function render(){renderBar();renderActive();renderStrip();renderMonthly();renderDaily();renderTat();renderOem();renderModel();renderParts();renderPartList();renderTable()}
+function render(){renderBar();renderActive();renderStrip();renderHoldNow();renderMonthly();renderDaily();renderTat();renderOem();renderModel();renderParts();renderPartList();renderTable()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderMonthly()},120)});
 render();
 </script>
