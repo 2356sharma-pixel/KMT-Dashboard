@@ -44,6 +44,15 @@
         ],
         "createdAt": "2026-11-18T10:11:37.431Z",
         "reason": "User confirmed (2026-11-18): do not change the UI of the Ancillary page (ADR-020)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/app/page.tsx"
+        ],
+        "createdAt": "2026-11-23T09:13:45.679Z",
+        "reason": "User design reference (DESIGN REF. FOLDER/OVERVIEW PAGE DESIGN REF..png, 2026-11-23): the overview KPI tiles carry a coloured left edge for better/worse; reproduced on purpose"
       }
     ]
   }
