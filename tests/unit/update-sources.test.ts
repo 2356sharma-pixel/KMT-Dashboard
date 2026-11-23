@@ -4,7 +4,7 @@ import { safeXlsxName } from "@/features/update/sources";
 describe("safeXlsxName", () => {
   it.each([
     ["Stock Ledger [4182].xlsx", "Stock Ledger [4182].xlsx"],
-    ["C:\fakepath\PO_Register [4618].xlsx", "PO_Register [4618].xlsx"],
+    [String.raw`C:\fakepath\PO_Register [4618].xlsx`, "PO_Register [4618].xlsx"],
     ["../../secret/Vehicle Listing.xlsx", "Vehicle Listing.xlsx"],
     ["report.xls", null],
     ["evil.xlsx.exe", null],

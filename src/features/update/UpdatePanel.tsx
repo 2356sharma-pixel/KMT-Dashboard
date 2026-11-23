@@ -20,13 +20,24 @@ export function UpdatePanel() {
   const [note, setNote] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
 
-  const load = useCallback(async () => {
-    const r = await fetch("/api/update", { cache: "no-store" });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setError(j.error ?? "Could not load the update page.");
-    setData(j as State);
+  const load = useCallback(
+    () =>
+      fetch("/api/update", { cache: "no-store" })
+        .then(async (r) => ({ ok: r.ok, j: await r.json().catch(() => ({})) }))
+        .then(({ ok, j }) => (ok ? setData(j as State) : setError(j.error ?? "Could not load the update page.")))
+        .catch(() => setError("Could not reach the server.")),
+    [],
+  );
+  useEffect(() => {
+    let live = true;
+    fetch("/api/update", { cache: "no-store" })
+      .then(async (r) => ({ ok: r.ok, j: await r.json().catch(() => ({})) }))
+      .then(({ ok, j }) => live && (ok ? setData(j as State) : setError(j.error ?? "Could not load the update page.")))
+      .catch(() => live && setError("Could not reach the server."));
+    return () => {
+      live = false;
+    };
   }, []);
-  useEffect(() => void load(), [load]);
 
   // while an update runs, check every 2 s
   const running = data?.job?.state === "running";

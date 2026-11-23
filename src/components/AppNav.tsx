@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "@/components/SectionRail";
 
 // Dashboards are opened from the cards on Home (user's choice); this bar only leads back there.
 export function AppNav() {
   const path = usePathname();
+  const router = useRouter();
+  useTheme(); // the bar follows the dark/light choice made inside any dashboard (shared key + storage event)
   if (path === "/login") return null; // the sign-in screen is full-screen
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-card px-4 sm:px-5">
@@ -36,7 +39,8 @@ export function AppNav() {
           type="button"
           onClick={async () => {
             await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
-            location.assign("/login");
+            router.replace("/login");
+            router.refresh(); // drop pages kept from the signed-in session
           }}
           className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-muted hover:bg-accent-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-accent"
         >

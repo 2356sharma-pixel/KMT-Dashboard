@@ -116,5 +116,5 @@ export function parseHoldWorkbook(sheets: { name: string; rows: Cell[][] }[]) {
     if (!r.o && r.m) r.o = models.get(key(r.m)) ?? "";
     if (`${r.m}|${r.y}|${r.o}` !== before) filled++;
   }
-  return { rows, sheets: used.map((s) => s.name), filled };
+  return { rows, sheets: used.map((s) => s.name.trim()), filled };
 }

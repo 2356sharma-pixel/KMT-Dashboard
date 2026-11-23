@@ -28,6 +28,6 @@ describe("local sign-in", async () => {
     expect(safeNext("/po")).toBe("/po");
     expect(safeNext("//evil.com")).toBe("/");
     expect(safeNext("https://evil.com")).toBe("/");
-    expect(safeNext("/\evil.com")).toBe("/");
+    expect(safeNext(String.raw`/\evil.com`)).toBe("/");
   });
 });

@@ -64,7 +64,10 @@ export function LoginScreen() {
 
   // greeting, then the rings (straight to the rings when the user prefers less motion)
   useEffect(() => {
-    if (reduced()) return setPhase("on");
+    if (reduced()) {
+      const t = setTimeout(() => setPhase("on"), 0);
+      return () => clearTimeout(t);
+    }
     const timers = WORDS.map((_, i) => setTimeout(() => (i < WORDS.length - 1 ? setWord(i + 1) : setPhase("on")), WORD_MS * (i + 1)));
     return () => timers.forEach(clearTimeout);
   }, []);

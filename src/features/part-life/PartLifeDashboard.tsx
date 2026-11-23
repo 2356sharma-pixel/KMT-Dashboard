@@ -426,7 +426,7 @@ function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: st
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-xs text-muted">Dates follow the date filter; life is always measured from this vehicle's previous fitment. Red = life of 0 or less, left out of averages.</p>
+        <p className="mt-3 text-xs text-muted">Dates follow the date filter; life is always measured from this vehicle&apos;s previous fitment. Red = life of 0 or less, left out of averages.</p>
       </section>
     </div>
   );

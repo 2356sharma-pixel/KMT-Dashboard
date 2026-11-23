@@ -26,8 +26,8 @@ describe("parseHoldWorkbook", () => {
   it("reads every register sheet, fills model / year / OEM from the lookup sheets, works out days taken", () => {
     const { rows, sheets, filled } = parseHoldWorkbook([
       { name: "PART AWETING ", rows: [HEAD, [46078, "3723RJ47GA", "SIGNA 4623.S BS-IV (19)", "2020", "TATA", "RADIATOR", "111", 46080, 2]] },
-      { name: "Sheet1", rows: [["DATE ", "VEHICLE NO.", "VEHICLE MODEL ", "PARTS NAME ", "PARTS NO. ", "Fullfillment Date", "TIME TAKEN  (in days)"], ["2026-11-01", "4522RJ47GA", null, "GASKET", "222", "2026-11-03", null], ["2026-11-20", "5977RJ47GA", null, "jumper cable", null, null, null]] },
-      { name: "Sheet2", rows: [HEAD, ["2026-04-17", "3485RJ47GA", "SIGNA 5523 BS-IV (23)", "2020", "TATA", "BUMPER BRKT", null, "2026-04-18", 1]] },
+      { name: "Sheet1", rows: [["DATE ", "VEHICLE NO.", "VEHICLE MODEL ", "PARTS NAME ", "PARTS NO. ", "Fullfillment Date", "TIME TAKEN  (in days)"], [new Date("2026-11-01T00:00:00Z"), "4522RJ47GA", null, "GASKET", "222", new Date("2026-11-03T00:00:00Z"), null], [new Date("2026-11-20T00:00:00Z"), "5977RJ47GA", null, "jumper cable", null, null, null]] },
+      { name: "Sheet2", rows: [HEAD, [new Date("2026-04-17T00:00:00Z"), "3485RJ47GA", "SIGNA 5523 BS-IV (23)", "2020", "TATA", "BUMPER BRKT", null, new Date("2026-04-18T00:00:00Z"), 1]] },
       { name: "OEM SHEET", rows: [[], [null, "MODEL  ", "OEM  "], [null, "BLAZO 46 BS-IV (19)", "MAHINDRA  "], [null, "EICHER PRO 6055", "EICHER"]] },
       { name: "VEHICLE SHEET", rows: [["Registration No.", "Vehicle No.", "Year", "Model"], ["RJ47GA4522", "4522RJ47GA", "2019", "BLAZO 46 BS-IV (19)"], ["RJ47GA5977", "5977RJ47GA", "2024", "EICHER PRO 6055"]] },
     ]);

@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { MAX_UPLOAD_BYTES, safeXlsxName, type Source } from "@/features/update/sources";
 
@@ -37,7 +37,8 @@ export async function listFiles(s: Source): Promise<FileInfo[]> {
 }
 
 /** When this dashboard's data was last built (the import's output file). */
-export const builtAt = async (s: Source) => (await stat(path.join(DATA_DIR, s.store)).catch(() => null))?.mtime.toISOString() ?? null;
+// turbopackIgnore: runtime paths on the office PC; without it the build would trace (and bundle) the whole project
+export const builtAt = async (s: Source) => (await stat(path.join(/*turbopackIgnore: true*/ DATA_DIR, s.store)).catch(() => null))?.mtime.toISOString() ?? null;
 
 /**
  * Saves an uploaded workbook into the source folder. With `replace` (a file listed for this folder), that file moves to
@@ -51,22 +52,55 @@ export async function saveUpload(s: Source, file: File, replace: string | null) 
   if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new UserError("This is not a real Excel workbook (.xlsx).");
 
   const root = folderOf(s);
-  let dir = root;
+  let old: string | null = null;
   if (replace) {
     const target = (await listFiles(s)).find((f) => f.rel === replace);
     if (!target) throw new UserError("The file to replace is no longer in the folder. Refresh the page.");
-    const old = path.join(root, ...target.rel.split("/"));
-    dir = path.dirname(old);
-    const backupDir = path.join(dir, BACKUP);
-    await mkdir(backupDir, { recursive: true });
-    await rename(old, path.join(backupDir, `${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")} ${path.basename(old)}`));
+    old = path.join(root, ...target.rel.split("/"));
   }
-  const dest = path.join(dir, name);
-  if (!replace && (await stat(dest).catch(() => null))) throw new UserError(`${name} is already in the folder. Use Replace on that file instead.`);
+  const dest = path.join(old ? path.dirname(old) : root, name);
+  // never overwrite a file that is not the one being replaced
+  if (dest.toLowerCase() !== old?.toLowerCase() && (await stat(dest).catch(() => null))) throw new UserError(`${name} is already in the folder. Use Replace on that file instead.`);
+
+  // new file first under a temporary name, then swap, so the folder always holds a complete workbook
   const tmp = `${dest}.${process.pid}.uploading`;
   await writeFile(tmp, bytes);
-  await rename(tmp, dest);
+  let backup: string | null = null;
+  try {
+    if (old) {
+      await mkdir(path.join(path.dirname(old), BACKUP), { recursive: true });
+      backup = await freeName(path.join(path.dirname(old), BACKUP), `${new Date().toISOString().slice(0, 23).replace(/[:T.]/g, "-")} ${path.basename(old)}`);
+      await moveRetrying(old, backup);
+    }
+    await moveRetrying(tmp, dest);
+  } catch (e) {
+    if (backup && old && !(await stat(/*turbopackIgnore: true*/ old).catch(() => null))) await rename(backup, old).catch(() => {}); // put the old file back
+    await unlink(tmp).catch(() => {});
+    if (isLocked(e)) throw new UserError(`${path.basename(old ?? dest)} is open in Excel or another program. Close it and upload again.`);
+    throw e;
+  }
   return path.relative(root, dest).split(path.sep).join("/");
+}
+
+/** A backup name that does not exist yet (two replacements in the same moment must not overwrite each other). */
+async function freeName(dir: string, name: string) {
+  for (let i = 1; ; i++) {
+    const p = path.join(dir, i === 1 ? name : name.replace(/\.xlsx$/i, ` (${i}).xlsx`));
+    if (!(await stat(p).catch(() => null))) return p;
+  }
+}
+
+const isLocked = (e: unknown) => ["EBUSY", "EPERM", "EACCES"].includes((e as NodeJS.ErrnoException)?.code ?? "");
+/** Windows briefly locks files (antivirus, preview); a file open in Excel stays locked and fails after ~2 s. */
+async function moveRetrying(from: string, to: string) {
+  for (let i = 0; ; i++) {
+    try {
+      return await rename(from, to);
+    } catch (e) {
+      if (!isLocked(e) || i >= 8) throw e;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
 }
 
 export class UserError extends Error {}

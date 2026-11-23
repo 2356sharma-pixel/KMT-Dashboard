@@ -1,29 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 // Same key as the Supervisor page, so a theme chosen on one page applies to the other.
 const THEME_KEY = "supDashTheme";
+type Theme = "light" | "dark";
 
-/** Light/dark theme, remembered in the browser; follows the system setting until the user picks one. */
+const changed = new Set<() => void>();
+let picked: Theme | null = null; // used when the browser blocks storage (some private windows)
+function savedTheme(): Theme {
+  let saved: string | null = picked;
+  try {
+    saved = localStorage.getItem(THEME_KEY) ?? picked;
+  } catch {}
+  return saved === "dark" || saved === "light" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function subscribe(cb: () => void) {
+  changed.add(cb);
+  addEventListener("storage", cb); // a theme picked in another tab
+  return () => (changed.delete(cb), removeEventListener("storage", cb));
+}
+
+/** Light/dark theme, remembered in the browser; follows the system setting until the user picks one. Null while rendering on the server. */
 export function useTheme() {
-  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+  const theme = useSyncExternalStore<Theme | null>(subscribe, savedTheme, () => null);
   useEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem(THEME_KEY);
-    } catch {}
-    const t = saved === "dark" || saved === "light" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    document.documentElement.dataset.theme = t;
-    setTheme(t);
-  }, []);
+    if (theme) document.documentElement.dataset.theme = theme;
+  }, [theme]);
   const toggle = () => {
-    const t = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = t;
+    picked = theme === "dark" ? "light" : "dark";
     try {
-      localStorage.setItem(THEME_KEY, t);
+      localStorage.setItem(THEME_KEY, picked);
     } catch {}
-    setTheme(t);
+    changed.forEach((cb) => cb());
   };
   return { theme, toggle };
 }

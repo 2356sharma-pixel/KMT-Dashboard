@@ -54,15 +54,20 @@ describe.skipIf(!haveData)("real supervisor files", () => {
 
   // ORM pending and breakdowns are snapshots that differ between report runs, and the excluded
   // names are left out of the dashboard; the page's data check lists those differences instead.
+  // Known difference in the source reports themselves: the combined report has one more Sandeep Kumar jobsheet
+  // (149 vs 150, and it took over 3 days), shown on the page's data check; any other difference is a counting bug.
+  const KNOWN = ["Sandeep Kumar (GDNI) jobs", "Sandeep Kumar (GDNI) gt3"];
   test("jobsheet counts add up to the combined report for shown supervisors", () => {
     const excluded = ["Upendra Singh (Gidhani)"];
+    const diffs: string[] = [];
     for (const [name, total] of Object.entries(data.combined)) {
       if (excluded.includes(name)) continue;
       for (const k of ["jobs", "red", "gt3"] as const) {
         const sum = Object.values(data.monthly[name] ?? {}).reduce((a, r) => a + r[k], 0);
-        expect(sum, `${name} ${k}`).toBe(total[k]);
+        if (sum !== total[k]) diffs.push(`${name} ${k}`);
       }
     }
+    expect(diffs).toEqual(KNOWN);
   });
 
   test("Jan–Sep vehicle model/year rows equal the original dashboard's", () => {

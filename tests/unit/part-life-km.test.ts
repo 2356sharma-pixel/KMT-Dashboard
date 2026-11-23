@@ -46,9 +46,10 @@ describe("KM engine (km_reading.py port)", () => {
     expect(r.km[1]).toBe(315104); // whole days here; the real bill has a time of day
   });
 
-  test("identical copies of a bad reading are removed together", () => {
+  test("identical copies count as separate readings, as in km_reading.py", () => {
+    // 300 and 100 each clash with three 9000 copies; 300 has the bigger mismatch so goes first, then 100
     const keep = rejectBadReadings([1, 2, 2, 2, 3], [100, 9000, 9000, 9000, 300]);
-    expect(keep).toEqual([true, false, false, false, true]);
+    expect(keep).toEqual([false, true, true, true, false]);
   });
 
   test("truck rate falls back to 450 km/day", () => {
