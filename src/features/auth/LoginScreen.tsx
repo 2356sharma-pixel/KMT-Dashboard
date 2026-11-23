@@ -8,13 +8,14 @@ const WORD_MS = 900;
 const LEAVE_MS = 1100;
 
 // [radius, font size, phrase, big?, seconds per turn] in a 1000 × 1000 box
+// words follow our own dashboards (Home cards)
 const RINGS: [number, number, string, boolean, number][] = [
   [470, 66, "KEEP EVERY TRUCK ON THE ROAD · ", true, 120],
-  [388, 32, "JOB SHEETS · SPARE PARTS · VEHICLES · BREAKDOWNS · ", false, 95],
-  [326, 27, "K M TRANS LOGISTICS · REPAIRS · DOWNTIME · ", false, 80],
-  [270, 23, "COST PER KM · WORKSHOP · ENROUTE · REPEATS · ", false, 65],
-  [220, 19, "GIDHANI WORKSHOP · PART LIFE · VENDORS · ", false, 52],
-  [176, 15, "ONE VIEW OF THE FLEET · ", false, 40],
+  [388, 30, "PART LIFE · ANCILLARY VENDORS · VEHICLE HOLD FOR PARTS · PO DASHBOARD · SUPERVISOR PERFORMANCE · ", false, 95],
+  [326, 27, "K M TRANS LOGISTICS · REPAIR STORE GIDHANI · ", false, 80],
+  [270, 23, "COST PER KM · PARTS TO ORDER · CRITICAL PARTS · COMEBACKS · ", false, 65],
+  [220, 19, "JOBSHEETS · TURNAROUND TIME · VEHICLES ON HOLD · VENDOR SCORES · ", false, 52],
+  [176, 15, "ALL DASHBOARDS IN ONE PLACE · ", false, 40],
 ];
 
 type Phase = "greet" | "on" | "leaving" | "form";
