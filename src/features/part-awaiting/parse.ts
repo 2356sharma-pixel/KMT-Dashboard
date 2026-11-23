@@ -80,13 +80,12 @@ const headerOf = (rows: Cell[][], need: RegExp[]) => rows.slice(0, 10).find((r) 
 const isRegister = (rows: Cell[][]) => !!headerOf(rows, [/^VEHICLE NO/, /^PARTS? NAME/]);
 
 /**
- * PART AWAITING DATA workbook: the main register (first register sheet) plus Sheet1 (the newer entries, user's choice).
+ * PART AWAITING DATA workbook: every register sheet (main register, Sheet1 = newer entries, Sheet2 = entries without part no.; user's choice).
  * Blank model / model year / OEM come from the VEHICLE SHEET (vehicle → model, year) and the OEM SHEET (model → OEM).
  */
 export function parseHoldWorkbook(sheets: { name: string; rows: Cell[][] }[]) {
-  const main = sheets.find((s) => isRegister(s.rows));
-  if (!main) throw new Error('No register sheet found (expected "VEHICLE NO." and "PARTS NAME" columns).');
-  const used = [main, ...sheets.filter((s) => s !== main && /^sheet\s*1$/i.test(s.name) && isRegister(s.rows))];
+  const used = sheets.filter((s) => isRegister(s.rows));
+  if (!used.length) throw new Error('No register sheet found (expected "VEHICLE NO." and "PARTS NAME" columns).');
 
   const vehicles = new Map<string, { m: string; y: string }>();
   const models = new Map<string, string>();

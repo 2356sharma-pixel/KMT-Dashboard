@@ -23,7 +23,7 @@ describe("parseHolds", () => {
 });
 
 describe("parseHoldWorkbook", () => {
-  it("reads the register and Sheet1, fills model / year / OEM from the lookup sheets, works out days taken", () => {
+  it("reads every register sheet, fills model / year / OEM from the lookup sheets, works out days taken", () => {
     const { rows, sheets, filled } = parseHoldWorkbook([
       { name: "PART AWETING ", rows: [HEAD, [46078, "3723RJ47GA", "SIGNA 4623.S BS-IV (19)", "2020", "TATA", "RADIATOR", "111", 46080, 2]] },
       { name: "Sheet1", rows: [["DATE ", "VEHICLE NO.", "VEHICLE MODEL ", "PARTS NAME ", "PARTS NO. ", "Fullfillment Date", "TIME TAKEN  (in days)"], ["2026-11-01", "4522RJ47GA", null, "GASKET", "222", "2026-11-03", null], ["2026-11-20", "5977RJ47GA", null, "jumper cable", null, null, null]] },
@@ -31,8 +31,8 @@ describe("parseHoldWorkbook", () => {
       { name: "OEM SHEET", rows: [[], [null, "MODEL  ", "OEM  "], [null, "BLAZO 46 BS-IV (19)", "MAHINDRA  "], [null, "EICHER PRO 6055", "EICHER"]] },
       { name: "VEHICLE SHEET", rows: [["Registration No.", "Vehicle No.", "Year", "Model"], ["RJ47GA4522", "4522RJ47GA", "2019", "BLAZO 46 BS-IV (19)"], ["RJ47GA5977", "5977RJ47GA", "2024", "EICHER PRO 6055"]] },
     ]);
-    expect(sheets).toEqual(["PART AWETING", "Sheet1"]);
-    expect(rows).toHaveLength(3);
+    expect(sheets).toEqual(["PART AWETING", "Sheet1", "Sheet2"]);
+    expect(rows).toHaveLength(4);
     expect(rows[1]).toMatchObject({ v: "4522RJ47GA", m: "BLAZO 46 BS-IV (19)", y: 2019, o: "MAHINDRA", t: 2 });
     expect(rows[2]).toMatchObject({ v: "5977RJ47GA", m: "EICHER PRO 6055", o: "EICHER", f: "", t: null });
     expect(filled).toBe(2);
