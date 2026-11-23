@@ -30,6 +30,11 @@ export async function readRows(file: ArrayBuffer | Buffer): Promise<Cell[][]> {
 
 /** Rows of every sheet in the workbook, in sheet order. */
 export async function readSheets(file: ArrayBuffer | Buffer): Promise<Cell[][][]> {
+  return (await readNamedSheets(file)).map((s) => s.rows);
+}
+
+/** Every sheet with its name (for workbooks where the sheet name says what it holds). */
+export async function readNamedSheets(file: ArrayBuffer | Buffer): Promise<{ name: string; rows: Cell[][] }[]> {
   const buf = Buffer.isBuffer(file) ? file : Buffer.from(file);
   const reader = new ExcelJS.stream.xlsx.WorkbookReader(Readable.from([buf]), {
     sharedStrings: "cache",
@@ -38,11 +43,11 @@ export async function readSheets(file: ArrayBuffer | Buffer): Promise<Cell[][][]
     worksheets: "emit",
     entries: "emit",
   });
-  const sheets: Cell[][][] = [];
+  const sheets: { name: string; rows: Cell[][] }[] = [];
   for await (const ws of reader) {
     const rows: Cell[][] = [];
     for await (const row of ws) rows[row.number - 1] = (row.values as ExcelJS.CellValue[]).slice(1).map(cellValue);
-    sheets.push(Array.from(rows, (r) => r ?? []));
+    sheets.push({ name: String((ws as unknown as { name?: string }).name ?? "").trim(), rows: Array.from(rows, (r) => r ?? []) });
   }
   return sheets;
 }
