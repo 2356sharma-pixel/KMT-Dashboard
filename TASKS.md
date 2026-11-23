@@ -57,8 +57,8 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [ ] TASK-504 Auth tests (incl. supervisor cannot see another supervisor)
 
 ## Phase 5b: Full testing pass (before deploy, or when the user asks)
-- [ ] TASK-551 Lint, typecheck, unit and E2E over the whole code; fix failures
-- [ ] TASK-552 Review against PRD, ARCHITECTURE, DESIGN, SECURITY; fix issues one by one
+- [x] TASK-551 Lint, typecheck, unit (51) and browser pass (44 checks: 7 pages × PC/phone × light/dark, roles, uploads); failures fixed (2026-11-23)
+- [~] TASK-552 SECURITY reviewed and updated; open: "Undo upload", one hold file for both dashboards, supervisor role
 
 ## Phase 6: Deploy (decided: online, ADR-025; waiting for the user's GitHub / Supabase / Vercel accounts)
 - [ ] TASK-600 Move data + logins to Supabase; sync program on the office PC (publishes data, picks up online uploads)
