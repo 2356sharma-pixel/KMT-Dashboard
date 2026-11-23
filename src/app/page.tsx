@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ThemeButton } from "@/components/ThemeButton";
 import { Kpi } from "@/components/ui";
+import { currentAdmin } from "@/lib/admin";
 import { loadAncillaryData } from "@/services/ancillaryStore";
 import { loadHoldData } from "@/services/partAwaitingStore";
 import { loadPartLifeIndex } from "@/services/partLifeStore";
@@ -156,7 +157,7 @@ function TrendTile({ t }: { t: Tile }) {
 /** Reads every dashboard's imported data on each visit, so the figures match the dashboards. */
 async function Overview() {
   await connection();
-  const [life, anc, hold, po, sup] = await Promise.all([loadPartLifeIndex(), loadAncillaryData(), loadHoldData(), loadPoData(), loadSupervisorData()]);
+  const [life, anc, hold, po, sup, admin] = await Promise.all([loadPartLifeIndex(), loadAncillaryData(), loadHoldData(), loadPoData(), loadSupervisorData(), currentAdmin()]);
 
   const poParts = po?.parts ?? [];
   const onHold = new Set((po?.held ?? []).map((h) => h[0])).size;
@@ -263,6 +264,25 @@ async function Overview() {
         {boards.map((b) => (
           <Card key={b.href} b={b} />
         ))}
+        {admin && (
+          <Link
+            href="/update"
+            className="group flex flex-col justify-between gap-4 rounded-3xl border border-dashed border-accent bg-accent-soft p-5 hover:bg-card focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <IconTile>
+                <path d="M12 16V4M7 9l5-5 5 5" />
+                <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+              </IconTile>
+              <span className="rounded-full bg-card px-2.5 py-1 text-[11.5px] font-semibold text-accent-text">Admin</span>
+            </div>
+            <div>
+              <h2 className="text-[18px] font-semibold tracking-[-0.2px]">Update data</h2>
+              <p className="mt-1 text-[13px] text-muted">Upload new Excel files, or refresh a dashboard after changing its folder on this PC. Shows who updated what.</p>
+            </div>
+            <span className="text-[13.5px] font-semibold group-hover:underline">Open ›</span>
+          </Link>
+        )}
       </section>
     </>
   );

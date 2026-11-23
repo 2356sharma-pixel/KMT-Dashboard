@@ -1,5 +1,6 @@
 // Adds a sign-in account, or sets a new password for an existing one (ADR-023).
-// Usage: npm run user:add -- <username>     (asks for the password; or set NEW_PASSWORD for scripts)
+// Usage: npm run user:add -- <username> [--admin | --viewer]   (asks for the password; or set NEW_PASSWORD for scripts)
+// New accounts are viewers unless --admin; an existing account keeps its role unless one is given.
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -25,7 +26,9 @@ function ask(question: string): Promise<string> {
 }
 
 async function main() {
-  const username = (process.argv[2] ?? "").trim().toLowerCase();
+  const args = process.argv.slice(2);
+  const flag = args.includes("--admin") ? "admin" : args.includes("--viewer") ? "viewer" : undefined;
+  const username = (args.find((a) => !a.startsWith("--")) ?? "").trim().toLowerCase();
   if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new Error("Give a username of 3–40 letters, numbers, dots, dashes or underscores: npm run user:add -- <username>");
 
   let password = process.env.NEW_PASSWORD ?? "";
@@ -36,11 +39,13 @@ async function main() {
   if (password.length < 8) throw new Error("Use a password of at least 8 characters.");
 
   if (ensureSecret()) console.log("Created AUTH_SECRET in .env.local (restart the dev server to use it).");
-  const users = (await loadUsers()).filter((u) => u.username !== username);
-  const existed = users.length < (await loadUsers()).length;
-  users.push({ username, ...hashPassword(password) });
+  const all = await loadUsers();
+  const old = all.find((u) => u.username === username);
+  const role = flag ?? (old ? (old.role ?? "admin") : "viewer");
+  const users = all.filter((u) => u.username !== username);
+  users.push({ username, ...hashPassword(password), role });
   await saveUsers(users);
-  console.log(`${existed ? "Password changed for" : "Added"} ${username}. Accounts: ${users.map((u) => u.username).join(", ")}.`);
+  console.log(`${old ? "Updated" : "Added"} ${username} (${role}). Accounts: ${users.map((u) => `${u.username} (${u.role ?? "admin"})`).join(", ")}.`);
 }
 
 main().catch((e: Error) => {

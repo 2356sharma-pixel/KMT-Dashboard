@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false, // do not announce the framework
+  // the sign-in check buffers request bodies; Excel uploads go up to ~75 MB (Part Life reports)
+  experimental: { proxyClientMaxBodySize: "110mb" },
   // the dashboards in public/legacy load inside a frame; never let the browser reuse an old copy after an update
   async headers() {
     return [

@@ -51,6 +51,8 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 
 - Login (ADR-023): `/login` (src/features/auth), proxy in src/proxy.ts, accounts via `npm run user:add -- <name>` (creates AUTH_SECRET in .env.local; restart the dev server after the first one). Login styles are a global `login.css` with `lg-` classes because next.config's CSS rule breaks CSS modules.
 
+- Update data (`/update`, ADR-024): admins upload/replace Excel into the dashboard folders (backups in `_old/`) and run the imports from the page; history in data/update-history.json. Roles admin/viewer via `npm run user:add -- <name> --admin|--viewer`.
+
 ## Known Issues
 - For the testing pass: Sandeep Kumar (GDNI) monthly jobsheets add up to 149 but the combined report says 150, so the unit test "jobsheet counts add up" will flag him; decide whether to accept that 1-jobsheet difference.
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.

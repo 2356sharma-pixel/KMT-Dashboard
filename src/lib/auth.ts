@@ -48,7 +48,11 @@ export interface StoredUser {
   username: string;
   salt: string;
   hash: string;
+  /** admin can update data; viewer only looks. Missing = admin (the first account was made before roles). */
+  role?: "admin" | "viewer";
 }
+
+export const isAdmin = (u: StoredUser | undefined) => !!u && (u.role ?? "admin") === "admin";
 
 export function hashPassword(password: string) {
   const salt = randomBytes(16).toString("base64url");

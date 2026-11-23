@@ -45,14 +45,14 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [ ] TASK-373 KML pending orders: source to be confirmed by the user
 
 ## Phase 4: Data update
-- [ ] TASK-401 `POST /api/upload` with secret key, validation, `uploads` log
+- [x] TASK-401 Admin upload into the dashboard folders, validation, history log (ADR-024)
 - [ ] TASK-402 Sync program for the PC folder: watches `../supervisor`, sends changed master sheet, combined report, Jobsheet Register, Vehicle Listing
-- [ ] TASK-403 Admin "Upload data" page (any PC/phone), shows upload history
+- [x] TASK-403 Admin "Update data" page (`/update`): files per folder, upload/replace, Update dashboard, history
 
 ## Phase 5: Login
 - [x] TASK-500 Login page + local sign-in on every page and API (ADR-023)
 - [ ] TASK-501 Move sign-in to Supabase Auth (before deploy)
-- [ ] TASK-502 Roles: admin / supervisor (linked to supervisor name); user list from user
+- [~] TASK-502 Roles: admin / viewer done (ADR-024); supervisor role linked to a name still to do; user list from user
 - [ ] TASK-503 Row-level security + server-side checks; supervisor sees only own figures
 - [ ] TASK-504 Auth tests (incl. supervisor cannot see another supervisor)
 

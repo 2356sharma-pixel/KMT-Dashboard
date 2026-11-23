@@ -1,0 +1,132 @@
+import { spawn } from "node:child_process";
+import { mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { MAX_UPLOAD_BYTES, safeXlsxName, type Source } from "@/features/update/sources";
+
+// shortcut: works while the server runs on the PC that holds the data folders; online hosting needs uploads stored in Supabase (ADR-024).
+const ROOT = process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), "..");
+const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
+const HISTORY = path.join(DATA_DIR, "update-history.json");
+const BACKUP = "_old";
+
+export const folderOf = (s: Source) => path.join(ROOT, s.folder);
+
+export interface FileInfo {
+  rel: string; // e.g. "FILE/Vehicle Listing [4206].xlsx"
+  size: number;
+  modified: string;
+}
+
+/** The workbooks in a source folder and one level of subfolders (skips backups and Excel lock files). */
+export async function listFiles(s: Source): Promise<FileInfo[]> {
+  const root = folderOf(s);
+  const out: FileInfo[] = [];
+  const walk = async (dir: string, depth: number) => {
+    for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+      if (e.name.startsWith("~$") || e.name === BACKUP) continue;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory() && depth === 0) await walk(full, 1);
+      else if (e.isFile() && /\.xlsx$/i.test(e.name)) {
+        const st = await stat(full);
+        out.push({ rel: path.relative(root, full).split(path.sep).join("/"), size: st.size, modified: st.mtime.toISOString() });
+      }
+    }
+  };
+  await walk(root, 0);
+  return out.sort((a, b) => a.rel.localeCompare(b.rel));
+}
+
+/** When this dashboard's data was last built (the import's output file). */
+export const builtAt = async (s: Source) => (await stat(path.join(DATA_DIR, s.store)).catch(() => null))?.mtime.toISOString() ?? null;
+
+/**
+ * Saves an uploaded workbook into the source folder. With `replace` (a file listed for this folder), that file moves to
+ * `_old/` first, so nothing is ever deleted; without it the file is added to the folder itself.
+ */
+export async function saveUpload(s: Source, file: File, replace: string | null) {
+  const name = safeXlsxName(file.name);
+  if (!name) throw new UserError("Only Excel .xlsx files can be uploaded.");
+  if (file.size > MAX_UPLOAD_BYTES) throw new UserError(`The file is larger than ${MAX_UPLOAD_BYTES / 1048576} MB.`);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new UserError("This is not a real Excel workbook (.xlsx).");
+
+  const root = folderOf(s);
+  let dir = root;
+  if (replace) {
+    const target = (await listFiles(s)).find((f) => f.rel === replace);
+    if (!target) throw new UserError("The file to replace is no longer in the folder. Refresh the page.");
+    const old = path.join(root, ...target.rel.split("/"));
+    dir = path.dirname(old);
+    const backupDir = path.join(dir, BACKUP);
+    await mkdir(backupDir, { recursive: true });
+    await rename(old, path.join(backupDir, `${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")} ${path.basename(old)}`));
+  }
+  const dest = path.join(dir, name);
+  if (!replace && (await stat(dest).catch(() => null))) throw new UserError(`${name} is already in the folder. Use Replace on that file instead.`);
+  const tmp = `${dest}.${process.pid}.uploading`;
+  await writeFile(tmp, bytes);
+  await rename(tmp, dest);
+  return path.relative(root, dest).split(path.sep).join("/");
+}
+
+export class UserError extends Error {}
+
+// ---- imports: one at a time (Part Life alone needs several GB of memory)
+export interface Job {
+  source: string;
+  by: string;
+  state: "running" | "ok" | "failed";
+  startedAt: string;
+  endedAt?: string;
+  output: string;
+}
+// on globalThis: every route shares one record even if the server loads this module more than once
+const g = globalThis as { __kmtUpdateJob?: Job | null };
+export const currentJob = () => g.__kmtUpdateJob ?? null;
+
+export function runImport(s: Source, by: string) {
+  const job = currentJob();
+  if (job?.state === "running") throw new UserError(`An update is already running (${job.source}). Wait for it to finish.`);
+  const j: Job = { source: s.id, by, state: "running", startedAt: new Date().toISOString(), output: "" };
+  g.__kmtUpdateJob = j;
+  // fixed script name from SOURCES (checked), no request data in the command; one string because Windows needs the shell for npm
+  if (!/^import:[a-z-]+$/.test(s.script)) throw new Error(`Unexpected script name ${s.script}`);
+  const child = spawn(`npm run --silent ${s.script}`, { cwd: process.cwd(), shell: true, env: process.env });
+  const keep = (b: Buffer) => (j.output = (j.output + b.toString()).slice(-6000));
+  child.stdout.on("data", keep);
+  child.stderr.on("data", keep);
+  const done = async (ok: boolean) => {
+    if (j.state !== "running") return;
+    j.state = ok ? "ok" : "failed";
+    j.endedAt = new Date().toISOString();
+    const last = j.output.trim().split(/\r?\n/).filter(Boolean).slice(-3).join(" | ");
+    await addHistory({ at: j.endedAt, by, source: s.id, action: "update", ok, detail: last.slice(0, 400) });
+  };
+  child.on("error", (e) => ((j.output += `\n${e.message}`), done(false)));
+  child.on("close", (code) => done(code === 0));
+  return j;
+}
+
+// ---- history (newest first, last 200)
+export interface HistoryItem {
+  at: string;
+  by: string;
+  source: string;
+  action: "upload" | "update";
+  ok: boolean;
+  detail: string;
+}
+export async function loadHistory(): Promise<HistoryItem[]> {
+  try {
+    return JSON.parse(await readFile(HISTORY, "utf8")) as HistoryItem[];
+  } catch {
+    return [];
+  }
+}
+export async function addHistory(item: HistoryItem) {
+  const list = [item, ...(await loadHistory())].slice(0, 200);
+  await mkdir(DATA_DIR, { recursive: true });
+  const tmp = `${HISTORY}.${process.pid}.tmp`;
+  await writeFile(tmp, JSON.stringify(list, null, 1));
+  await rename(tmp, HISTORY);
+}
