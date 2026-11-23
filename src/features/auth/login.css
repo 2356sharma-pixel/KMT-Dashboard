@@ -1,0 +1,145 @@
+/* Login intro; global classes with an lg- prefix (next.config's CSS rule does not process CSS modules) (design + motion from the user's recordings in DESIGN REF. FOLDER). Always dark. */
+.lg-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #142019 0%, #0a0f0c 55%, #060807 100%);
+  color: #f3f3f3;
+  font-family: var(--font);
+}
+
+/* greeting: नमस्ते → வணக்கம் → Welcome */
+.lg-greet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(22px, 3.4vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+.lg-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  animation: word 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.lg-word::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b9e17f;
+}
+@keyframes word {
+  0% { opacity: 0; filter: blur(8px); transform: translateY(8px); }
+  30%, 72% { opacity: 1; filter: blur(0); transform: none; }
+  100% { opacity: 0; filter: blur(6px); transform: translateY(-6px); }
+}
+
+/* rings: a 3D stage that tilts toward the pointer */
+.lg-tilt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+}
+.lg-stage {
+  /* centred on the screen even when it is bigger than the window */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(128vmin, 1500px);
+  aspect-ratio: 1;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lg-rings {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 900ms ease-out, transform 1100ms cubic-bezier(0.7, 0, 0.2, 1), filter 900ms ease-out;
+}
+.lg-on .lg-rings { opacity: 1; transform: scale(1); }
+.lg-leaving .lg-rings { opacity: 0.22; transform: scale(1.7) rotate(25deg); filter: blur(8px); }
+.lg-form .lg-rings { opacity: 0.32; transform: scale(1.25); filter: blur(5px); }
+
+.lg-ring { transform-box: view-box; transform-origin: 50% 50%; animation: spin linear infinite; }
+.lg-ring:nth-child(even) { animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lg-big { font-family: "Bahnschrift", "Arial Narrow", var(--font); font-weight: 700; fill: #b9e17f; letter-spacing: 2px; }
+.lg-dim { font-family: "Bahnschrift", "Arial Narrow", var(--font); font-weight: 700; fill: #8fa694; letter-spacing: 1px; }
+
+/* centre button: stays in the middle while the rings tilt (it is outside the stage) */
+.lg-centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.lg-login {
+  pointer-events: auto;
+  width: clamp(96px, 12vmin, 132px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c4e78d, #8fc25a);
+  color: #10150a;
+  font: 600 16px var(--font);
+  cursor: pointer;
+  box-shadow: 0 0 0 14px rgba(185, 225, 127, 0.1), 0 18px 50px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 400ms ease-out, box-shadow 220ms ease-out;
+}
+.lg-on .lg-login { opacity: 1; transform: scale(1); transition-delay: 0s, 350ms, 0s; }
+.lg-on .lg-login:hover { transform: scale(1.08); box-shadow: 0 0 0 22px rgba(185, 225, 127, 0.14), 0 22px 60px rgba(0, 0, 0, 0.5); }
+.lg-on .lg-login:active { transform: scale(0.97); }
+.lg-login:focus-visible { outline: 3px solid #f3f3f3; outline-offset: 6px; }
+.lg-leaving .lg-login { opacity: 0; transform: scale(1.5); transition: transform 500ms cubic-bezier(0.7, 0, 0.84, 0), opacity 450ms ease-in; }
+
+.lg-caption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 22px;
+  text-align: center;
+  font-size: 13px;
+  color: #a9b5ab;
+  opacity: 0;
+  transition: opacity 600ms ease-out 500ms;
+}
+.lg-on .lg-caption { opacity: 1; }
+
+/* sign-in card */
+.lg-cardwrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.lg-card {
+  width: min(380px, 100%);
+  background: #ffffff;
+  color: #141614;
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  animation: card 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes card {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-word, .lg-card { animation-duration: 1ms; }
+  .lg-ring { animation: none; }
+  .lg-stage, .lg-rings, .lg-login, .lg-caption { transition-duration: 1ms !important; transition-delay: 0s !important; }
+  .lg-leaving .lg-rings { transform: none; }
+}

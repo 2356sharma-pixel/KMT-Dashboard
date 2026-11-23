@@ -102,3 +102,7 @@ Decision: `/po` is the user's `../PO DATA/PO  DASHBOARD REF..html` (design/templ
 - PO_Register [4618]: open lines (balance > 0) are the KMT pending orders; net qty = order qty − pending. KML: no source yet (shows none).
 - Part Awaiting: open entries (no fulfilment date) = vehicles on hold; per part, times awaited and vehicles.
 Reason: user added the folder and template (2026-11-21); rules read from the template's figures (calculation reference only, ADR on offline files = design only).
+
+## ADR-023 Login now with local accounts; Supabase Auth later
+Decision: every page, the dashboards in `public/legacy` and every API need sign-in (`src/proxy.ts`, plus a check inside each data API). Accounts live in `data/users.json` (scrypt hashes, git-ignored), added with `npm run user:add -- <username>`; sessions are an HMAC-signed HttpOnly cookie (12 h, or 30 days with "Keep me signed in") keyed by `AUTH_SECRET` in `.env.local`. 5 wrong tries lock an address for 10 minutes. The login screen follows the user's recordings (DESIGN REF. FOLDER): greeting intro, spinning/tilting text rings, centre Login button, zoom-and-fade into the Sign in card; less motion when the device asks for it.
+Reason: user asked for the login page (2026-11-23) while Supabase is still paused (ADR-009). Replace `src/services/userStore.ts` and `src/lib/auth.ts` with Supabase Auth before deploying (TASK-501); roles stay TASK-502/503.

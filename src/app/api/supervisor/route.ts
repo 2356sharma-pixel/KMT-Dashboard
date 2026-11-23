@@ -1,6 +1,8 @@
+import { currentUser } from "@/lib/auth";
 import { loadSupervisorData } from "@/services/supervisorStore";
 
 export async function GET() {
+  if (!(await currentUser())) return Response.json({ error: "Please sign in." }, { status: 401 });
   const data = await loadSupervisorData();
   if (!data) {
     return Response.json(

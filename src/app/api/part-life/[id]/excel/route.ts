@@ -1,3 +1,4 @@
+import { currentUser } from "@/lib/auth";
 import type { NextRequest } from "next/server";
 import { partLifeWorkbook } from "@/features/part-life/excel";
 import { filtersFromQuery } from "@/features/part-life/filters";
@@ -5,6 +6,7 @@ import { filterEvents, fmtDay, summarize } from "@/features/part-life/stats";
 import { loadPart, loadPartLifeIndex } from "@/services/partLifeStore";
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/part-life/[id]/excel">) {
+  if (!(await currentUser())) return Response.json({ error: "Please sign in." }, { status: 401 });
   const { id } = await ctx.params;
   let filters;
   try {

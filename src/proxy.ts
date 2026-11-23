@@ -1,0 +1,20 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE, verifySession } from "@/lib/auth";
+
+// Every page, the legacy dashboards in public/legacy and every API need a signed-in user (ADR-023).
+const OPEN = ["/login", "/api/auth/login", "/api/auth/logout"];
+
+export function proxy(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  if (OPEN.includes(pathname)) return NextResponse.next();
+  if (verifySession(req.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
+  if (pathname.startsWith("/api/")) return Response.json({ error: "Please sign in." }, { status: 401 });
+  const login = new URL("/login", req.url);
+  if (pathname !== "/") login.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(login);
+}
+
+export const config = {
+  // everything except Next's own build files and the favicon
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

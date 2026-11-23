@@ -50,7 +50,8 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [ ] TASK-403 Admin "Upload data" page (any PC/phone), shows upload history
 
 ## Phase 5: Login
-- [ ] TASK-501 Supabase Auth login page
+- [x] TASK-500 Login page + local sign-in on every page and API (ADR-023)
+- [ ] TASK-501 Move sign-in to Supabase Auth (before deploy)
 - [ ] TASK-502 Roles: admin / supervisor (linked to supervisor name); user list from user
 - [ ] TASK-503 Row-level security + server-side checks; supervisor sees only own figures
 - [ ] TASK-504 Auth tests (incl. supervisor cannot see another supervisor)

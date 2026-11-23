@@ -1,6 +1,8 @@
+import { currentUser } from "@/lib/auth";
 import { loadPartLifeIndex } from "@/services/partLifeStore";
 
 export async function GET() {
+  if (!(await currentUser())) return Response.json({ error: "Please sign in." }, { status: 401 });
   const index = await loadPartLifeIndex();
   if (!index) {
     return Response.json(

@@ -1,6 +1,8 @@
+import { currentUser } from "@/lib/auth";
 import { loadAncillaryData } from "@/services/ancillaryStore";
 
 export async function GET() {
+  if (!(await currentUser())) return Response.json({ error: "Please sign in." }, { status: 401 });
   const data = await loadAncillaryData();
   if (!data) {
     return Response.json(

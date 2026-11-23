@@ -1,6 +1,8 @@
+import { currentUser } from "@/lib/auth";
 import { loadPoData } from "@/services/poStore";
 
 export async function GET() {
+  if (!(await currentUser())) return Response.json({ error: "Please sign in." }, { status: 401 });
   const data = await loadPoData();
   if (!data) {
     return Response.json(
