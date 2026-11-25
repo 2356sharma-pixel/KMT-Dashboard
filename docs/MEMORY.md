@@ -70,4 +70,4 @@ None open. Last done: test scripts moved into the repo (tests/browser, docs/TEST
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
 
 ## Next Step
-Full testing pass with tests/browser (docs/TEST_PLAN.md) when the user says "start testing", then Phase 6.
+Second full testing pass done 2026-11-25 (all green). Next: Phase 6 (going online) once the user has GitHub / Supabase / Vercel accounts; open choices: "Undo upload", per-vehicle CPKM fix, supervisor role.

@@ -395,12 +395,12 @@ function renderStrip(){
   const cm=DATA.filter(r=>r.mk===CM&&Object.keys(DIM).every(k=>k==='month'||k==='day'||DIM[k](r)));
   $('strip').innerHTML=
    `<div><div class="cap avgx"><span><b>${n?pc(a.filter(r=>r.t<=1).length/n*100):'-'}</b> received within 1 day</span><span><b>${days?pc(sd/days*100):'-'}</b> of days waited came from slow waits (${F.slow}+ days)</span></div><div class="num">${n?f1(avg(a)):'-'}</div><div class="cap">Average of TIME TAKEN (days)</div></div>
-    <div><div class="num">${fmt(uniq(cm.map(r=>r.v)))}</div><div class="cap">vehicles held this month (${monthName(CM)})<br>${fmt(cm.length)} parts awaited</div></div>
+    <div><div class="cap">${fmt(cm.length)} parts awaited</div><div class="num">${fmt(uniq(cm.map(r=>r.v)))}</div><div class="cap">vehicles held this month (${monthName(CM)})</div></div>
     <div><div class="big">${fmt(v)}</div><div class="cap">total vehicles held</div></div>
     <div><div class="num">${fmt(n)}</div><div class="cap">total parts awaited</div></div>
     <div><div class="num">${n?Math.max(...a.map(r=>r.t)):'-'}</div><div class="cap">days, longest single wait</div></div>
-    <div class="slow"><div class="num">${fmt(sl.length)}</div><div class="cap">Part count: parts that took ${F.slow}+ days to arrange<br>${base.length?(sl.length/base.length*100).toFixed(1)+'% of '+fmt(base.length)+' parts':''}</div></div>
-    <div class="${old>=F.slow?'slow':''}"><div class="num">${fmt(uniq(open.map(r=>r.v)))}</div><div class="cap">vehicles on hold now<br>${open.length?'oldest '+old+' day'+(old===1?'':'s'):'none waiting'}</div></div>`;
+    <div class="slow"><div class="cap">${base.length?(sl.length/base.length*100).toFixed(1)+'% of '+fmt(base.length)+' parts':''}</div><div class="num">${fmt(sl.length)}</div><div class="cap">Part count: parts that took ${F.slow}+ days to arrange</div></div>
+    <div class="${old>=F.slow?'slow':''}"><div class="cap">${open.length?'oldest '+old+' day'+(old===1?'':'s'):'none waiting'}</div><div class="num">${fmt(uniq(open.map(r=>r.v)))}</div><div class="cap">vehicles on hold now</div></div>`;
 }
 
 /* generic horizontal bars */

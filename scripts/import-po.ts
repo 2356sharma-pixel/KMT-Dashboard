@@ -23,7 +23,8 @@ async function main() {
     ledger: pick("Stock Ledger (stock ledger*.xlsx)", /^stock ledger.*\.xlsx$/i),
     register: pick("PO Register (po_register*.xlsx)", /^po[_ ]register.*\.xlsx$/i),
     orders: pick("R PARTS order lists (r parts*.xlsx)", /^r parts.*\.xlsx$/i),
-    awaiting: pick("Part Awaiting (part*awaiting*.xlsx)", /^part\s+awaiting.*\.xlsx$/i, holdDir),
+    // same rule as the Vehicle Hold import: the one workbook in that folder, whatever its name
+    awaiting: pick("Part Awaiting workbook (.xlsx)", /\.xlsx$/i, holdDir),
   };
   const read = (f: string) => readFileSync(path.join(dir, f));
   const ledger = parseLedger(await readRows(read(files.ledger)));

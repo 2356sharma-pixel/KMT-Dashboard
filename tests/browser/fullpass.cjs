@@ -150,6 +150,8 @@ const PAGES = {
     const backup = fs.existsSync(`${T}/folders/Vehicle Hold For Parts/_old`) && fs.readdirSync(`${T}/folders/Vehicle Hold For Parts/_old`).length > 0;
     check("Update data", "Admin replaces a file (old one backed up)", backup && !errs.length, backup ? "backup in _old" : "no backup");
     await sec.getByRole("button", { name: /Update dashboard/ }).click();
+    // wait for this run to start first: the server may still show an earlier run's result
+    await p.getByText("Updating Vehicle Hold for Parts").waitFor({ timeout: 30000 });
     await p.getByText(/Vehicle Hold for Parts updated|update failed/).waitFor({ timeout: 120000 });
     const okText = await p.getByText("Vehicle Hold for Parts updated").count();
     const hist = await p.locator("section[aria-label='Update history'] tbody tr").count();

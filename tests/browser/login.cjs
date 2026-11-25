@@ -164,7 +164,7 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
     await p.fill("#username", "a"); await p.fill("#password", "password1"); await p.getByRole("button", { name: /Sign in/ }).click();
     await p.waitForLoadState("load"); await p.waitForTimeout(800);
     const u = new URL(p.url());
-    check("Sign-in results", `Unsafe return link ${evil} is ignored`, u.host === "localhost:3000", p.url());
+    check("Sign-in results", `Unsafe return link ${evil} is ignored`, u.host === new URL(B).host, p.url());
     await p.close();
   }
   {
