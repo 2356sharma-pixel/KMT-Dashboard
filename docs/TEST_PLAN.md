@@ -17,7 +17,7 @@
 - Loading, empty and error states appear when data is slow, empty or fails.
 
 ## Part Life (E2E)
-- Defined after TASK-301 agrees what "part life" means.
+- Pick a part: KPI cards, fitment tables and Excel download load (fullpass.cjs).
 
 ## Data update
 - Valid master sheet upload replaces the data and logs who/when.
@@ -31,7 +31,19 @@
 - Admin sees all supervisors.
 
 ## Responsive
-Test at: 375px, 768px, 1440px. Menu becomes ☰ at phone width; no horizontal page scroll.
+Test at: 375px, 768px, 1440px (and 390px phone in fullpass). No horizontal page scroll; the top bar's Home button leads back to Home.
 
 ## Commands
 `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` · `npx playwright test`
+
+## Browser tests on a test copy (tests/browser)
+They never touch the real data, folders or accounts.
+1. `npm run build`
+2. `node tests/browser/setup.mjs` — copies `data/` (without real accounts) and the Vehicle Hold + PO DATA workbooks to `<temp>/kmt-e2e`, adds test accounts `e2e-admin` / `e2e-viewer`, and prints the server command.
+3. Start the printed command (Git Bash): `DATA_DIR=… DATA_FOLDERS_ROOT=… AUTH_SECRET=… npx next start -p 3100`
+4. Run:
+   - `node tests/browser/fullpass.cjs <test dir>` — every page × desktop/phone × light/dark, inside checks (Ancillary tabs, Part Life part + Excel, PO pop-up and two pages, Vehicle Hold cards and consumption bands), Home figures vs each dashboard, admin upload/update/history, viewer limits, log out. Screenshots in `<test dir>/shots`.
+   - `node tests/browser/login.cjs <shots dir>` — login page in Chrome, Edge, Firefox, WebKit, all sizes, keyboard, accessibility (axe), simulated sign-in replies.
+   - `node tests/browser/load.mjs` — load test on :3100.
+   - `npx playwright test` — the Supervisor spec (set `DATA_DIR` to the test copy's data; signs in as `e2e-admin`).
+5. Stop the server and delete `<temp>/kmt-e2e`.

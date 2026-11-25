@@ -49,7 +49,7 @@ export interface PoData {
 
 const USAGE = new Set(["Material Issue", "Soft Issue", "Material Trip Advance"]);
 const isReceipt = (nature: string) => nature.includes("MRN") && !nature.includes("Short");
-const key = (s: unknown) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+export const key = (s: unknown) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
 const dmy = (iso: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
@@ -237,14 +237,14 @@ export function buildPoData(
   // same part = same part no, or the same name when the entry has no number
   const samePart = (a: Awaiting, b: Awaiting) => (a.no && b.no ? key(a.no) === key(b.no) : key(a.part) === key(b.part));
   const held = awaiting
-    .filter((a) => !a.f && a.d <= to)
+    .filter((a) => !a.f) // also holds newer than the ledger, so both dashboards count the same vehicles
     .map((a) => {
       const i = awPart(a);
       const history = awaiting
         .filter((b) => b !== a && samePart(a, b))
         .sort((x, y) => y.d.localeCompare(x.d))
         .map((b) => [dmy(b.d), b.veh, dmy(b.f), b.f ? daysBetween(b.d, b.f) : ""]);
-      return [a.veh, a.part, a.no, dmy(a.d), daysBetween(a.d, to), i === undefined ? "" : String(i), history];
+      return [a.veh, a.part, a.no, dmy(a.d), Math.max(0, daysBetween(a.d, to)), i === undefined ? "" : String(i), history];
     });
 
   return {

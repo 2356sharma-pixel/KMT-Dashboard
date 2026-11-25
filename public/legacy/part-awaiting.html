@@ -49,6 +49,8 @@ main{padding:0 18px 40px;max-width:1760px;margin:0 auto;display:flex;flex-direct
 .panel,.filters{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;min-width:0;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .panel h2,.filters h2{margin:0 0 3px;font-size:15px;font-weight:600}
 .panel .hint{color:var(--muted);font-size:12px;margin:0 0 12px}
+#hncount b{color:var(--ink);font-size:20px;font-weight:600;vertical-align:middle}
+.hnbig{display:inline-block;vertical-align:middle;margin-right:6px;color:var(--ink);font-size:28px;font-weight:700;line-height:1.2}
 /* filters card */
 .fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .topr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -61,13 +63,8 @@ main{padding:0 18px 40px;max-width:1760px;margin:0 auto;display:flex;flex-direct
 .btn.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 .btn.alt[aria-pressed=true]{background:var(--slow);border-color:var(--slow);color:#fff}
 .btn:disabled{opacity:.4;cursor:default}
-.fbar{display:grid;grid-template-columns:220px repeat(6,minmax(0,1fr));gap:12px;align-items:start}
+.fbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:start}
 .fbar>div{position:relative;min-width:0}
-.fbar>div:first-child{background:var(--card2);border-radius:16px;padding:10px 14px}
-.fbar .avg{font-size:27px;font-weight:600;letter-spacing:-.6px;line-height:1.1}
-.fbar .avgcap{font-size:12px;color:var(--muted)}
-.fbar .avgx{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-.fbar .avgx b{font-size:14px;font-weight:600;color:var(--ink)}
 .fbar .fl{font-size:12.5px;color:var(--muted);margin-bottom:5px}
 .dd{width:100%;height:44px;display:flex;justify-content:space-between;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:0 12px;cursor:pointer;text-align:left;font-size:13px;font-weight:500}
 .dd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -86,13 +83,15 @@ main{padding:0 18px 40px;max-width:1760px;margin:0 auto;display:flex;flex-direct
 .ddf{display:flex;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);font-size:13px}
 .ddf button{background:none;border:0;cursor:pointer;color:var(--accent-text);padding:0}
 /* headline cards; the second one is highlighted, as on the other pages */
-.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.strip .avgx{padding-top:8px;border-top:1px solid color-mix(in srgb,var(--hero-ink) 25%,transparent);display:flex;flex-direction:column;gap:2px;font-size:12px}
+.strip .avgx b{font-weight:600;color:var(--hero-ink)}
 .strip>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow);min-width:0}
 .strip .big,.strip .num{font-size:27px;line-height:1.15;font-weight:600;letter-spacing:-.6px}
 .strip .cap{color:var(--muted);font-size:12.5px}
 .strip .slow .num{color:var(--slow)}
-.strip>div:nth-child(2){background:linear-gradient(135deg,var(--hero1),var(--hero2));border-color:transparent;color:var(--hero-ink)}
-.strip>div:nth-child(2) .cap{color:var(--hero-sub)}
+.strip>div:nth-child(1){background:linear-gradient(135deg,var(--hero1),var(--hero2));border-color:transparent;color:var(--hero-ink)}
+.strip>div:nth-child(1) .cap{color:var(--hero-sub)}
 /* panels */
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
 .c3{grid-column:span 3}.c9{grid-column:span 9}.c8{grid-column:span 8}.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c12{grid-column:span 12}.c6{grid-column:span 6}
@@ -150,7 +149,6 @@ tr.slowr td:last-child{color:var(--slow);font-weight:600}
 @media (max-width:1100px){
   .c8,.c4,.c5,.c7,.c6,.c3,.c9{grid-column:span 12}
   .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .strip>div:first-child,.fbar>div:first-child{grid-column:1/-1}
   .fbar{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ddp{left:0!important;right:auto!important}
 }
@@ -186,11 +184,11 @@ tr.slowr td:last-child{color:var(--slow);font-weight:600}
       <button type="button" class="badge themebtn themetoggle" aria-label="Switch between light and dark mode"><svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="themeLbl">Dark mode</span></button>
     </div>
   </header>
+  <section class="strip" id="strip" aria-live="polite"></section>
   <section class="filters" id="filters" aria-label="Filters">
     <div class="fhead"><h2>Filters</h2><div class="topr"><div class="active" id="active"></div><button class="btn alt" id="slowbtn" aria-pressed="false">Show only 3+ day waits</button><button class="btn alt" id="reset">Clear all filters</button></div></div>
     <div class="fbar" id="fbar"></div>
   </section>
-  <section class="strip" id="strip" aria-live="polite"></section>
   <section class="panel" id="holdnow-p" aria-labelledby="hn-title">
     <h2 id="hn-title">Vehicles on hold now</h2>
     <p class="hint" id="hncount"></p>
@@ -217,7 +215,12 @@ tr.slowr td:last-child{color:var(--slow);font-weight:600}
       <p class="hint">Part lines by days taken. Click a bar to filter.</p>
       <div class="hb" id="tat"></div>
     </section>
-    <section class="panel c9" id="models-p">
+    <section class="panel c4 compact" id="band-p">
+      <h2>Consumption band of parts that held vehicles</h2>
+      <p class="hint" id="bandhint"></p>
+      <div class="hb" id="band"></div>
+    </section>
+    <section class="panel c5" id="models-p">
       <h2>Vehicle model list</h2>
       <p class="hint" id="mlhint"></p>
       <div class="tablewrap plwrap"><table id="ml"><thead><tr id="mlhead"></tr></thead><tbody id="mlbody"></tbody></table></div>
@@ -254,7 +257,7 @@ const monthName=k=>MON[+k.slice(5,7)-1]+' '+k.slice(0,4);
 const dmy=iso=>iso.length===10&&iso[4]==='-'?iso.slice(8,10)+'-'+iso.slice(5,7)+'-'+iso.slice(0,4):iso;
 DATA.forEach(r=>{r.mk=r.d.slice(0,7);r.pk=r.p.toUpperCase();r.s=(r.v+' '+r.p+' '+r.n+' '+r.m).toLowerCase();});
 
-const F={slowOnly:false,part:new Set(),veh:new Set(),month:new Set(),day:new Set(),oem:new Set(),model:new Set(),year:new Set(),tat:new Set(),q:'',slow:3};
+const F={slowOnly:false,part:new Set(),veh:new Set(),month:new Set(),day:new Set(),oem:new Set(),model:new Set(),year:new Set(),tat:new Set(),band:new Set(),q:'',slow:3};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('en-IN');
 const f1=n=>n.toFixed(2);
@@ -272,6 +275,7 @@ const DIM={
   model:r=>F.model.size===0||F.model.has(r.m),
   year:r=>F.year.size===0||F.year.has(r.y),
   tat:r=>F.tat.size===0||F.tat.has(r.t),
+  band:r=>F.band.size===0||F.band.has(bandOf(r)),
   q:r=>!F.q||r.s.includes(F.q)
 };
 function rows(skip){return DATA.filter(r=>{for(const k in DIM){if(k!==skip&&!DIM[k](r))return false}return true})}
@@ -283,7 +287,7 @@ function group(a,key){const m=new Map();for(const r of a){const k=key(r);if(!m.h
 /* rail */
 function setSort(){sortK='t';sortDir=-1;page=0}
 $('slowbtn').onclick=()=>{F.slowOnly=!F.slowOnly;setSort();render()};
-$('reset').onclick=()=>{F.slowOnly=false;for(const k of ['part','veh','month','day','oem','model','year','tat'])F[k].clear();F.q='';page=0;render()};
+$('reset').onclick=()=>{F.slowOnly=false;for(const k of ['part','veh','month','day','oem','model','year','tat','band'])F[k].clear();F.q='';page=0;render()};
 const dmin=DATA.reduce((a,r)=>r.d<a?r.d:a,'9999'),dmax=DATA.reduce((a,r)=>r.d>a?r.d:a,'0000');
 $('range').textContent=dmy(dmin)+' to '+dmy(dmax);
 
@@ -298,6 +302,7 @@ function renderActive(){
   F.model.forEach(v=>t.push(['Model',v,()=>{F.model.delete(v);render()}]));
   F.year.forEach(v=>t.push(['Year',v,()=>{F.year.delete(v);render()}]));
   F.tat.forEach(v=>t.push(['Days',v,()=>{F.tat.delete(v);render()}]));
+  F.band.forEach(v=>t.push(['Consumption',v,()=>{F.band.delete(v);render()}]));
   if(F.q)t.push(['Search','"'+F.q+'"',()=>{F.q='';render()}]);
   const box=$('active');box.innerHTML='';
   if(!t.length){box.innerHTML='<div class="none">Nothing. Showing every part line.</div>';}
@@ -319,8 +324,7 @@ const FB=[
 let openId=null,ddq='';
 function buildBar(){
   const bar=$('fbar');
-  bar.innerHTML='<div><div class="avg" id="avgv"></div><div class="avgcap">Average of TIME TAKEN</div><div class="avgx"><div><b id="p1"></b> received within 1 day</div><div><b id="ps"></b> of days waited came from slow waits (<span id=\"pn\"></span>+ days)</div></div></div>'+
-   FB.map(f=>`<div><div class="fl">${f.label}</div><button class="dd" data-f="${f.id}" aria-haspopup="listbox"><span></span></button><div class="ddp" id="dp-${f.id}"><input type="search" placeholder="Search" data-s="${f.id}" autocomplete="off"><div class="ddl"></div><div class="ddf"><button data-all="${f.id}">Select all (clear)</button><button data-x="${f.id}">Close</button></div></div></div>`).join('');
+  bar.innerHTML=FB.map(f=>`<div><div class="fl">${f.label}</div><button class="dd" data-f="${f.id}" aria-haspopup="listbox"><span></span></button><div class="ddp" id="dp-${f.id}"><input type="search" placeholder="Search" data-s="${f.id}" autocomplete="off"><div class="ddl"></div><div class="ddf"><button data-all="${f.id}">Select all (clear)</button><button data-x="${f.id}">Close</button></div></div></div>`).join('');
   bar.onclick=e=>{
     const d=e.target.closest('.dd');
     if(d){const id=d.dataset.f;openId=openId===id?null:id;ddq='';syncBar(true);return}
@@ -366,11 +370,6 @@ function syncBar(focus){
 }
 function renderBar(){
   if(!$('fbar').firstChild)buildBar();
-  const a=rows();$('avgv').textContent=a.length?f1(avg(a)):'-';
-  const tot=a.reduce((s,r)=>s+r.t,0),sd=a.filter(r=>r.t>=F.slow).reduce((s,r)=>s+r.t,0);
-  $('pn').textContent=F.slow;
-  $('p1').textContent=a.length?(a.filter(r=>r.t<=1).length/a.length*100).toFixed(1)+'%':'-';
-  $('ps').textContent=tot?(sd/tot*100).toFixed(1)+'%':'-';
   syncBar();
 }
 /* strip */
@@ -378,7 +377,7 @@ function renderBar(){
 function renderHoldNow(){
   const today=Date.now();
   const open=DATA.filter(r=>!r.f).map(r=>({r,w:Math.max(0,Math.floor((today-Date.parse(r.d))/864e5))})).sort((a,b)=>b.w-a.w);
-  $('hncount').textContent=open.length?fmt(uniq(open.map(x=>x.r.v)))+' vehicle'+(uniq(open.map(x=>x.r.v))>1?'s':'')+' waiting · '+fmt(open.length)+' part line'+(open.length>1?'s':'')+' without a fulfilment date · days counted to today · 3+ days in red'
+  $('hncount').innerHTML=open.length?'<span class="hnbig">'+fmt(uniq(open.map(x=>x.r.v)))+'</span><b>vehicle'+(uniq(open.map(x=>x.r.v))>1?'s':'')+' waiting</b> · '+fmt(open.length)+' part line'+(open.length>1?'s':'')+' without a fulfilment date · days counted to today · 3+ days in red'
     :'No vehicle is waiting for a part: every line in the register has a fulfilment date.';
   $('hnwrap').hidden=!open.length;
   const body=$('hnbody');body.innerHTML='';
@@ -386,14 +385,22 @@ function renderHoldNow(){
     [r.v,r.m,r.o,r.p,r.n||'—',dmy(r.d),String(w)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===3)td.className='part';if(i===6)td.className='r';tr.appendChild(td)});
     body.appendChild(tr)});
 }
+const CM=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))(new Date());
 function renderStrip(){
   const a=rows(),n=a.length,v=uniq(a.map(r=>r.v)),base=rows('slowOnly'),sl=base.filter(r=>r.t>=F.slow),days=a.reduce((s,r)=>s+r.t,0);
+  const sd=a.filter(r=>r.t>=F.slow).reduce((s,r)=>s+r.t,0),pc=x=>x.toFixed(1)+'%';
+  // still waiting today (no fulfilment date), like the On hold now section: not affected by the filters
+  const open=DATA.filter(r=>!r.f),old=open.length?Math.max(...open.map(r=>Math.max(0,Math.floor((Date.now()-Date.parse(r.d))/864e5)))):0;
+  // this calendar month: follows every filter except month and day
+  const cm=DATA.filter(r=>r.mk===CM&&Object.keys(DIM).every(k=>k==='month'||k==='day'||DIM[k](r)));
   $('strip').innerHTML=
-   `<div><div class="big">${fmt(v)}</div><div class="cap">vehicles held for parts</div></div>
-    <div><div class="num">${fmt(n)}</div><div class="cap">part lines raised</div></div>
+   `<div><div class="cap avgx"><span><b>${n?pc(a.filter(r=>r.t<=1).length/n*100):'-'}</b> received within 1 day</span><span><b>${days?pc(sd/days*100):'-'}</b> of days waited came from slow waits (${F.slow}+ days)</span></div><div class="num">${n?f1(avg(a)):'-'}</div><div class="cap">Average of TIME TAKEN (days)</div></div>
+    <div><div class="num">${fmt(uniq(cm.map(r=>r.v)))}</div><div class="cap">vehicles held this month (${monthName(CM)})<br>${fmt(cm.length)} parts awaited</div></div>
+    <div><div class="big">${fmt(v)}</div><div class="cap">total vehicles held</div></div>
+    <div><div class="num">${fmt(n)}</div><div class="cap">total parts awaited</div></div>
     <div><div class="num">${n?Math.max(...a.map(r=>r.t)):'-'}</div><div class="cap">days, longest single wait</div></div>
     <div class="slow"><div class="num">${fmt(sl.length)}</div><div class="cap">Part count: parts that took ${F.slow}+ days to arrange<br>${base.length?(sl.length/base.length*100).toFixed(1)+'% of '+fmt(base.length)+' parts':''}</div></div>
-    <div><div class="num">${fmt(days)}</div><div class="cap">days waited, all lines added</div></div>`;
+    <div class="${old>=F.slow?'slow':''}"><div class="num">${fmt(uniq(open.map(r=>r.v)))}</div><div class="cap">vehicles on hold now<br>${open.length?'oldest '+old+' day'+(old===1?'':'s'):'none waiting'}</div></div>`;
 }
 
 /* generic horizontal bars */
@@ -489,6 +496,19 @@ function renderTat(){
   hbars($('tat'),items,{selected:F.tat,onClick:i=>toggle(F.tat,i.key),slowFn:i=>i.key>=F.slow,
     tipFn:i=>`<b>${i.label}</b><br>${i.value} part lines`});
 }
+/* consumption band: units of the part used in the PO Dashboard's last 90 days (c, added by the server) */
+const BANDS=[[3,'0–3'],[6,'4–6'],[9,'7–9'],[15,'10–15'],[30,'16–30'],[Infinity,'Above 30']];
+const bandOf=r=>r.c==null?'Not in stock ledger':BANDS.find(([mx])=>r.c<=mx)[1];
+function renderBand(){
+  const cons=window.__HOLD.cons;
+  if(!cons){$('bandhint').textContent='Needs the PO Dashboard data. Update the PO Dashboard first.';$('band').innerHTML='';return}
+  $('bandhint').textContent='Parts grouped by how many were used in the last 90 days ('+cons.from+' to '+cons.to+', PO Dashboard). Count = vehicles held. Click a band to filter the page.';
+  const g=group(rows('band'),bandOf);
+  const items=[...BANDS.map(b=>b[1]),'Not in stock ledger'].filter(k=>g.has(k)).map(k=>{const x=g.get(k);return{key:k,label:k,value:uniq(x.map(r=>r.v))}});
+  // share of all the band counts, so the bands add up to 100%
+  const tot=items.reduce((s,i)=>s+i.value,0),pc=i=>(i.value/tot*100).toFixed(1)+'%';
+  hbars($('band'),items,{selected:F.band,onClick:i=>{page=0;toggle(F.band,i.key)},subFn:pc,tipFn:i=>`<b>${i.label}${i.label.startsWith('Not')?'':' used in 90 days'}</b><br>${i.value} vehicles held (${pc(i)})`});
+}
 function renderOem(){
   const g=group(rows('oem'),r=>r.o);
   const items=[...g].map(([k,x])=>({key:k,label:k,value:uniq(x.map(r=>r.v))})).sort((a,b)=>b.value-a.value);
@@ -578,7 +598,7 @@ $('csv').onclick=()=>{
   const l=document.createElement('a');l.href=url;l.download='parts_awaiting_filtered.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
 };
 
-function render(){renderBar();renderActive();renderStrip();renderHoldNow();renderMonthly();renderDaily();renderTat();renderOem();renderModel();renderParts();renderPartList();renderTable()}
+function render(){renderBar();renderActive();renderStrip();renderHoldNow();renderMonthly();renderDaily();renderTat();renderBand();renderOem();renderModel();renderParts();renderPartList();renderTable()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderMonthly()},120)});
 render();
 </script>

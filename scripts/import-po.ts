@@ -1,4 +1,5 @@
-// Imports the PO DATA folder (Stock Ledger, PO Register, R PARTS order lists, Part Awaiting) for the PO Dashboard.
+// Imports the PO DATA folder (Stock Ledger, PO Register, R PARTS order lists) for the PO Dashboard.
+// Part Awaiting comes from the Vehicle Hold For Parts folder: one file feeds both dashboards.
 // Usage: npm run import:po [-- <folder>]   (default: ../PO DATA)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -6,11 +7,13 @@ import { buildPoData, parseAwaiting, parseLedger, parseOrders, parsePoRegister }
 import { savePoData } from "@/services/poStore";
 import { readRows, readSheets } from "@/utils/excel";
 
-const dir = path.resolve(process.argv[2] ?? path.join(process.cwd(), "..", "PO DATA"));
+const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "PO DATA"));
 
-function pick(label: string, re: RegExp) {
-  const hits = readdirSync(dir).filter((f) => re.test(f) && !f.startsWith("~$"));
-  if (hits.length !== 1) throw new Error(`Expected exactly one ${label} in ${dir}, found ${hits.length ? hits.join(", ") : "none"}.`);
+const holdDir = path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "Vehicle Hold For Parts");
+
+function pick(label: string, re: RegExp, from = dir) {
+  const hits = readdirSync(from).filter((f) => re.test(f) && !f.startsWith("~$"));
+  if (hits.length !== 1) throw new Error(`Expected exactly one ${label} in ${from}, found ${hits.length ? hits.join(", ") : "none"}.`);
   return hits[0];
 }
 
@@ -20,13 +23,13 @@ async function main() {
     ledger: pick("Stock Ledger (stock ledger*.xlsx)", /^stock ledger.*\.xlsx$/i),
     register: pick("PO Register (po_register*.xlsx)", /^po[_ ]register.*\.xlsx$/i),
     orders: pick("R PARTS order lists (r parts*.xlsx)", /^r parts.*\.xlsx$/i),
-    awaiting: pick("Part Awaiting (part*awaiting*.xlsx)", /^part\s+awaiting.*\.xlsx$/i),
+    awaiting: pick("Part Awaiting (part*awaiting*.xlsx)", /^part\s+awaiting.*\.xlsx$/i, holdDir),
   };
   const read = (f: string) => readFileSync(path.join(dir, f));
   const ledger = parseLedger(await readRows(read(files.ledger)));
   const register = parsePoRegister(await readRows(read(files.register)));
   const orders = parseOrders(await readSheets(read(files.orders)));
-  const awaiting = parseAwaiting(await readSheets(read(files.awaiting)));
+  const awaiting = parseAwaiting(await readSheets(readFileSync(path.join(holdDir, files.awaiting))));
   const data = buildPoData(ledger, register, orders, awaiting, Object.values(files));
   await savePoData(data);
 

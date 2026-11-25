@@ -15,8 +15,8 @@ export interface Source {
 export const SOURCES: Source[] = [
   { id: "part-life", title: "Part Life", folder: "Part Life", script: "import:part-life", store: "part-life/index.json", needs: "91158 yearly reports; in FILE: Jobsheet Register, Stock Summary Statement, Vehicle Listing" },
   { id: "ancillary", title: "Ancillary Vendors", folder: "ANCILLARY", script: "import:ancillary", store: "ancillary.json", needs: "Ancillary vendor evaluation master; Vehicle Listing" },
-  { id: "part-awaiting", title: "Vehicle Hold for Parts", folder: "Vehicle Hold For Parts", script: "import:part-awaiting", store: "part-awaiting.json", needs: "One Vehicle Hold For Parts workbook" },
-  { id: "po", title: "PO Dashboard", folder: "PO DATA", script: "import:po", store: "po.json", needs: "Stock Ledger, PO_Register, R PARTS, PART AWAITING DATA" },
+  { id: "part-awaiting", title: "Vehicle Hold for Parts", folder: "Vehicle Hold For Parts", script: "import:part-awaiting", store: "part-awaiting.json", needs: "One PART AWAITING DATA workbook (also feeds the PO Dashboard)" },
+  { id: "po", title: "PO Dashboard", folder: "PO DATA", script: "import:po", store: "po.json", needs: "Stock Ledger, PO_Register, R PARTS (Part Awaiting comes from Vehicle Hold For Parts)" },
   { id: "supervisor", title: "Supervisor Performance", folder: "supervisor", script: "import:supervisor", store: "supervisor.json", needs: "master sheet, combined report, Jobsheet Register, Vehicle Listing" },
 ];
 

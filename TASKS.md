@@ -38,10 +38,12 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 ## Phase 3c: Vehicle Hold for Parts (ADR-021)
 - [x] TASK-361 Import the Vehicle Hold For Parts sheet (845/845 lines match the reference)
 - [x] TASK-362 Vehicle Hold for Parts page: the user's Part Awaiting dashboard on live data, shared look
+- [x] TASK-363 Cards above filters, this-month and on-hold-now cards, consumption band section (clickable)
 
 ## Phase 3d: PO Dashboard (ADR-022)
 - [x] TASK-371 Import Stock Ledger, PO Register, R PARTS order lists and Part Awaiting
 - [x] TASK-372 PO Dashboard page: the user's template on live data, shared look
+- [x] TASK-374 One Part Awaiting file for Vehicle Hold, PO and Home (ADR-026); PO split into two pages
 - [ ] TASK-373 KML pending orders: source to be confirmed by the user
 
 ## Phase 4: Data update
@@ -58,7 +60,9 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 
 ## Phase 5b: Full testing pass (before deploy, or when the user asks)
 - [x] TASK-551 Lint, typecheck, unit (51) and browser pass (44 checks: 7 pages × PC/phone × light/dark, roles, uploads); failures fixed (2026-11-23)
-- [~] TASK-552 SECURITY reviewed and updated; open: "Undo upload", one hold file for both dashboards, supervisor role
+- [~] TASK-552 SECURITY reviewed and updated; one hold file done (ADR-026); open: "Undo upload", supervisor role
+- [x] TASK-553 Browser test scripts in the repo (tests/browser: setup, fullpass, login, load); e2e spec signs in
+- [ ] TASK-554 Second full testing pass after the 2026-11-24/25 changes
 
 ## Phase 6: Deploy (decided: online, ADR-025; waiting for the user's GitHub / Supabase / Vercel accounts)
 - [ ] TASK-600 Move data + logins to Supabase; sync program on the office PC (publishes data, picks up online uploads)

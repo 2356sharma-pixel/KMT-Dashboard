@@ -1,7 +1,7 @@
 # Project Memory
 
-## Current Status
-Supervisor Performance (Jan–Oct 2026) and Part Life (2021 – Oct 2026, 9,575 parts, 3,102 trucks) work on localhost. Part Life data: `npm run import:part-life` (~4.5 min) reads `../Part Life`; KM method = user's km_reading.py with an all-parts pool (ADR-011, ADR-013).
+## Current Status (2026-11-25)
+All five dashboards (Part Life, Ancillary Vendors, Vehicle Hold for Parts, PO Dashboard, Supervisor Performance), Home, login and the admin Update data page work on localhost. The user says the features are nearly complete. Next: full testing pass, then going online (Phase 6, waiting for the user's accounts).
 
 ## Completed
 - Product context captured (`PRODUCT.md`)
@@ -19,7 +19,7 @@ Supervisor Performance (Jan–Oct 2026) and Part Life (2021 – Oct 2026, 9,575 
 - `Part Life/*.xlsx`: spare replacement detail per part type, 2021–2026
 
 ## Current Task
-TASK-301 Part Life: agree with the user what "part life" means before parsing.
+None open. Last done: test scripts moved into the repo (tests/browser, docs/TEST_PLAN.md) and these notes updated.
 
 ## Waiting on the user
 - Next-phase choice (see Next Step)
@@ -53,10 +53,21 @@ TASK-301 Part Life: agree with the user what "part life" means before parsing.
 
 - Update data (`/update`, ADR-024): admins upload/replace Excel into the dashboard folders (backups in `_old/`) and run the imports from the page; history in data/update-history.json. Roles admin/viewer via `npm run user:add -- <name> --admin|--viewer`.
 
+- Changes 2026-11-24/25:
+  - One PART AWAITING DATA file in `../Vehicle Hold For Parts` feeds Vehicle Hold, PO and Home (ADR-026).
+  - Vehicle Hold page: cards above the filters (Average of TIME TAKEN first and green, this month, total vehicles held, total parts awaited, longest wait, 3+ day parts, vehicles on hold now); "Consumption band" section (part's 90-day usage from the PO Dashboard, clickable filter, %); large "N vehicles waiting" in Vehicles on hold now.
+  - PO Dashboard: two pages (1: Vehicles on hold + order list, 2: Pending with suppliers + Rising demand), nav bar shows only those two, tall tables.
+  - Part Life: KM filled card and all estimated/corrected labels removed from the page (the Excel download still has its KM CORRECTIONS sheet); Early failures shows KM reading next to Life.
+  - Home: layout from DESIGN REF. FOLDER/layout ref..webp.
+- User preferences: card labels "total parts awaited", "total vehicles held"; never label km readings as estimated/corrected on screen.
+- CPKM = rate ÷ life (life = this km reading − previous). Per-vehicle cost/km adds the 1st fitment's cost while km counts from the 2nd: flagged to the user, not changed.
+- Import scripts read their folders from DATA_FOLDERS_ROOT when set (same as the Update page), so tests can run on a copy.
+- This PC often has ~1 GB memory free: the dev server worker crashes ("Jest worker ... child process exceptions") and Claude Code stops background servers. Restart clean; ask the user to close Excel / tabs.
+
 ## Known Issues
 - For the testing pass: Sandeep Kumar (GDNI) monthly jobsheets add up to 149 but the combined report says 150, so the unit test "jobsheet counts add up" will flag him; decide whether to accept that 1-jobsheet difference.
 - The shell follows the system light/dark setting; the dashboard keeps its own theme switch.
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
 
 ## Next Step
-Ask the user what's next: Phase 4 (sync program + upload page), login, or the full testing pass.
+Full testing pass with tests/browser (docs/TEST_PLAN.md) when the user says "start testing", then Phase 6.

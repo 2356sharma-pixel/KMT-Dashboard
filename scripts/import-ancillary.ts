@@ -7,7 +7,7 @@ import { parseVehicleListing } from "@/features/supervisor/parse";
 import { saveAncillaryData } from "@/services/ancillaryStore";
 import { readRows, readSheets, text } from "@/utils/excel";
 
-const dir = path.resolve(process.argv[2] ?? path.join(process.cwd(), "..", "ANCILLARY"));
+const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "ANCILLARY"));
 
 function pick(label: string, re: RegExp, required = true) {
   const hits = readdirSync(dir).filter((f) => re.test(f) && !f.startsWith("~$"));

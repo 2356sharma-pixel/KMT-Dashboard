@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MultiSelect } from "@/components/MultiSelect";
 import { MoonIcon, type RailItem, SectionRail, SunIcon, useTheme } from "@/components/SectionRail";
 import { BarChart, field, Kpi, linkBtn, panel, Panel, pct, rs, Table, td, th, uniq } from "@/components/ui";
-import { LABELS } from "./km";
 import { cpkm, dayOf, filterEvents, fmtDay, ordinal, summarize, type Summary } from "./stats";
 import { E, type Event, type PartFile, type PartLifeIndex, type PartSummary } from "./types";
 
@@ -143,7 +142,6 @@ export function PartLifeDashboard() {
     if (to) q.set("to", to);
     return `/api/part-life/${id}/excel?${q}`;
   };
-  const split = Object.entries(index.kmSplit).map(([k, v]) => `${k} ${v.toLocaleString("en-IN")}`).join(" · ");
   const anyFilter = names.length + nos.length + models.length + years.length + vehicles.length > 0 || !!from || !!to;
 
   return (
@@ -228,7 +226,6 @@ export function PartLifeDashboard() {
 
         {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={excelHref(detail.p.id)} shown={shown} setShown={setShown} pickedVehicles={vehicles} />}
 
-        <p className="pb-4 text-xs text-muted">KM source across all lines: {split}. Missing and impossible readings are filled with the agreed KM method (km_reading.py, all parts of the truck).</p>
         </div>
       </div>
     </div>
@@ -392,7 +389,7 @@ function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: st
           </button>
         </div>
         <div className="mt-4">
-          <Table head={["#", "Bill date", "Branch", "KM reading", "KM source", "Life (km)", "Days run", "Rate", "CPKM"]}>
+          <Table head={["#", "Bill date", "Branch", "KM reading", "Life (km)", "Days run", "Rate", "CPKM"]}>
             {v.changes.map((c) => {
               const bad = c[E.life] != null && c[E.life]! <= 0;
               return (
@@ -401,7 +398,6 @@ function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: st
                   <td className={td}>{fmtDay(c[E.day])}</td>
                   <td className={td}>{index.branches?.[c[E.branch]] ?? "–"}</td>
                   <td className={td}>{km(c[E.km])}</td>
-                  <td className={`${td} ${LABELS[c[E.label]] === "BILL" ? "" : "text-muted"}`}>{LABELS[c[E.label]] === "BILL" ? "Bill" : LABELS[c[E.label]].toLowerCase()}</td>
                   <td className={`${td} ${bad ? "font-semibold text-bad" : ""}`}>{km(c[E.life])}</td>
                   <td className={td}>{c[E.days] ?? "–"}</td>
                   <td className={td}>{rs(c[E.rate])}</td>
@@ -473,7 +469,7 @@ function EarlyFailures({ s, index, onLedger }: { s: Summary; index: PartLifeInde
       ) : (
         <>
           <div className="max-h-[32rem] overflow-y-auto">
-            <Table head={["Vehicle", "Vehicle model", "Model year", "Branch", "Fitment", "Bill date", "Life (km)", "% of average", "Rate", "CPKM"]}>
+            <Table head={["Vehicle", "Vehicle model", "Model year", "Branch", "Fitment", "Bill date", "KM reading", "Life (km)", "% of average", "Rate", "CPKM"]}>
               {rows.slice(0, limit).map((e) => {
                 const info = index.vehicles[e[E.veh]];
                 return (
@@ -486,6 +482,7 @@ function EarlyFailures({ s, index, onLedger }: { s: Summary; index: PartLifeInde
                     <td className={td}>{index.branches?.[e[E.branch]] ?? "–"}</td>
                     <td className={td}>{ordinal(e[E.n])}</td>
                     <td className={td}>{fmtDay(e[E.day])}</td>
+                    <td className={td}>{km(e[E.km])}</td>
                     <td className={td}>{km(e[E.life])}</td>
                     <td className={td}>{pct(e[E.life]! / avg)}</td>
                     <td className={td}>{rs(e[E.rate])}</td>
@@ -533,20 +530,10 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
     );
   }
   const br = (i: number) => index.branches?.[i] ?? "–";
-  const fixes = s.byVehicle.flatMap((v) => v.changes).filter((e) => LABELS[e[E.label]] !== "BILL");
   const all = s.fitments[s.fitments.length - 1];
   const fits = Array.from({ length: s.maxN }, (_, i) => i + 1);
   const topN = s.top20.reduce((m, v) => Math.max(m, v.fitments), 0);
-  const kmCell = (e: Event) => (
-    <>
-      {km(e[E.km])}
-      {LABELS[e[E.label]] !== "BILL" && (
-        <span className="ml-1 text-xs text-muted" title={`Filled by the KM method; bill showed ${km(e[E.bill])}`}>
-          ({LABELS[e[E.label]]})
-        </span>
-      )}
-    </>
-  );
+  const kmCell = (e: Event) => km(e[E.km]);
 
   return (
     <>
@@ -554,13 +541,12 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         <h2 className="text-lg font-semibold">{name}</h2>
         {excel}
       </div>
-      <div id="overview" className="kpis grid scroll-mt-4 grid-cols-2 gap-3 lg:grid-cols-6">
+      <div id="overview" className="kpis grid scroll-mt-4 grid-cols-2 gap-3 lg:grid-cols-5">
         <Kpi label="Avg first life" value={`${km(s.avgFirst)} km`} note="KM reading at the first fitment" icon={<path d="M4 19h16M6 15l4-8 4 6 4-10" />} />
         <Kpi label="Avg life after change" value={`${km(all.avgLife)} km`} note="2nd fitment onwards" icon={<><path d="M20 12a8 8 0 1 1-2.3-5.7" /><path d="M20 4v5h-5" /></>} />
         <Kpi label="Avg cost / km" value={rsKm(s.costPerKm)} note="Rate ÷ life, 2nd fitment onwards" icon={<path d="M7 5h10M7 9h10M7 5c5 0 7 2 7 4s-2 4-7 4l7 6" />} />
         <Kpi label="Vehicles" value={s.vehicles.toLocaleString("en-IN")} icon={<><path d="M3 16V8h11v8M14 11h4l3 3v2h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></>} />
         <Kpi label="Changes counted" value={all.vehicles.toLocaleString("en-IN")} note="2nd fitment onwards" icon={<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />} />
-        <Kpi label="KM filled" value={fixes.length.toLocaleString("en-IN")} note="Missing or impossible km, filled by the KM method" icon={<><path d="M5 19a9 9 0 1 1 14 0" /><path d="M12 14l4-4" /></>} />
       </div>
 
       <LifeCharts s={s} />
@@ -666,7 +652,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         </Table>
       </Panel>
 
-      <Panel id="life-by-vehicle" title="Life by vehicle" sub="One row per vehicle, fitments side by side. Red = life of 0 or less (left out of averages). A source in brackets means the km was filled by the KM method.">
+      <Panel id="life-by-vehicle" title="Life by vehicle" sub="One row per vehicle, fitments side by side. Red = life of 0 or less (left out of averages).">
         <Table
           head={[
             "Branch", "Vehicle", "Vehicle model", "Model year",

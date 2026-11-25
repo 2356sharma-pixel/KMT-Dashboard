@@ -5,7 +5,7 @@ import path from "node:path";
 import { parseSupervisorFiles } from "@/features/supervisor/parse";
 import { saveSupervisorData } from "@/services/supervisorStore";
 
-const dir = path.resolve(process.argv[2] ?? path.join(process.cwd(), "..", "supervisor"));
+const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "supervisor"));
 const files = readdirSync(dir);
 
 function pick(label: string, re: RegExp) {

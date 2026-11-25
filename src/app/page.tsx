@@ -20,17 +20,15 @@ const tat = (min: number) => `${Math.floor(min / 1440)}d ${Math.floor((min % 144
 export default function Home() {
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-[1760px] flex-col gap-[18px] p-3 sm:p-[18px]">
-        <header className="relative isolate flex min-h-[170px] flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--hero1),var(--hero2))] p-5 text-hero-ink shadow-[var(--shadow)] sm:min-h-[210px] sm:p-7">
+      <div className="mx-auto flex max-w-[1760px] flex-col gap-3.5 p-3 sm:p-4">
+        <header className="relative isolate flex min-h-[140px] items-start justify-between gap-4 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--hero1),var(--hero2))] p-5 text-hero-ink shadow-[var(--shadow)] sm:min-h-[150px] sm:px-7 sm:py-6">
           <Truck />
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-[12.5px] font-medium opacity-80">K M Trans Logistics · Repair Store Gidhani</p>
-              <h1 className="mt-1 text-[24px] font-semibold leading-tight tracking-[-0.5px] sm:text-[32px]">KM Trans Fleet Dashboard</h1>
-            </div>
-            <ThemeButton className={BADGE} />
+          <div>
+            <p className="text-[12.5px] font-medium opacity-80">K M Trans Logistics · Repair Store Gidhani</p>
+            <h1 className="mt-1 text-[26px] font-semibold leading-tight tracking-[-0.6px] sm:text-[36px]">KM Trans Fleet Dashboard</h1>
+            <p className="mt-2 max-w-[44ch] text-[13.5px] opacity-85">Every dashboard in one place: parts, vendors, vehicles on hold, orders and supervisors.</p>
           </div>
-          <p className="max-w-[46ch] text-[13.5px] opacity-85">Every dashboard in one place: parts, vendors, vehicles on hold, orders and supervisors.</p>
+          <ThemeButton className={BADGE} />
         </header>
         <Suspense fallback={<p className="px-1.5 text-sm text-muted">Loading the latest figures…</p>}>
           <Overview />
@@ -43,7 +41,7 @@ export default function Home() {
 /** Tractor-trailer drawn in the banner's text colour, faded behind the title (no image file needed). */
 function Truck() {
   return (
-    <svg viewBox="0 0 640 210" aria-hidden="true" className="pointer-events-none absolute -bottom-2 -right-6 -z-10 w-[85%] max-w-[640px] fill-current opacity-[0.16] sm:right-4 sm:w-[60%]">
+    <svg viewBox="0 0 640 210" aria-hidden="true" className="pointer-events-none absolute -bottom-1 -right-6 -z-10 w-[85%] max-w-[420px] fill-current opacity-[0.18] sm:right-16 sm:w-[40%]">
       {/* trailer with ribs */}
       <rect x="10" y="22" width="392" height="122" rx="8" />
       <g className="fill-[var(--hero2)]" opacity="0.55">
@@ -90,12 +88,12 @@ const ICONS = {
   sup: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5a3.4 3.4 0 010 6.6M18 14.8c2 .7 3.2 2.5 3.5 5.2" /></>,
 };
 const IconTile = ({ children }: { children: React.ReactNode }) => (
-  <span className="grid size-11 flex-none place-items-center rounded-2xl bg-accent text-ink-text" aria-hidden="true">
-    <svg viewBox="0 0 24 24" className="size-[21px] [fill:none] [stroke:currentColor] [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round]">{children}</svg>
+  <span className="grid size-9 flex-none place-items-center rounded-xl bg-accent text-ink-text" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-[18px] [fill:none] [stroke:currentColor] [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round]">{children}</svg>
   </span>
 );
 const Live = ({ on }: { on: boolean }) => (
-  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${on ? "bg-accent-soft text-accent-text" : "bg-card2 text-muted"}`}>
+  <span className={`inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-[11.5px] font-semibold ${on ? "bg-card2 text-fg" : "bg-card2 text-muted"}`}>
     {on ? "✓ Live" : "No data"}
   </span>
 );
@@ -106,7 +104,7 @@ function Card({ b, wide, children }: { b: Board; wide?: boolean; children?: Reac
   return (
     <Link
       href={b.href}
-      className={`group flex flex-col gap-3.5 rounded-3xl border border-line bg-card p-5 shadow-[var(--shadow)] hover:border-accent focus-visible:outline-2 focus-visible:outline-accent ${wide ? "md:col-span-2" : ""}`}
+      className={`group flex flex-col gap-3 rounded-3xl border border-line bg-card p-4 shadow-[var(--shadow)] hover:border-accent focus-visible:outline-2 focus-visible:outline-accent ${wide ? "md:col-span-2" : ""}`}
     >
       <div className="flex items-start justify-between gap-3">
         <IconTile>{b.icon}</IconTile>
@@ -114,11 +112,11 @@ function Card({ b, wide, children }: { b: Board; wide?: boolean; children?: Reac
       </div>
       <div>
         <h2 className="text-[18px] font-semibold tracking-[-0.2px]">{b.title}</h2>
-        <p className="mt-1 text-[13px] text-muted">{b.about}</p>
+        <p className="mt-0.5 text-[12.5px] text-muted">{b.about}</p>
       </div>
       {children ??
         (b.stats ? (
-          <dl className="grid grid-cols-3 gap-3 rounded-2xl bg-card2 px-4 py-3.5">
+          <dl className="grid grid-cols-3 gap-3 rounded-2xl bg-card2 px-4 py-3">
             {b.stats.map(([label, value]) => (
               <div key={label} className="flex min-w-0 flex-col-reverse justify-end">
                 <dt className="mt-0.5 text-[11.5px] leading-snug text-muted">{label}</dt>
@@ -129,9 +127,9 @@ function Card({ b, wide, children }: { b: Board; wide?: boolean; children?: Reac
         ) : (
           <p className="rounded-2xl bg-card2 px-4 py-3.5 text-[13px] text-muted">No data imported yet. Run this dashboard&apos;s import.</p>
         ))}
-      <div className="mt-auto flex flex-col gap-1.5 pt-1">
-        <span className="text-[12px] text-muted">{sourceLine(b)}</span>
-        <span className="text-[13.5px] font-semibold group-hover:underline">Open ›</span>
+      <div className="mt-auto flex flex-col gap-1">
+        <span className="text-[11.5px] text-muted">{sourceLine(b)}</span>
+        <span className="text-[13px] font-semibold group-hover:underline">Open ›</span>
       </div>
     </Link>
   );
@@ -143,9 +141,9 @@ function TrendTile({ t }: { t: Tile }) {
   const diff = t.unit === "pts" ? t.now - t.before : t.before ? ((t.now - t.before) / t.before) * 100 : 0;
   const better = t.now <= t.before;
   return (
-    <div className={`min-w-0 rounded-2xl border-l-4 bg-card2 px-3.5 py-3 ${better ? "border-l-accent" : "border-l-bad"}`}>
+    <div className={`min-w-0 rounded-2xl border border-l-4 border-line bg-card px-3.5 py-2.5 ${better ? "border-l-accent" : "border-l-bad"}`}>
       <p className="text-[12px] text-muted">{t.label}</p>
-      <p className="mt-0.5 text-[22px] font-semibold tabular-nums tracking-[-0.4px]">{t.show(t.now)}</p>
+      <p className="mt-0.5 text-[20px] font-semibold tabular-nums tracking-[-0.4px]">{t.show(t.now)}</p>
       <p className={`text-[12px] font-semibold ${better ? "text-accent-text" : "text-bad"}`}>
         {diff === 0 ? "no change" : `${diff > 0 ? "↑" : "↓"} ${Math.abs(diff).toFixed(0)}${t.unit === "pts" ? " pts" : "%"}`}
       </p>
@@ -194,7 +192,7 @@ async function Overview() {
     hNow && hBefore
       ? [
           { label: "Vehicles held", now: hNow.vehicles, before: hBefore.vehicles, show: n, unit: "%" },
-          { label: "Part lines", now: hNow.lines, before: hBefore.lines, show: n, unit: "%" },
+          { label: "Total parts awaited", now: hNow.lines, before: hBefore.lines, show: n, unit: "%" },
           { label: "Avg days taken", now: hNow.avg, before: hBefore.avg, show: (x) => x.toFixed(2), unit: "%" },
           { label: "Waits of 3+ days", now: hNow.slow, before: hBefore.slow, show: (x) => `${x.toFixed(1)}%`, unit: "pts" },
         ]
@@ -211,7 +209,7 @@ async function Overview() {
     href: "/part-awaiting", title: "Vehicle Hold for Parts", icon: ICONS.hold,
     about: "Vehicles that waited for a part, and how long the part took.",
     updated: hold?.updatedAt, source: hold?.source,
-    stats: hold && [["part lines", n(holdRows.length)], ["vehicles held", n(new Set(holdRows.map((r) => r.v)).size)], ["avg days taken", holdTaken.length ? (holdTaken.reduce((s, r) => s + (r.t ?? 0), 0) / holdTaken.length).toFixed(2) : "–"]],
+    stats: hold && [["total parts awaited", n(holdRows.length)], ["vehicles held", n(new Set(holdRows.map((r) => r.v)).size)], ["avg days taken", holdTaken.length ? (holdTaken.reduce((s, r) => s + (r.t ?? 0), 0) / holdTaken.length).toFixed(2) : "–"]],
   };
   const boards: Board[] = [
     {
@@ -244,19 +242,19 @@ async function Overview() {
         <Kpi label="Ancillary repairs billed" value={anc ? `₹${n(ancBilled)}` : "–"} note={anc ? `${n(ancRecs.length)} jobs` : "No ancillary data"} />
       </section>
 
-      <section aria-label="Dashboards" className="grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
+      <section aria-label="Dashboards" className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
         <Card b={lifeBoard} />
         <Card b={holdBoard} wide>
           {holdTiles.length ? (
-            <div className="flex flex-col gap-2.5">
-              <p className="text-[12px] text-muted">Last 30 days (to {day(`${lastHold}T00:00:00`)}), compared with the 30 days before</p>
+            <div className="flex flex-col gap-2">
+              <p className="text-[11.5px] text-muted">Last 30 days (to {day(`${lastHold}T00:00:00`)}), compared with the 30 days before</p>
               <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
                 {holdTiles.map((t) => (
                   <TrendTile key={t.label} t={t} />
                 ))}
               </div>
-              <p className="rounded-2xl bg-accent-soft px-3.5 py-2.5 text-[12.5px]">
-                <b>Green</b> = lower than the 30 days before (better), <b>red</b> = higher. Days taken is the value in the hold register; a 3+ day wait is a part that took 3 days or more.
+              <p className="rounded-xl bg-card2 px-3 py-1.5 text-[11.5px] text-muted">
+                <b className="text-accent-text">Green</b> = lower than the 30 days before (better), <b className="text-bad">red</b> = higher. A 3+ day wait is a part that took 3 days or more.
               </p>
             </div>
           ) : undefined}
@@ -267,7 +265,7 @@ async function Overview() {
         {admin && (
           <Link
             href="/update"
-            className="group flex flex-col justify-between gap-4 rounded-3xl border border-dashed border-accent bg-accent-soft p-5 hover:bg-card focus-visible:outline-2 focus-visible:outline-accent"
+            className="group flex flex-col justify-between gap-4 rounded-3xl border border-dashed border-accent bg-accent-soft p-4 hover:bg-card focus-visible:outline-2 focus-visible:outline-accent"
           >
             <div className="flex items-start justify-between gap-3">
               <IconTile>
