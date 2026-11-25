@@ -35,7 +35,7 @@ export interface PoData {
   meta: { ps: string; pe: string; w0: string; rp: string; aw: string; base: string; nparts: number; nled: number };
   /** one row per part; column order = `col` in public/legacy/po.html */
   parts: (string | number)[][];
-  /** open part-awaiting entries: [vehicle, part, part no, since dd/mm/yyyy, days, part key, earlier waits for the same part: [date, vehicle, fulfilled, days][]] */
+  /** open part-awaiting entries: [vehicle, part, part no, since dd/mm/yyyy, days to the ledger end (the page recounts to today), part key, earlier waits for the same part: [date, vehicle, fulfilled, days][]] */
   held: (string | number | (string | number)[][])[][];
   veh: string[];
   nat: string[];

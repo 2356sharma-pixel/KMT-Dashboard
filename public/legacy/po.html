@@ -199,6 +199,8 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <script type="text/plain" id="app">
 const D=window.__PO;
 const M=D.meta,P=D.parts,H=D.held,VEH=D.veh,NAT=D.nat,LED=D.led;
+// days on hold counted to today, the same as the Vehicle Hold page (the import counts to the ledger's last day)
+H.forEach(h=>{const [d,m,y]=h[3].split('/');h[4]=Math.max(0,Math.floor((Date.now()-Date.parse(y+'-'+m+'-'+d))/864e5))});
 /* parts that have ever held a vehicle (Part Awaiting history), highlighted in the order list and the pending table;
    ON HOLD = a vehicle is waiting for it now */
 const NOW={};H.forEach(h=>{if(h[5])(NOW[h[5]]=NOW[h[5]]||[]).push(h[0])});
