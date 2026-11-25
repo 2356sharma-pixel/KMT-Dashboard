@@ -44,7 +44,7 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [x] TASK-371 Import Stock Ledger, PO Register, R PARTS order lists and Part Awaiting
 - [x] TASK-372 PO Dashboard page: the user's template on live data, shared look
 - [x] TASK-374 One Part Awaiting file for Vehicle Hold, PO and Home (ADR-026); PO split into two pages
-- [ ] TASK-373 KML pending orders: source to be confirmed by the user
+- [ ] TASK-373 KML pending orders: KML server is down; the user sends the file when it is back
 
 ## Phase 4: Data update
 - [x] TASK-401 Admin upload into the dashboard folders, validation, history log (ADR-024)
@@ -60,7 +60,7 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 
 ## Phase 5b: Full testing pass (before deploy, or when the user asks)
 - [x] TASK-551 Lint, typecheck, unit (51) and browser pass (44 checks: 7 pages × PC/phone × light/dark, roles, uploads); failures fixed (2026-11-23)
-- [~] TASK-552 SECURITY reviewed and updated; one hold file done (ADR-026); open: "Undo upload", supervisor role
+- [~] TASK-552 SECURITY reviewed and updated; one hold file done (ADR-026); no "Undo upload" (user keeps the upload button as is); supervisor role when needed
 - [x] TASK-553 Browser test scripts in the repo (tests/browser: setup, fullpass, login, load); e2e spec signs in
 - [x] TASK-554 Second full testing pass (2026-11-25): lint, typecheck, unit 52/52, browser 46/46, login 38/38, Playwright 9/9, load test clean; fixed: PO import needed the hold file named "PART AWAITING…", hold cards' sub-lines above the number
 
