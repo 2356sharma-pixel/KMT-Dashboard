@@ -64,7 +64,7 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [x] TASK-553 Browser test scripts in the repo (tests/browser: setup, fullpass, login, load); e2e spec signs in
 - [x] TASK-554 Second full testing pass (2026-11-25): lint, typecheck, unit 52/52, browser 46/46, login 38/38, Playwright 9/9, load test clean; fixed: PO import needed the hold file named "PART AWAITING…", hold cards' sub-lines above the number
 
-## Phase 6: Deploy (decided: online, ADR-025; waiting for the user's GitHub / Supabase / Vercel accounts)
+## Phase 6: Deploy (online, ADR-025; Vercel free plan, ADR-029; waiting for the user's GitHub / Supabase / Vercel accounts)
 - [ ] TASK-600 Move data + logins to Supabase; sync program on the office PC (publishes data, picks up online uploads)
 - [ ] TASK-601 Security review (SECURITY.md checklist)
 - [ ] TASK-602 Code review (/ponytail-audit, /impeccable audit)

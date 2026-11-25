@@ -130,3 +130,6 @@ The 1st fitment is the OEM part (user). Per vehicle, total amount and km covered
 
 ## ADR-028: Part Life Excel download for admins only (2026-11-25)
 The workbook (with its KM CORRECTIONS sheet) downloads only for admins: the API returns 403 to viewers and the page hides the button.
+
+## ADR-029: Vercel free (Hobby) plan (2026-11-25)
+The user chose Vercel's free plan (told that Hobby is for non-commercial use and Vercel may stop a commercial site; switching to Pro later is one click, same address). Supabase free plan (Mumbai): data ~71 MB fits; a project idle 7 days pauses. Vercel accepts ~4.5 MB per request, so Excel uploads go straight to Supabase Storage; imports stay on the office PC (ADR-025).
