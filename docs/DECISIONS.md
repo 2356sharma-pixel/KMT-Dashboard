@@ -133,3 +133,10 @@ The workbook (with its KM CORRECTIONS sheet) downloads only for admins: the API 
 
 ## ADR-029: Vercel free (Hobby) plan (2026-11-25)
 The user chose Vercel's free plan (told that Hobby is for non-commercial use and Vercel may stop a commercial site; switching to Pro later is one click, same address). Supabase free plan (Mumbai): data ~71 MB fits; a project idle 7 days pauses. Vercel accepts ~4.5 MB per request, so Excel uploads go straight to Supabase Storage; imports stay on the office PC (ADR-025).
+
+## ADR-030: Security pass before going online (2026-11-25)
+- Secrets: none in Git or its history; AUTH_SECRET only in .env.local, read on the server only; data/ and Excel files ignored by Git.
+- Third-party code: npm audit 0 vulnerabilities (npm audit fix; uuid pinned to ^11.1.1 via overrides, used by exceljs).
+- Access control: every API checks the session; Update data and the Part Life Excel check admin. currentUser() now also needs the account to exist with the same password (session carries a password version), so removing an account or changing its password signs it out at once; Home checks it too. Old sessions from before this change need one new sign-in.
+- Input handling: the legacy dashboards build HTML from Excel text, so the four dashboard APIs swap < > " ' for look-alikes (src/lib/safeText.ts); tests/browser/xss.cjs proves a planted payload shows as text. Uploads, update ids, login and filters were already validated.
+- Headers: CSP adds object-src 'none', base-uri 'self', form-action 'self'; Permissions-Policy blocks camera, microphone, location, payment. Script CSP not tightened (legacy pages use inline scripts).

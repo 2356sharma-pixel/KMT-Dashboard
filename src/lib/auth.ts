@@ -17,9 +17,12 @@ export const isSetUp = () => (process.env.AUTH_SECRET?.length ?? 0) >= 32;
 
 const sign = (data: string) => createHmac("sha256", secret()).update(data).digest("base64url");
 
-/** "<base64url payload>.<signature>"; payload = { u: username, exp: unix seconds } */
-export function createSession(username: string, seconds: number) {
-  const payload = Buffer.from(JSON.stringify({ u: username, exp: Math.floor(Date.now() / 1000) + seconds })).toString("base64url");
+/** Changes when the password changes (new salt), so older sessions stop working. */
+const passwordVersion = (u: StoredUser) => u.salt.slice(0, 8);
+
+/** "<base64url payload>.<signature>"; payload = { u: username, exp: unix seconds, v: password version } */
+export function createSession(user: StoredUser, seconds: number) {
+  const payload = Buffer.from(JSON.stringify({ u: user.username, exp: Math.floor(Date.now() / 1000) + seconds, v: passwordVersion(user) })).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }
 
@@ -39,9 +42,18 @@ export function verifySession(token: string | undefined): string | null {
   }
 }
 
-/** For route handlers: the signed-in username or null (the proxy checks too; this is the second line). */
+/**
+ * For pages and route handlers: the signed-in username, or null. Unlike the proxy's quick check, this also needs the
+ * account to still exist with the same password, so removing an account or changing its password signs it out at once.
+ */
 export async function currentUser() {
-  return verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const name = verifySession(token);
+  if (!name) return null;
+  const { loadUsers } = await import("@/services/userStore"); // file access stays out of the proxy
+  const user = (await loadUsers()).find((u) => u.username === name);
+  const { v } = JSON.parse(Buffer.from(token!.split(".")[0], "base64url").toString()) as { v?: unknown };
+  return user && v === passwordVersion(user) ? name : null;
 }
 
 export interface StoredUser {

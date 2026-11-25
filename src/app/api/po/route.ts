@@ -1,3 +1,4 @@
+import { safeForHtml } from "@/lib/safeText";
 import { currentUser } from "@/lib/auth";
 import { loadPoData } from "@/services/poStore";
 
@@ -10,5 +11,5 @@ export async function GET() {
       { status: 404, headers: { "Cache-Control": "no-store" } },
     );
   }
-  return Response.json(data, { headers: { "Cache-Control": "no-store" } });
+  return Response.json(safeForHtml(data), { headers: { "Cache-Control": "no-store" } });
 }

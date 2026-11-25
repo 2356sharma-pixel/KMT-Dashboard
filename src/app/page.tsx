@@ -3,7 +3,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ThemeButton } from "@/components/ThemeButton";
 import { Kpi } from "@/components/ui";
+import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin";
+import { currentUser } from "@/lib/auth";
 import { loadAncillaryData } from "@/services/ancillaryStore";
 import { loadHoldData } from "@/services/partAwaitingStore";
 import { loadPartLifeIndex } from "@/services/partLifeStore";
@@ -155,6 +157,8 @@ function TrendTile({ t }: { t: Tile }) {
 /** Reads every dashboard's imported data on each visit, so the figures match the dashboards. */
 async function Overview() {
   await connection();
+  // the proxy checks the cookie; this also checks the account still exists (removed or re-passworded = signed out)
+  if (!(await currentUser())) redirect("/login");
   const [life, anc, hold, po, sup, admin] = await Promise.all([loadPartLifeIndex(), loadAncillaryData(), loadHoldData(), loadPoData(), loadSupervisorData(), currentAdmin()]);
 
   const poParts = po?.parts ?? [];

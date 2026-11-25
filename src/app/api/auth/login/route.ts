@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   const long = body?.remember === true;
   const res = Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   const cookie = [
-    `${SESSION_COOKIE}=${createSession(user.username, long ? LONG_SESSION_S : SHORT_SESSION_S)}`,
+    `${SESSION_COOKIE}=${createSession(user, long ? LONG_SESSION_S : SHORT_SESSION_S)}`,
     "Path=/",
     "HttpOnly",
     "SameSite=Lax",

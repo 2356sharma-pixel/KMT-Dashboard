@@ -1,3 +1,4 @@
+import { safeForHtml } from "@/lib/safeText";
 import { holdConsumption } from "@/features/part-awaiting/consumption";
 import { currentUser } from "@/lib/auth";
 import { loadHoldData } from "@/services/partAwaitingStore";
@@ -15,7 +16,7 @@ export async function GET() {
   // c = the part's 90-day consumption from the PO Dashboard (null when the part is not in the stock ledger)
   const c = po ? holdConsumption(data.rows, po.parts) : null;
   return Response.json(
-    { ...data, rows: c ? data.rows.map((r, i) => ({ ...r, c: c[i] })) : data.rows, cons: po && { from: po.meta.w0, to: po.meta.pe } },
+    safeForHtml({ ...data, rows: c ? data.rows.map((r, i) => ({ ...r, c: c[i] })) : data.rows, cons: po && { from: po.meta.w0, to: po.meta.pe } }),
     { headers: { "Cache-Control": "no-store" } },
   );
 }
