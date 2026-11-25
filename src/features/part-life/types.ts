@@ -36,6 +36,8 @@ export interface PartLifeIndex {
   vehicles: Vehicle[];
   parts: PartSummary[];
   /** The four agreed cases from km_reading.py, as computed by this import. */
+  /** set by the API for the signed-in user: only admins may download the Excel workbook */
+  admin?: boolean;
   agreedTests: Array<{ vehicle: string; when: string; wantKm: number; wantLabel: Label; gotKm: number | null; gotLabel: Label | null }>;
 }
 

@@ -1,3 +1,4 @@
+import { currentAdmin } from "@/lib/admin";
 import { currentUser } from "@/lib/auth";
 import { loadPartLifeIndex } from "@/services/partLifeStore";
 
@@ -10,5 +11,5 @@ export async function GET() {
       { status: 404, headers: { "Cache-Control": "no-store" } },
     );
   }
-  return Response.json(index, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ ...index, admin: !!(await currentAdmin()) }, { headers: { "Cache-Control": "no-store" } });
 }

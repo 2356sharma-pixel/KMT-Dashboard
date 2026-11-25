@@ -1,3 +1,4 @@
+import { currentAdmin } from "@/lib/admin";
 import { currentUser } from "@/lib/auth";
 import type { NextRequest } from "next/server";
 import { partLifeWorkbook } from "@/features/part-life/excel";
@@ -7,6 +8,8 @@ import { loadPart, loadPartLifeIndex } from "@/services/partLifeStore";
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/part-life/[id]/excel">) {
   if (!(await currentUser())) return Response.json({ error: "Please sign in." }, { status: 401 });
+  // the workbook includes the KM CORRECTIONS sheet: admins only (user, 2026-11-25)
+  if (!(await currentAdmin())) return Response.json({ error: "Only an admin can download the Excel workbook." }, { status: 403 });
   const { id } = await ctx.params;
   let filters;
   try {

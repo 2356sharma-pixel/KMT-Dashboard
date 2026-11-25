@@ -224,7 +224,7 @@ export function PartLifeDashboard() {
           </Panel>
         )}
 
-        {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={excelHref(detail.p.id)} shown={shown} setShown={setShown} pickedVehicles={vehicles} />}
+        {detail?.s && <PartDetail name={detail.p.name} s={detail.s} index={index} excelHref={index.admin ? excelHref(detail.p.id) : null} shown={shown} setShown={setShown} pickedVehicles={vehicles} />}
 
         </div>
       </div>
@@ -509,7 +509,8 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
   pickedVehicles: string[];
   s: Summary;
   index: PartLifeIndex;
-  excelHref: string;
+  /** null for viewers: the Excel download is for admins only */
+  excelHref: string | null;
   shown: number;
   setShown: (f: (n: number) => number) => void;
 }) {
@@ -517,7 +518,7 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
   const [ledgerVeh, setLedgerVeh] = useState<number | null>(null);
   const picked = new Set(pickedVehicles);
   const pickedRows = s.byVehicle.filter((v) => picked.has(index.vehicles[v.veh].no));
-  const excel = (
+  const excel = excelHref && (
     <a href={excelHref} className="inline-flex min-h-11 items-center rounded-full bg-fg px-4 text-sm font-medium text-card focus-visible:outline-2 focus-visible:outline-accent">
       Download Excel
     </a>

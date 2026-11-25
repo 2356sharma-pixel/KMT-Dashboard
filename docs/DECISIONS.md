@@ -126,4 +126,7 @@ Limits: free Supabase storage caps files at 50 MB, so Part Life reports (~70 MB)
 The PART AWAITING DATA workbook lives only in `../Vehicle Hold For Parts`. The PO import reads it from there (the old PO DATA copy moved to `PO DATA/_old`), and `import:part-awaiting` also runs `import:po`, so one upload updates Vehicle Hold, PO and the Home page together. PO now counts open holds dated after the stock ledger's last day too (days held never below 0).
 
 ## ADR-027: Per-vehicle cost / km counts from the 2nd fitment (2026-11-25)
-The 1st fitment is the OEM part (user). Per vehicle, total amount and km covered both use the same changes: 2nd fitment onwards, positive lives only. Before, the total amount included the 1st fitment's rate, so a vehicle's cost / km showed too high (3602RJ47GA clutch plate: ₹0.143 → ₹0.123 per km). Affects the Top 20 vehicles table, the vehicle pop-up's total cost and the Excel TOP 20 VEHICLES sheet.
+The 1st fitment is the OEM part (user). Per vehicle, total amount and km covered both use the same changes: 2nd fitment onwards, positive lives only. Before, the total amount included the 1st fitment's rate, so a vehicle's cost / km showed too high (3602RJ47GA clutch plate: ₹0.143 → ₹0.123 per km). Affects the Top 20 vehicles table, the vehicle pop-up's total cost and the Excel TOP 20 VEHICLES sheet. Cost includes changes from the 2nd fitment whose life is 0 or less (wrong km on the bill, part still bought; option B, user 2026-11-25); km counts positive lives only. Bad km readings keep the agreed KM method (no change).
+
+## ADR-028: Part Life Excel download for admins only (2026-11-25)
+The workbook (with its KM CORRECTIONS sheet) downloads only for admins: the API returns 403 to viewers and the page hides the button.

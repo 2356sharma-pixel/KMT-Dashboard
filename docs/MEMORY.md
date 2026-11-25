@@ -60,7 +60,7 @@ None open. Last done: test scripts moved into the repo (tests/browser, docs/TEST
   - Part Life: KM filled card and all estimated/corrected labels removed from the page (the Excel download still has its KM CORRECTIONS sheet); Early failures shows KM reading next to Life.
   - Home: layout from DESIGN REF. FOLDER/layout ref..webp.
 - User preferences: card labels "total parts awaited", "total vehicles held"; never label km readings as estimated/corrected on screen.
-- CPKM = rate ÷ life (life = this km reading − previous). Per-vehicle cost/km adds the 1st fitment's cost while km counts from the 2nd: flagged to the user, not changed.
+- CPKM = rate ÷ life (life = this km reading − previous). Per-vehicle cost/km: cost of every change from the 2nd fitment (1st = OEM) ÷ km of positive lives from the 2nd (ADR-027). Bad km readings: keep the agreed KM method (user, 2026-11-25). Part Life Excel: admins only (ADR-028).
 - Import scripts read their folders from DATA_FOLDERS_ROOT when set (same as the Update page), so tests can run on a copy.
 - This PC often has ~1 GB memory free: the dev server worker crashes ("Jest worker ... child process exceptions") and Claude Code stops background servers. Restart clean; ask the user to close Excel / tabs.
 

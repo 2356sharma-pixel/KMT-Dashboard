@@ -175,6 +175,8 @@ const PAGES = {
     check("Roles", "Viewer: Update page shows 'only an admin'", (await p.locator("body").innerText()).includes("Only an admin"));
     const dash = await v.request.get(B + "/api/po");
     check("Roles", "Viewer: can read dashboards", dash.ok(), String(dash.status()));
+    const xl = await v.request.get(B + "/api/part-life/0/excel");
+    check("Roles", "Viewer: Part Life Excel download refused", xl.status() === 403, String(xl.status()));
     await v.close();
   }
 
