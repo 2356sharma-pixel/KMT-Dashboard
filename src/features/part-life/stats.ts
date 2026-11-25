@@ -140,9 +140,11 @@ export function summarize(events: Event[], vehicles: Vehicle[]) {
   for (const e of events) (perVeh.get(e[E.veh]) ?? perVeh.set(e[E.veh], []).get(e[E.veh])!).push(e);
   const byVehicle: VehicleRow[] = [...perVeh].map(([veh, es]) => {
     es.sort((a, b) => a[E.n] - b[E.n]);
-    const lives = es.filter((e) => e[E.n] >= 2 && counts(e)).map(life);
+    // 1st fitment = OEM part (user, 2026-11-25): cost and km both count from the 2nd fitment, on the same changes
+    const counted = es.filter((e) => e[E.n] >= 2 && counts(e));
+    const lives = counted.map(life);
     const totalKm = lives.reduce((a, b) => a + b, 0);
-    const totalAmt = es.reduce((a, e) => a + e[E.rate], 0);
+    const totalAmt = counted.reduce((a, e) => a + e[E.rate], 0);
     return {
       veh,
       branch: es[0][E.branch],

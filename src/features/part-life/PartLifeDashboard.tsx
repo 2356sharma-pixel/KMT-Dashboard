@@ -412,7 +412,7 @@ function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: st
             ["Fitments", String(v.fitments)],
             ["Changes", String(v.fitments - 1)],
             ["Km covered (2nd onwards)", `${km(v.totalKm)} km`],
-            ["Total cost (sum of rates)", rs(v.totalAmt)],
+            ["Total cost (2nd onwards)", rs(v.totalAmt)],
             ["Avg life after change", `${km(v.avgAfter)} km`],
             ["Avg CPKM (2nd onwards)", rsKm(avgCpkm)],
           ].map(([k, val]) => (
@@ -616,12 +616,12 @@ function PartDetail({ name, s, index, excelHref, shown, setShown, pickedVehicles
         </Table>
       </Panel>
 
-      <Panel id="top20" title="Top 20 vehicles" sub="Most fitments, then highest total amount. Total amount = sum of the rate of every fitment; avg cost / km = total amount ÷ km covered from the 2nd fitment.">
+      <Panel id="top20" title="Top 20 vehicles" sub="Most fitments, then highest total amount. Total amount = sum of the rates from the 2nd fitment (the 1st is the OEM part); avg cost / km = total amount ÷ km covered from the 2nd fitment.">
         <Table
           head={[
             "Rank", "Branch", "Vehicle", "Vehicle model", "Model year", "Total fitments", "Changes",
             ...Array.from({ length: topN }, (_, i) => `${ordinal(i + 1).toLowerCase()} life (km)`),
-            "Avg life after change", "Shortest", "Longest", "Total km covered", "Total amount", "Avg cost / km", "First bill", "Last bill",
+            "Avg life after change", "Shortest", "Longest", "Total km covered", "Total amount (2nd onwards)", "Avg cost / km", "First bill", "Last bill",
           ]}
         >
           {s.top20.map((v, i) => {

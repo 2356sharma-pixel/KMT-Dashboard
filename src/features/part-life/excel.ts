@@ -102,7 +102,7 @@ export async function partLifeWorkbook(partName: string, s: Summary, vehicles: V
   header(ws4, [
     "RANK", "BRANCH", "VEHICLE", "VEHICLE MODEL", "MODEL YEAR", "TOTAL FITMENTS", "CHANGES",
     ...Array.from({ length: topN }, (_, i) => `${ordinal(i + 1)} LIFE (KM)`),
-    "AVG LIFE AFTER CHANGE (KM)", "SHORTEST (KM)", "LONGEST (KM)", "TOTAL KM COVERED", "TOTAL AMOUNT (Rs.)", "AVG COST / KM (Rs.)", "FIRST BILL DATE", "LAST BILL DATE",
+    "AVG LIFE AFTER CHANGE (KM)", "SHORTEST (KM)", "LONGEST (KM)", "TOTAL KM COVERED", "TOTAL AMOUNT FROM 2ND FITMENT (Rs.)", "AVG COST / KM (Rs.)", "FIRST BILL DATE", "LAST BILL DATE",
   ]);
   s.top20.forEach((v, i) => {
     const info = vehicles[v.veh];
