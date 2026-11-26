@@ -2,7 +2,8 @@ import type { NextRequest } from "next/server";
 import { checkPassword, createSession, hashPassword, isSetUp, LONG_SESSION_S, SESSION_COOKIE, SHORT_SESSION_S } from "@/lib/auth";
 import { loadUsers } from "@/services/userStore";
 
-// shortcut: attempt counts live in this server's memory (reset on restart); fine for one local server, move to the database with Supabase.
+// shortcut: attempt counts live in this server's memory (reset on restart); fine for one local server. Must move to the
+// database before Vercel (many short-lived server copies would each keep their own count): TASK-501.
 const fails = new Map<string, { n: number; until: number }>();
 const MAX_FAILS = 5;
 // an unknown username is checked against this, so it takes as long as a wrong password (no guessing names by timing)

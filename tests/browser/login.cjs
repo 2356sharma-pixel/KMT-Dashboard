@@ -11,9 +11,10 @@ const check = (area, name, ok, detail = "") => { R.push([area, name, !!ok, detai
 const loginReady = (p) => p.waitForFunction(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Login"); return b && !b.disabled; }, null, { timeout: 30000 });
 async function open(p, url = "/login") {
   for (let i = 0; i < 3; i++) { try { await p.goto(B + url, { waitUntil: "load", timeout: 120000 }); break; } catch (e) { if (i === 2) throw e; } }
-  await loginReady(p);
+  if (url.includes("next=")) await p.waitForSelector("#username", { timeout: 30000 }); // sent back from a page: form at once
+  else await loginReady(p);
 }
-async function toCard(p) { await p.getByRole("button", { name: "Login" }).click(); await p.waitForSelector("#username"); }
+async function toCard(p) { if (await p.locator("#username").count()) return; await p.getByRole("button", { name: "Login" }).click(); await p.waitForSelector("#username"); }
 const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { dx: Math.round(r.left + r.width / 2 - innerWidth / 2), dy: Math.round(r.top + r.height / 2 - innerHeight / 2) }; });
 
 (async () => {
@@ -79,7 +80,7 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
     await p.keyboard.press("Escape"); await p.waitForTimeout(400);
     const back = await p.getByRole("button", { name: "Login" }).isVisible();
     const f2 = await p.evaluate(() => document.activeElement.textContent.trim() || document.activeElement.tagName);
-    check("Keyboard", "Escape closes the card", back, "");
+    check("Keyboard", "Escape closes the card when nothing is typed", back, "");
     check("Keyboard", "After closing, focus returns to Login", f2 === "Login", `focused: ${f2}`);
     await p.close();
   }
@@ -174,6 +175,28 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
     const t1 = await p.getAttribute("#password", "type"); const pressed = await p.getAttribute("button[aria-pressed]", "aria-pressed");
     check("Sign-in results", "Show / Hide password", t0 === "password" && t1 === "text" && pressed === "true", `${t0} → ${t1}, aria-pressed=${pressed}`);
     await p.close();
+  }
+
+  // ---------- 6b. returning staff, typed text, rings behind the form
+  {
+    const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+    let t0 = Date.now();
+    await p.goto(B + "/login?next=%2Fpo", { waitUntil: "load", timeout: 120000 });
+    await p.waitForSelector("#username", { timeout: 30000 });
+    check("Returning staff", "Sent back from a page: form at once, no greeting", Date.now() - t0 < 2500, `form after ${Date.now() - t0} ms`);
+    await p.fill("#username", "someone"); await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+    check("Returning staff", "Escape keeps what was typed", (await p.locator("#username").count()) === 1 && (await p.inputValue("#username")) === "someone");
+    const spin = await p.$eval(".lg-ring", (e) => getComputedStyle(e).animationPlayState);
+    check("Returning staff", "Rings stand still behind the form", spin === "paused", `animation: ${spin}`);
+    t0 = Date.now();
+    await p.goto(B + "/login", { waitUntil: "load", timeout: 120000 }); await p.waitForSelector("#username", { timeout: 30000 });
+    check("Returning staff", "Same browser, next visit: form at once", Date.now() - t0 < 2500, `form after ${Date.now() - t0} ms`);
+    await p.close();
+    const q = await b.newPage({ viewport: { width: 1366, height: 768 } });
+    await q.goto(B + "/login", { waitUntil: "load", timeout: 120000 }); await q.waitForTimeout(300);
+    t0 = Date.now(); await q.mouse.click(50, 50); await q.waitForSelector("#username", { timeout: 5000 }).catch(() => {});
+    check("Returning staff", "First visit: a click skips the greeting", (await q.locator("#username").count()) === 1, `form ${Date.now() - t0} ms after the click`);
+    await q.close();
   }
 
   // ---------- 7. slow mobile internet

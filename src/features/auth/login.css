@@ -66,6 +66,8 @@
 .lg-on .lg-rings { opacity: 1; transform: scale(1); }
 .lg-leaving .lg-rings { opacity: 0.22; transform: scale(1.7) rotate(25deg); filter: blur(8px); }
 .lg-form .lg-rings { opacity: 0.32; transform: scale(1.25); filter: blur(5px); }
+/* behind the form the rings stand still: a spinning blurred layer is redrawn every frame (slow PCs, old phones) */
+.lg-form .lg-ring { animation-play-state: paused; }
 
 .lg-ring { transform-box: view-box; transform-origin: 50% 50%; animation: spin linear infinite; }
 .lg-ring:nth-child(even) { animation-direction: reverse; }

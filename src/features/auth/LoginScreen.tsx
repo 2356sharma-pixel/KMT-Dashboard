@@ -20,6 +20,16 @@ const RINGS: [number, number, string, boolean, number][] = [
 
 type Phase = "greet" | "on" | "leaving" | "form";
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SEEN_KEY = "kmtIntroSeen";
+/** Straight to the form when sent back from a page (session ended mid-task) or when this browser has seen the intro. */
+function skipIntro() {
+  if (new URLSearchParams(location.search).has("next")) return true;
+  try {
+    return localStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 /** Text rings from the design reference: each phrase repeated to fill its circle exactly. */
 function Rings() {
@@ -62,21 +72,34 @@ export function LoginScreen() {
     }
   }, [phase]);
 
-  // greeting, then the rings (straight to the rings when the user prefers less motion)
+  // greeting, then the rings (straight to the rings when the user prefers less motion, straight to the form for returning staff)
   useEffect(() => {
-    if (reduced()) {
-      const t = setTimeout(() => setPhase("on"), 0);
+    if (skipIntro() || reduced()) {
+      const t = setTimeout(() => setPhase(skipIntro() ? "form" : "on"), 0);
       return () => clearTimeout(t);
     }
     const timers = WORDS.map((_, i) => setTimeout(() => (i < WORDS.length - 1 ? setWord(i + 1) : setPhase("on")), WORD_MS * (i + 1)));
-    return () => timers.forEach(clearTimeout);
+    // a click or key skips the greeting
+    const skip = () => setPhase((p) => (p === "greet" ? "form" : p));
+    addEventListener("pointerdown", skip, { once: true });
+    addEventListener("keydown", skip, { once: true });
+    return () => (timers.forEach(clearTimeout), removeEventListener("pointerdown", skip), removeEventListener("keydown", skip));
   }, []);
+
+  // after the first sign-in screen, this browser goes straight to the form next time
+  useEffect(() => {
+    if (phase !== "form") return;
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch {}
+  }, [phase]);
 
   // rings lean toward the pointer
   useEffect(() => {
     if (reduced()) return;
     let raf = 0;
     const move = (e: PointerEvent) => {
+      if (stage.current?.closest(".lg-form")) return; // no tilt behind the form: it would redraw the blurred rings
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const x = e.clientX / innerWidth - 0.5;
@@ -152,7 +175,11 @@ function SignInCard({ onBack }: { onBack: () => void }) {
 
   const input = "h-11 w-full rounded-xl border border-[rgba(20,22,20,0.1)] bg-[#f4f4ee] px-3.5 text-[14px] text-[#141614] outline-none focus:border-[#5f806b] focus:bg-white focus:ring-2 focus:ring-[rgba(95,128,107,0.25)]";
   return (
-    <form className="lg-card" onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && onBack()} aria-labelledby="signin-title">
+    <form className="lg-card" onSubmit={submit} onKeyDown={(e) => {
+        // Escape goes back to the intro only when nothing is typed yet, so it never throws away what was entered
+        const f = e.currentTarget.elements as unknown as Record<"username" | "password", HTMLInputElement>;
+        if (e.key === "Escape" && !f.username.value && !f.password.value) onBack();
+      }} aria-labelledby="signin-title">
       <div className="flex items-center gap-3">
         <span className="grid size-10 place-items-center rounded-xl bg-[#5f806b] text-white" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="size-[20px] [fill:none] [stroke:currentColor] [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round]">

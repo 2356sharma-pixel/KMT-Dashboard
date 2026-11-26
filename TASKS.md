@@ -53,7 +53,7 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 
 ## Phase 5: Login
 - [x] TASK-500 Login page + local sign-in on every page and API (ADR-023)
-- [ ] TASK-501 Move sign-in to Supabase Auth (before deploy)
+- [ ] TASK-501 Move sign-in to Supabase before deploy: accounts out of data/users.json (Vercel cannot write files) and the wrong-password lockout counts into the database (Vercel runs many server copies, an in-memory count keeps resetting). Blocking for go-live.
 - [~] TASK-502 Roles: admin / viewer done (ADR-024); supervisor role linked to a name still to do; user list from user
 - [ ] TASK-503 Row-level security + server-side checks; supervisor sees only own figures
 - [ ] TASK-504 Auth tests (incl. supervisor cannot see another supervisor)
