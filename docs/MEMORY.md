@@ -70,4 +70,12 @@ None open. Last done: test scripts moved into the repo (tests/browser, docs/TEST
 - Ponytail's prompt hook is blocked by the Team account's security default; switch ponytail levels by asking Claude.
 
 ## Next Step
+2026-11-26 (not committed yet): navy theme (ADR-031), landing zoom through the "o" (ADR-032), five stacking dashboard cards + snap to overview (ADR-033), KMT emblem in nav/banner, calmer dark mode. 2026-11-27: unslop polish (ADR-034) and the Insights row on Home (ADR-035) done; still not committed. Next: commit, then the testing pass before going online.
 Second full testing pass done 2026-11-25 (all green). Next: Phase 6 (going online) once the user has GitHub / Supabase / Vercel accounts. Decided 2026-11-25: no "Undo upload"; KML file comes when its server is back up; team logins / supervisor role only when the user needs them; PO hold days count to today.
+
+## Session 2026-11-27 (saved)
+- Home: one small Insights card (first card in the dashboard grid), one figure at a time, every 5 s; pauses on hover/focus, pause button, dots; still with reduced motion. Figures: vehicles held, jobsheets, average turnaround, ancillary billed, average time to fulfil a part (Part changes removed by the user).
+- Home button / logo go to /#overview = the "KM Trans Fleet Dashboard" headline (past the landing and the dashboard stack); ScrollToHash repeats the jump once the streamed overview exists. Opening "/" still starts with the landing.
+- Trend (line) / Pattern (bar) buttons, top right: Vehicle Hold "Vehicles held, by month", Supervisor "Monthly trend", every Ancillary Monthly Trend chart. Not on "Daily hold vehicle for parts" or the Overview (user). Opens on the chart's original type; choice not remembered.
+- Landing video: the frames already carry the KMT logo and name; a stale preview build drew them a second time. Rebuild the preview after landing changes. Landing skips frames not loaded yet (phone crash).
+- Loose files not in Git on purpose: t.html, v.html, truck.mp4, ref.mp4 (video work), site/ (separate website prototype), .claude/.

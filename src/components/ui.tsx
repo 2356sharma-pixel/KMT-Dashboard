@@ -75,7 +75,7 @@ export function BarChart({ title, sub, rows, unit = "km", format }: { title: str
                 <span className="h-5 rounded-r bg-accent transition-opacity group-hover:opacity-80 group-focus:opacity-80" style={{ width: `${Math.max((r.value / max) * 85, 0.5)}%` }} />
                 <span className="shrink-0 tabular-nums text-fg">{format ? show(r.value) : Math.round(r.value).toLocaleString("en-IN")}</span>
               </span>
-              <span role="tooltip" className="pointer-events-none absolute left-[min(11rem,40%)] top-full z-20 mt-1 hidden whitespace-nowrap rounded-xl border border-line bg-card px-3 py-2 text-xs text-fg shadow-[0_8px_24px_rgba(20,25,20,.18)] group-hover:block group-focus:block">
+              <span role="tooltip" className="pointer-events-none absolute left-[min(11rem,40%)] top-full z-20 mt-1 hidden whitespace-nowrap rounded-xl border border-line bg-card px-3 py-2 text-xs text-fg shadow-[0_8px_24px_rgba(13,27,62,.18)] group-hover:block group-focus:block">
                 <strong className="block tabular-nums">{show(r.value)}</strong>
                 <span className="text-muted">{r.label} · {r.tip}</span>
               </span>

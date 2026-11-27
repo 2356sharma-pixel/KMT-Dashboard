@@ -5,7 +5,7 @@ import path from "node:path";
 import { buildKm, dayNumber, LABELS, type Label, partLife } from "@/features/part-life/km";
 import { summarize } from "@/features/part-life/stats";
 import { nameKey, parseStockSummary } from "@/features/part-life/stock";
-import { type Event, isMarkedLabour, LABOUR_NATURE, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
+import { E, type Event, isMarkedLabour, LABOUR_NATURE, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
 import { parseVehicleListing } from "@/features/supervisor/parse";
 import { savePartLife } from "@/services/partLifeStore";
 import { type Cell, eachRow, readRows, text } from "@/utils/excel";
@@ -194,6 +194,11 @@ async function main() {
 
   const days = LT.reduce((m, t) => [Math.min(m[0], t), Math.max(m[1], t)], [Infinity, -Infinity]);
   const iso = (d: number) => new Date(Math.floor(d) * 86400000).toISOString().slice(0, 10);
+  const changesByMonth: Record<string, number> = {};
+  for (const p of parts) for (const ev of p.events) {
+    const m = iso(ev[E.day]).slice(0, 7);
+    changesByMonth[m] = (changesByMonth[m] ?? 0) + 1;
+  }
   const index: PartLifeIndex = {
     updatedAt: new Date().toISOString(),
     sources: [...reports, ...[registerFile, listingFile, stockFile].map((f) => path.join("FILE", path.basename(f)))],
@@ -218,6 +223,7 @@ async function main() {
         costPerKm: s.costPerKm,
       };
     }),
+    changesByMonth,
     agreedTests,
   };
   await savePartLife(index, parts.filter((p) => p.events.length));

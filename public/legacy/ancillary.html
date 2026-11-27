@@ -5,39 +5,33 @@
 <style>
 /* Same look as the Supervisor Performance and Part Life pages (palette from docs/DESIGN.md). */
 :root{
-  --bg:#e9e9e1; --ink:#141614; --ink2:#4b4e48; --muted:#676a63; --ink-text:#ffffff;
-  --glass:#ffffff; --glass2:#f4f4ee; --gline:rgba(20,22,20,.07); --line:rgba(20,22,20,.08); --line2:rgba(20,22,20,.06);
-  --shadow:0 1px 2px rgba(20,25,20,.04),0 12px 32px rgba(20,25,20,.06);
-  --accent:#5f806b; --cta:#141614; --cta-ink:#ffffff;
-  --hero1:#6a8d76; --hero2:#46644f; --hero-ink:#ffffff; --hero-sub:rgba(255,255,255,.82);
-  --good:#3f7a52; --good-bg:rgba(95,128,107,.15); --bad:#b34532; --bad-bg:rgba(179,69,50,.12); --warn:#a46a00; --warn-bg:rgba(240,170,20,.18);
-  --v1:#2a78d6; --v2:#eb6834; --v3:#1baf7a; --v4:#eda100; --heat:95,128,107; --tip:#141614; --tipink:#fff;
+  --bg:#eef2f8; --ink:#0d1b3e; --ink2:#4b4e48; --muted:#56627f; --ink-text:#ffffff;
+  --glass:#ffffff; --glass2:#f2f5fb; --gline:rgba(13,27,62,.07); --line:rgba(13,27,62,.08); --line2:rgba(13,27,62,.06);
+  --shadow:0 1px 2px rgba(13,27,62,.04),0 12px 32px rgba(13,27,62,.06);
+  --accent:#1b2a5e; --cta:#0d1b3e; --cta-ink:#ffffff;
+  --hero1:#22356f; --hero2:#0a1430; --hero-ink:#ffffff; --hero-sub:rgba(255,255,255,.82);
+  --good:#3f7a52; --good-bg:rgba(36,80,200,.15); --bad:#b34532; --bad-bg:rgba(179,69,50,.12); --warn:#a46a00; --warn-bg:rgba(240,170,20,.18);
+  --v1:#2a78d6; --v2:#eb6834; --v3:#1baf7a; --v4:#eda100; --heat:95,128,107; --tip:#0d1b3e; --tipink:#fff;
   --f-disp:"Inter","Geist","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-disp); --f-num:var(--f-disp);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#080808; --ink:#f3f3f3; --ink2:#c4c4c4; --muted:#8e8e8e; --ink-text:#0a0a0a;
-  --glass:#141414; --glass2:#1e1e1e; --gline:rgba(255,255,255,.09); --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.06);
+  --bg:#0c1018; --ink:#f3f3f3; --ink2:#c4c4c4; --muted:#a4acbd; --ink-text:#0a0a0a;
+  --glass:#141a25; --glass2:#1b2331; --gline:rgba(255,255,255,.09); --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.06);
   --shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);
-  --accent:#b9e17f; --cta:#f3f3f3; --cta-ink:#0a0a0a;
-  --hero1:#c4e78d; --hero2:#9fcf66; --hero-ink:#10150a; --hero-sub:rgba(16,21,10,.72);
-  --good:#b9e17f; --good-bg:rgba(185,225,127,.15); --bad:#f29a86; --bad-bg:rgba(242,154,134,.15); --warn:#f2c14e; --warn-bg:rgba(240,180,40,.16);
+  --accent:#9fb6e3; --cta:#f3f3f3; --cta-ink:#0a0a0a;
+  --hero1:#22356f; --hero2:#121d40; --hero-ink:#ffffff; --hero-sub:rgba(255,255,255,.82);
+  --good:#9fb6e3; --good-bg:rgba(159,182,227,.15); --bad:#f29a86; --bad-bg:rgba(242,154,134,.15); --warn:#f2c14e; --warn-bg:rgba(240,180,40,.16);
   --v1:#3987e5; --v2:#d95926; --v3:#199e70; --v4:#c98500; --heat:185,225,127; --tip:#f3f3f3; --tipink:#0a0a0a; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#080808; --ink:#f3f3f3; --ink2:#c4c4c4; --muted:#8e8e8e; --ink-text:#0a0a0a;
-  --glass:#141414; --glass2:#1e1e1e; --gline:rgba(255,255,255,.09); --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.06);
+  --bg:#0c1018; --ink:#f3f3f3; --ink2:#c4c4c4; --muted:#a4acbd; --ink-text:#0a0a0a;
+  --glass:#141a25; --glass2:#1b2331; --gline:rgba(255,255,255,.09); --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.06);
   --shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);
-  --accent:#b9e17f; --cta:#f3f3f3; --cta-ink:#0a0a0a;
-  --hero1:#c4e78d; --hero2:#9fcf66; --hero-ink:#10150a; --hero-sub:rgba(16,21,10,.72);
-  --good:#b9e17f; --good-bg:rgba(185,225,127,.15); --bad:#f29a86; --bad-bg:rgba(242,154,134,.15); --warn:#f2c14e; --warn-bg:rgba(240,180,40,.16);
+  --accent:#9fb6e3; --cta:#f3f3f3; --cta-ink:#0a0a0a;
+  --hero1:#22356f; --hero2:#121d40; --hero-ink:#ffffff; --hero-sub:rgba(255,255,255,.82);
+  --good:#9fb6e3; --good-bg:rgba(159,182,227,.15); --bad:#f29a86; --bad-bg:rgba(242,154,134,.15); --warn:#f2c14e; --warn-bg:rgba(240,180,40,.16);
   --v1:#3987e5; --v2:#d95926; --v3:#199e70; --v4:#c98500; --heat:185,225,127; --tip:#f3f3f3; --tipink:#0a0a0a; color-scheme:dark;}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:13.5px;line-height:1.45;margin:0;min-height:100%}
-.backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
-.backdrop i{position:absolute;border-radius:50%;filter:blur(70px)}
-.backdrop .a{width:46vw;height:46vw;left:34vw;top:-6vw;background:radial-gradient(circle at 40% 45%,var(--blobA),transparent 68%)}
-.backdrop .b{width:30vw;height:30vw;left:52vw;top:2vw;background:radial-gradient(circle,var(--blobB),transparent 70%)}
-.backdrop .c{width:42vw;height:42vw;left:-8vw;top:-4vw;background:radial-gradient(circle,var(--blobC),transparent 70%)}
-.backdrop .d{width:60vw;height:30vw;left:10vw;bottom:-12vw;background:radial-gradient(ellipse,var(--blobD),transparent 70%)}
 .wrap{position:relative;z-index:1;max-width:1380px;margin:0 auto;padding-inline:20px;padding-block:16px 48px;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{font-family:var(--f-disp);margin:0;text-wrap:balance;font-weight:400}
 h1{font-size:clamp(26px,3.4vw,38px);font-weight:300;letter-spacing:-.01em;line-height:1.1}
@@ -59,7 +53,6 @@ td.num{white-space:nowrap}
 .nav svg,.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tools{flex:none;display:flex;align-items:center;gap:8px}
 .round{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:0;color:var(--ink);cursor:pointer}
-.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:500 14px var(--f-disp);color:#fff;background:linear-gradient(135deg,#c2622d,#5a2a12)}
 .who{white-space:nowrap;font-size:12.5px;color:var(--ink2);padding:0 12px;height:34px;display:flex;align-items:center;border-radius:999px}
 /* hero */
 .hero{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-block:10px 4px}
@@ -70,7 +63,7 @@ td.num{white-space:nowrap}
 .fp select option{color:#14181d;background:#fff}
 .cta{height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--cta);color:var(--cta-ink);font:600 12.5px var(--f-body);display:inline-flex;align-items:center;gap:7px;cursor:pointer;box-shadow:0 4px 14px rgba(240,200,30,.35)}
 .vchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.chiplab{font:600 11px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.chiplab{font:500 12px var(--f-body);color:var(--muted);margin-right:2px}
 .vchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font:600 12px var(--f-body);color:var(--ink);cursor:pointer;border:1px solid var(--gline);background:var(--glass)}
 .vchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 2px 8px rgba(20,30,45,.18)}
 .vchip.all{font-weight:500}
@@ -86,7 +79,12 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid 
 .panel .sub{font-size:12px;color:var(--ink2);margin:0}
 .inset{background:var(--glass2);border:1px solid var(--gline);border-radius:12px;padding:6px 12px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.more{color:var(--muted);letter-spacing:2px;font-weight:700}
+.headr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.cmode{display:flex;gap:2px;flex:none;background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.cmode button{border:0;background:none;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer}
+.cmode button:hover{color:var(--ink)}
+.cmode button[aria-pressed=true]{background:var(--ink);color:var(--ink-text)}
+.cmode button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .chip{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--glass2);border:1px solid var(--gline);color:var(--ink2)}
 .tw{overflow-x:auto;min-width:0}
 table{border-collapse:collapse;width:100%;font-size:12.5px}
@@ -171,7 +169,6 @@ svg .gl{stroke:var(--line);stroke-width:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ---- Supervisor Performance style: left rail, header badges, white cards, highlighted second card ---- */
 body{font-size:14px}
-.backdrop{display:none}
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0 18px 18px;max-width:1760px;margin:0 auto;align-items:start}
 /* nav bar at the top (user's choice), stays in view while scrolling */
 .side{position:sticky;top:0;display:flex;align-items:center;gap:14px;padding:14px 0 6px;background:var(--bg);z-index:20;overflow-x:auto}
@@ -195,6 +192,8 @@ body{font-size:14px}
 .topbar p{margin:3px 0 0;color:var(--muted);font-size:13px;max-width:80ch}
 .pills{display:flex;gap:10px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;gap:9px;background:var(--glass);border:1px solid var(--gline);border-radius:999px;padding:10px 16px;font:400 13px var(--f-body);color:var(--ink);box-shadow:var(--shadow);white-space:nowrap}
+/* header facts are plain text; only the dark-mode button stays a pill (unslop review) */
+.badge:not(.themebtn){background:none;border:0;box-shadow:none;padding:10px 4px;color:var(--muted)}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .badge.themebtn{cursor:pointer}
 .badge .ic{width:17px;height:17px}
@@ -448,14 +447,23 @@ function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const x=Math.min(e.
 document.addEventListener('pointermove',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,t.getAttribute('data-tip'));else tip.hidden=true;});
 
 /* ---------- SVG charts ---------- */
-function lineChart(series,labels,{fmt=f2,h=220,yMin0=true}={}){
-  const W=560,H=h,L=58,R=30,T=12,B=28,iw=W-L-R,ih=H-T-B;
+// Trend = line graph, Pattern = bar graph, chosen per chart (user's choice); CM[chart id] = 'pattern' when bars
+const CM={};
+const segB=id=>`<div class="cmode" role="group" aria-label="Chart type">${['trend','pattern'].map(k=>`<button type="button" data-cm="${esc(id)}" data-mode="${k}" aria-pressed="${(CM[id]||'trend')===k}">${k==='trend'?'Trend':'Pattern'}</button>`).join('')}</div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;CM[b.dataset.cm]=b.dataset.mode;render();});
+function lineChart(series,labels,{fmt=f2,h=220,yMin0=true,id}={}){
+  const W=560,H=h,L=58,R=30,T=12,B=28,iw=W-L-R,ih=H-T-B,bars=CM[id]==='pattern';
   const vals=series.flatMap(s=>s.vals).filter(v=>v!=null); if(!vals.length) return '<p class="small">No data for this selection.</p>';
-  let mx=Math.max(...vals),mn=yMin0?0:Math.min(...vals); if(mx===mn)mx=mn+1;
+  let mx=Math.max(...vals),mn=yMin0||bars?0:Math.min(...vals); if(mx===mn)mx=mn+1; // bars always start at 0
   const step=niceStep((mx-mn)/4); mx=Math.ceil(mx/step)*step; mn=Math.floor(mn/step)*step;
-  const x=i=>L+(labels.length<2?iw/2:i*iw/(labels.length-1)), y=v=>T+ih-(v-mn)/(mx-mn)*ih;
+  const slot=iw/Math.max(labels.length,1);
+  const x=i=>bars?L+slot*(i+0.5):L+(labels.length<2?iw/2:i*iw/(labels.length-1)), y=v=>T+ih-(v-mn)/(mx-mn)*ih;
   let g='';for(let v=mn;v<=mx+1e-9;v+=step){g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`}
   labels.forEach((l,i)=>g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(MON[l]||l)}</text>`);
+  if(bars){const bw=slot*0.8/Math.max(series.length,1);
+    series.forEach((s,k)=>s.vals.forEach((v,i)=>{if(v==null)return;const tt=`<b>${s.name}</b> · ${esc(MON[labels[i]]||labels[i])}<br>${fmt(v)}${s.n?` · ${s.n[i]} jobs`:''}`;
+      g+=`<rect x="${x(i)-slot*0.4+k*bw}" y="${y(v)}" width="${Math.max(1,bw-1.5)}" height="${Math.max(0,y(mn)-y(v))}" rx="2" fill="${s.col}" data-tip="${esc(tt)}"/>`}));
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}</svg>`;}
   series.forEach(s=>{let d='',pen=false;s.vals.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i)+','+y(v);pen=true});
     g+=`<path d="${d}" fill="none" stroke="${s.col}" stroke-width="2" stroke-linejoin="round"/>`;
     s.vals.forEach((v,i)=>{if(v==null)return;const tt=`<b>${s.name}</b> · ${esc(MON[labels[i]]||labels[i])}<br>${fmt(v)}${s.n?` · ${s.n[i]} jobs`:''}`;
@@ -572,14 +580,18 @@ function series(rows,mode,fn){ // mode day|week
   return {vals:buckets.map(bk=>bk.length?fn(bk):(mode==='day'?0:null)),labels:buckets.map((bk,i)=>mode==='day'?dstr(a+i):'Week of '+dstr(a+i*7))};
 }
 function gauge(V,M,ftr){
-  const cx=110,cy=104,r=82,tot=V.reduce((s,v)=>s+M[v].n,0)||1,gap=11;let a0=180,g='';
+  // arc = first-time-right only (one colour); job share by vendor sits in its own bar, so the arc is not read as a rainbow scale
+  const cx=110,cy=104,r=82,tot=V.reduce((s,v)=>s+M[v].n,0)||1,f=Math.max(0,Math.min(1,ftr??0));
   const pt=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
-  V.forEach(v=>{const span=180*M[v].n/tot;const s=a0+gap/2,e=a0+span-gap/2;a0+=span;if(e<=s)return;
-    const [x1,y1]=pt(s),[x2,y2]=pt(e);
-    g+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${e-s>180?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${VCOL[v]}" stroke-width="17" stroke-linecap="round" fill="none" data-tip="${esc(`<b>${v}</b><br>${M[v].n} jobs · ${pct(M[v].n/tot)} share`)}"/>`;});
-  return `<svg viewBox="0 0 220 120" width="100%" style="max-width:300px;margin:0 auto;display:block" role="img" aria-label="Job share by vendor with first-time-right rate">${g}
+  const arc=(a,b)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;};
+  const bar=V.filter(v=>M[v].n).map(v=>`<span style="flex:${M[v].n} 1 0;background:${VCOL[v]}" data-tip="${esc(`<b>${v}</b><br>${M[v].n} jobs · ${pct(M[v].n/tot)} share`)}"></span>`).join('');
+  return `<svg viewBox="0 0 220 120" width="100%" style="max-width:300px;margin:0 auto;display:block" role="img" aria-label="First-time right ${pct(ftr)}">
+  <path d="${arc(180,360)}" stroke="var(--line)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  ${f>0?`<path d="${arc(180,180+180*f)}" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" fill="none"/>`:''}
   <text x="${cx}" y="${cy-32}" text-anchor="middle" style="font-size:10.5px">First-time right</text>
-  <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-family:var(--f-disp);font-weight:300;font-size:30px;fill:var(--ink)">${pct(ftr)}</text></svg>`;
+  <text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-family:var(--f-disp);font-weight:300;font-size:30px;fill:var(--ink)">${pct(ftr)}</text></svg>
+  <p style="margin:6px 0 4px;font-size:12px;color:var(--muted)">Job share by vendor</p>
+  <div style="display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden">${bar}</div>`;
 }
 const ftrOf=rows=>rows.length?rows.filter(r=>!r.cb&&!r.w1&&!r.rep&&!r.nr).length/rows.length:null;
 function delta(cur,prev,goodWhenDown){
@@ -593,19 +605,19 @@ function vHome(rows,V,M,S,ref,Mall){
   const W=st.w;
   const stopped=V.filter(v=>!isActive(v)&&M[v]&&M[v].n);
   const stoppedNote=stopped.length?`<p class="sub" style="margin-top:8px">Not ranked: ${stopped.map(v=>`${vh(v)} <span class="pill p-warn">stopped ${INACTIVE[v]}</span> ${M[v].n} historical jobs`).join(' · ')}. Their rates are no longer purchasable, so they are excluded from scoring and from the price gap.</p>`:'';
-  const rank=`<section class="panel c-rank"><div class="head"><h3>Vendor ranking</h3><span class="more">···</span></div>
+  const rank=`<section class="panel c-rank"><div class="head"><h3>Vendor ranking</h3></div>
    <p class="sub">Weighted score — cost ${W.cost} · turnaround ${W.tat} · comebacks ${W.cb} · rework ${W.rw} · not repaired ${W.nr}</p>
    <div style="display:flex;align-items:center;gap:10px"><div class="prog" style="flex:1"><i style="width:${top?S[top].total:0}%"></i></div><span class="num small" style="color:var(--good);font-weight:600">${top?f2(S[top].total,1):'–'}</span></div>
    <div class="inset rk">${ranked.map((v,j)=>{const i=RANK.indexOf(v);const pill=verdictOf(v);
      return `<div><span class="tick ${i===0?'on':''}">${i===0?'<svg class="ic" viewBox="0 0 24 24" style="width:11px;height:11px;stroke-width:3"><path d="m5 12 5 5 9-10"/></svg>':''}</span><span class="vh"><span class="sw" style="background:${VCOL[v]}"></span>${v}</span><span class="num">${f2(S[v].total,1)} <span class="small">· #${i+1} of ${RANK.length}</span></span>${pill}</div>`}).join('')}</div><button class="btn" type="button" style="align-self:flex-start" onclick="setTab('score')">Adjust weights in Scorecard →</button>${stoppedNote}</section>`;
   const air=`<div class="c-air air"><span class="small">Jobs evaluated</span><span class="big num">${Mall.n.toLocaleString('en-IN')}</span><span>${Mall.veh} vehicles · ${V.length} vendor${V.length>1?'s':''} · ${st.mon==='ALL'?SPAN:MON[st.mon]}</span></div>`;
   const ftr=ftrOf(rows),fa=FTR_ALL;
-  const pulse=`<section class="panel c-pulse"><div class="head"><h3>Quality pulse</h3><span class="more">···</span></div>${gauge(V,M,ftr)}
-   <p class="sub" style="text-align:center;margin-top:-6px">Arc = each vendor’s share of jobs · centre = jobs with no comeback, rework or failure</p>
+  const pulse=`<section class="panel c-pulse"><div class="head"><h3>Quality pulse</h3></div>${gauge(V,M,ftr)}
+   <p class="sub" style="text-align:center;margin-top:-6px">Arc = share of jobs with no comeback, rework or failure · bar = each vendor’s share of jobs</p>
    <div class="inset rk">${V.map(v=>{const f=ftrOf(rows.filter(r=>r.vendor===v));const p=f==null?'':f>=fa+.03?'<span class="pill p-good">Above avg</span>':f>=fa-.03?'<span class="pill p-warn">Near avg</span>':'<span class="pill p-bad">Below avg</span>';
      return `<div style="grid-template-columns:1fr auto auto"><span class="vh" style="font-weight:500"><span class="sw" style="background:${VCOL[v]}"></span>${v}</span><span class="num">${pct(f)}</span>${p}</div>`}).join('')}</div></section>`;
   const byM=m=>rows.filter(r=>r.mon===m);const sep=byM(CURM),aug=byM(PREVM);const showD=st.mon==='ALL';
-  const k=(title,val,dl,cap,spark)=>`<section class="panel c-kpi"><div class="head"><span class="small" style="font-size:12.5px;color:var(--ink2)">${title}</span><span class="more">···</span></div>
+  const k=(title,val,dl,cap,spark)=>`<section class="panel c-kpi"><div class="head"><span class="small" style="font-size:12.5px;color:var(--ink2)">${title}</span></div>
     <div class="kv">${val}${showD?dl:''}</div><span class="kcap">${cap}</span>${spark}</section>`;
   const sd=series(rows,'day',rr=>rr.length), sb=series(rows,'day',rr=>rr.reduce((s,r)=>s+(r.amt||0),0));
   const sl=series(rows,'week',rr=>mean(rr.map(r=>r.lt))), sc=series(rows,'week',rr=>rr.filter(r=>r.cb).length/rr.length);
@@ -616,7 +628,7 @@ function vHome(rows,V,M,S,ref,Mall){
    +k('Comeback rate',pct(Mall.cbRate),delta(sep.length?sep.filter(r=>r.cb).length/sep.length:null,aug.length?aug.filter(r=>r.cb).length/aug.length:null,true),`Weekly · ${Mall.cb} vehicles back within 90 days`,sparkBars(sc.vals,sc.labels,{fmt:x=>pct(x,0)}));
   const tot=V.reduce((s,v)=>s+M[v].total,0)||1;
   const leader=V.filter(v=>M[v].idx!=null).sort((a,b)=>M[a].idx-M[b].idx)[0];
-  const spend=`<section class="panel c-spend"><div class="head"><span class="small" style="font-size:12.5px;color:var(--ink2)">Spend split by vendor</span><span class="more">···</span></div>
+  const spend=`<section class="panel c-spend"><div class="head"><span class="small" style="font-size:12.5px;color:var(--ink2)">Spend split by vendor</span></div>
    <div class="kv">${inr(Mall.total)}</div><span class="kcap">${showD?delta(sum(sep),sum(aug))+' ':''}Total billed in view · ${Mall.paidN} paid jobs</span>
    <div class="seg">${V.map((v,i)=>{const s=M[v].total/tot;return s>0?`<div class="s tx${i+1}" style="--c:${VCOL[v]};flex:${s} 1 0" data-tip="${esc(`<b>${v}</b><br>${inr(M[v].total)} · ${pct(s)}`)}"><b>${(s*100).toFixed(0)}%</b></div>`:''}).join('')}</div>
    <div class="legend">${V.map(v=>`<span><span class="sw" style="background:${VCOL[v]}"></span>${v} <span class="num" style="color:var(--muted)">${inr(M[v].total,0)}</span></span>`).join('')}</div>
@@ -780,16 +792,16 @@ function trendCumulative(rows,V,mons){
   const best=order[0];
   const verdict=best?`<p class="sub" style="margin-top:10px">${hi?'Best':'Lowest'} ${label.toLowerCase()} to date: ${vh(best)} at <span class="pill p-good">${fmt(val(last,best))}</span>. The Change column is the move from the first month to the last — green means this vendor's own numbers improved, not that a rival slipped.</p>`:'';
   const warn=thin?`<p class="sub" style="margin-top:6px">Mature counts are the jobs this rate is actually measured on. Where that number is small, treat the line as provisional.</p>`:'';
-  return `<section class="panel"><div class="head"><h3>Cumulative performance</h3>${sel}</div>
+  return `<section class="panel"><div class="head"><h3>Cumulative performance</h3><div class="headr">${sel}${segB('cum')}</div></div>
   <p class="sub">${blurb} Each point covers every job up to that month end, so the line steadies as evidence builds. These are the vendor's own absolute figures — a line moves only when that vendor's work changes, never because another vendor did better or worse.</p>
-  ${leg}${lineChart(ser,mons,{fmt,h:270,yMin0:false})}${tbl}${verdict}${warn}</section>`;
+  ${leg}${lineChart(ser,mons,{fmt,h:270,yMin0:false,id:'cum'})}${tbl}${verdict}${warn}</section>`;
 }
 function vTrend(rows,V){
   const mons=[...new Set(rows.map(r=>r.mon))].sort().filter(Boolean);
   const ser=fn=>V.map(v=>({name:v,col:VCOL[v],vals:mons.map(m=>{const rr=rows.filter(r=>r.vendor===v&&r.mon===m);return rr.length?fn(rr):null}),n:mons.map(m=>rows.filter(r=>r.vendor===v&&r.mon===m).length)}));
   const leg=`<div class="legend">${V.map(v=>`<span><span class="sw" style="background:${VCOL[v]}"></span>${v}</span>`).join('')}</div>`;
   const tbl=(fn,f,sub)=>`<div class="tw"><table><thead><tr><th>Vendor</th>${mons.map(m=>`<th class="n">${MON[m]||m}</th>`).join('')}</tr></thead><tbody>${V.map(v=>`<tr><td>${vh(v)}</td>${mons.map(m=>{const rr=rows.filter(r=>r.vendor===v&&r.mon===m);return `<td class="n">${rr.length?f(fn(rr))+(sub?`<span class="cellsub">${sub(rr)}</span>`:''):'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const P=(t,s,fn,f,o,sub)=>`<section class="panel"><h3>${t}</h3><p class="sub">${s}</p>${leg}${lineChart(ser(fn),mons,{fmt:f,...o})}${tbl(fn,f,sub)}</section>`;
+  const P=(t,s,fn,f,o,sub)=>`<section class="panel"><div class="head"><h3>${t}</h3>${segB(t)}</div><p class="sub">${s}</p>${leg}${lineChart(ser(fn),mons,{fmt:f,...o,id:t})}${tbl(fn,f,sub)}</section>`;
   const avgP=rr=>{const p=rr.filter(paid);return p.length?mean(p.map(r=>r.amt)):null};
   return `<div class="grid">${trendCumulative(rows,V,mons)}</div>
   <div class="grid g2" style="margin-top:14px">

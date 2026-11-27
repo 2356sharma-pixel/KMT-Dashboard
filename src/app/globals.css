@@ -2,62 +2,65 @@
 
 /* Tokens from docs/DESIGN.md (taken from the original Supervisor dashboard). */
 :root {
-  --bg: #e9e9e1;
+  --bg: #eef2f8;
   --card: #ffffff;
-  --card2: #f4f4ee;
-  --fg: #141614;
-  --muted: #676a63;
-  --accent: #5f806b;
-  --accent-text: #4a6b57;
-  --accent-soft: rgba(95, 128, 107, 0.15);
+  --card2: #f2f5fb;
+  --fg: #0d1b3e;
+  --muted: #56627f;
+  --accent: #1b2a5e;
+  --accent-text: #2450c8;
+  --accent-soft: rgba(36,80,200, 0.15);
   --bad: #b34532;
-  --line: rgba(20, 22, 20, 0.07);
-  --ink: #141614;
+  --ok: #36754d;
+  --line: rgba(13,27,62, 0.07);
+  --ink: #0d1b3e;
   --ink-text: #ffffff;
-  --hero1: #6a8d76;
-  --hero2: #46644f;
+  --hero1: #22356f;
+  --hero2: #0a1430;
   --hero-ink: #ffffff;
-  --shadow: 0 1px 2px rgba(20, 25, 20, 0.04), 0 12px 32px rgba(20, 25, 20, 0.06);
+  --shadow: 0 1px 2px rgba(13,27,62, 0.04), 0 12px 32px rgba(13,27,62, 0.06);
   --font: "Inter", "Geist", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Dark: from the system setting unless the page's theme button chose light, or whenever it chose dark. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #080808;
-    --card: #141414;
-    --card2: #1e1e1e;
+    --bg: #0c1018;
+    --card: #141a25;
+    --card2: #1b2331;
     --fg: #f3f3f3;
-    --muted: #8e8e8e;
-    --accent: #b9e17f;
-    --accent-text: #b9e17f;
-    --accent-soft: rgba(185, 225, 127, 0.15);
+    --muted: #a4acbd;
+    --accent: #9fb6e3;
+    --accent-text: #9fb6e3;
+    --accent-soft: rgba(159,182,227, 0.15);
     --bad: #f29a86;
+    --ok: #7fd6a0;
     --line: rgba(255, 255, 255, 0.09);
     --ink: #f3f3f3;
     --ink-text: #0a0a0a;
-    --hero1: #c4e78d;
-    --hero2: #9fcf66;
-    --hero-ink: #10150a;
+    --hero1: #22356f;
+    --hero2: #121d40;
+    --hero-ink: #ffffff;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px rgba(0, 0, 0, 0.5);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #080808;
-  --card: #141414;
-  --card2: #1e1e1e;
+  --bg: #0c1018;
+  --card: #141a25;
+  --card2: #1b2331;
   --fg: #f3f3f3;
-  --muted: #8e8e8e;
-  --accent: #b9e17f;
-  --accent-text: #b9e17f;
-  --accent-soft: rgba(185, 225, 127, 0.15);
+  --muted: #a4acbd;
+  --accent: #9fb6e3;
+  --accent-text: #9fb6e3;
+  --accent-soft: rgba(159,182,227, 0.15);
   --bad: #f29a86;
+  --ok: #7fd6a0;
   --line: rgba(255, 255, 255, 0.09);
   --ink: #f3f3f3;
   --ink-text: #0a0a0a;
-  --hero1: #c4e78d;
-  --hero2: #9fcf66;
-  --hero-ink: #10150a;
+  --hero1: #22356f;
+  --hero2: #121d40;
+  --hero-ink: #ffffff;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px rgba(0, 0, 0, 0.5);
 }
 
@@ -98,29 +101,5 @@ body {
   stroke: #fff;
 }
 .kpis > :nth-child(2) .kpi-n {
-  color: #e4f5e8;
-}
-:root[data-theme="dark"] .kpis > :nth-child(2),
-:root[data-theme="dark"] .kpis > :nth-child(2) .kpi-n {
-  color: #10150a;
-}
-:root[data-theme="dark"] .kpis > :nth-child(2) .kpi-l {
-  color: rgba(16, 21, 10, 0.72);
-}
-:root[data-theme="dark"] .kpis > :nth-child(2) .kpi-ic {
-  background: rgba(16, 21, 10, 0.12);
-  stroke: #10150a;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .kpis > :nth-child(2),
-  :root:not([data-theme="light"]) .kpis > :nth-child(2) .kpi-n {
-    color: #10150a;
-  }
-  :root:not([data-theme="light"]) .kpis > :nth-child(2) .kpi-l {
-    color: rgba(16, 21, 10, 0.72);
-  }
-  :root:not([data-theme="light"]) .kpis > :nth-child(2) .kpi-ic {
-    background: rgba(16, 21, 10, 0.12);
-    stroke: #10150a;
-  }
+  color: #dce6ff;
 }

@@ -35,6 +35,8 @@ export interface PartLifeIndex {
   branches: string[];
   vehicles: Vehicle[];
   parts: PartSummary[];
+  /** Part changes per bill month ("2026-10" → count), all parts; for the Home insights. Missing in indexes from before 2026-11-27. */
+  changesByMonth?: Record<string, number>;
   /** The four agreed cases from km_reading.py, as computed by this import. */
   /** set by the API for the signed-in user: only admins may download the Excel workbook */
   admin?: boolean;

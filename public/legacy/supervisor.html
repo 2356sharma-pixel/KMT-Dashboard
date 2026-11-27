@@ -6,28 +6,28 @@
 <title>Supervisor Performance Dashboard | Gidhani Workshop</title>
 <style id="sagecss">
 :root{
-  --bg:#e9e9e1; --card:#ffffff; --card2:#f4f4ee; --line:rgba(20,22,20,.07); --hair:rgba(20,22,20,.07);
-  --fg:#141614; --muted:#676a63; --dim:#676a64;
-  --accent:#5f806b; --accent-text:#4a6b57; --accent-soft:rgba(95,128,107,.15);
-  --ink:#141614; --ink-text:#ffffff; --dotink:#ffffff;
-  --ok:#36754d; --warn:#8f5f07; --bad:#b34532; --blue:#5f806b; --cyan:#3f6fa8;
-  --sticky:#ffffff; --hero1:#6a8d76; --hero2:#46644f;
-  --shadow:0 1px 2px rgba(20,25,20,.04),0 12px 32px rgba(20,25,20,.06);
+  --bg:#eef2f8; --card:#ffffff; --card2:#f2f5fb; --line:rgba(13,27,62,.07); --hair:rgba(13,27,62,.07);
+  --fg:#0d1b3e; --muted:#56627f; --dim:#56627f;
+  --accent:#1b2a5e; --accent-text:#2450c8; --accent-soft:rgba(36,80,200,.15);
+  --ink:#0d1b3e; --ink-text:#ffffff; --dotink:#ffffff;
+  --ok:#36754d; --warn:#8f5f07; --bad:#b34532; --blue:#1b2a5e; --cyan:#3f6fa8;
+  --sticky:#ffffff; --hero1:#22356f; --hero2:#0a1430;
+  --shadow:0 1px 2px rgba(13,27,62,.04),0 12px 32px rgba(13,27,62,.06);
   --r:24px;
   --font:"Inter","Geist","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 }
 html[data-theme=dark]{
-  --bg:#080808; --card:#141414; --card2:#1e1e1e; --line:rgba(255,255,255,.09); --hair:rgba(255,255,255,.08);
-  --fg:#f3f3f3; --muted:#8e8e8e; --dim:#858585;
-  --accent:#b9e17f; --accent-text:#b9e17f; --accent-soft:rgba(185,225,127,.15);
+  --bg:#0c1018; --card:#141a25; --card2:#1b2331; --line:rgba(255,255,255,.09); --hair:rgba(255,255,255,.08);
+  --fg:#f3f3f3; --muted:#a4acbd; --dim:#a4acbd;
+  --accent:#9fb6e3; --accent-text:#9fb6e3; --accent-soft:rgba(159,182,227,.15);
   --ink:#f3f3f3; --ink-text:#0a0a0a; --dotink:#0a0a0a;
-  --ok:#b9e17f; --warn:#f2c96b; --bad:#f29a86; --blue:#b9e17f; --cyan:#8fd3e8;
-  --sticky:#141414; --hero1:#c4e78d; --hero2:#9fcf66;
+  --ok:#7fd6a0; --warn:#f2c96b; --bad:#f29a86; --blue:#9fb6e3; --cyan:#8fd3e8;
+  --sticky:#141a25; --hero1:#22356f; --hero2:#121d40;
   --shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);
 }
-html[data-theme=dark] .kpis .kpi:nth-child(2){color:#10150a}
-html[data-theme=dark] .kpis .kpi:nth-child(2) .l{color:rgba(16,21,10,.72)}
-html[data-theme=dark] .kpis .kpi:nth-child(2) .l svg{background:rgba(16,21,10,.12);stroke:#10150a}
+html[data-theme=dark] .kpis .kpi:nth-child(2){color:#ffffff}
+html[data-theme=dark] .kpis .kpi:nth-child(2) .l{color:rgba(255,255,255,.82)}
+html[data-theme=dark] .kpis .kpi:nth-child(2) .l svg{background:rgba(255,255,255,.2);stroke:#ffffff}
 html[data-theme=dark] .kpis .kpi:nth-child(2) .n,html[data-theme=dark] .kpis .kpi:nth-child(2) .n.warn{color:#2f4a12}
 html[data-theme=dark] .kpis .kpi:nth-child(2) .n.bad{color:#8a2a18}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -62,6 +62,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .head p{color:var(--muted);font-size:13px;margin-top:3px}
 .pills{display:flex;gap:10px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:13px;color:var(--fg);box-shadow:var(--shadow)}
+/* header facts are plain text; only the dark-mode button stays a pill (unslop review) */
+.badge:not(.themebtn){background:none;border:0;box-shadow:none;padding:10px 4px;color:var(--muted)}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .badge svg{width:17px;height:17px;stroke:var(--accent-text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .badge.themebtn{cursor:pointer;font:inherit;color:var(--fg)}
@@ -83,7 +85,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .kpis .kpi:nth-child(2){background:linear-gradient(135deg,var(--hero1),var(--hero2));border-color:transparent;color:#fff}
 .kpis .kpi:nth-child(2) .l{color:rgba(255,255,255,.82)}
 .kpis .kpi:nth-child(2) .l svg{background:rgba(255,255,255,.2);stroke:#fff}
-.kpis .kpi:nth-child(2) .n,.kpis .kpi:nth-child(2) .n.warn{color:#e4f5e8}
+.kpis .kpi:nth-child(2) .n,.kpis .kpi:nth-child(2) .n.warn{color:#dce6ff}
 .kpis .kpi:nth-child(2) .n.bad{color:#ffd6cc}
 
 .viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px}
@@ -105,6 +107,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tabs button{padding:7px 14px;border-radius:999px;font-size:12.5px;color:var(--muted)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--ink-text);font-weight:500}
 .tabs button:hover{color:var(--fg)}
+.trendctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .tabs button[aria-pressed=true]:hover{color:var(--ink-text)}
 
 /* trend */
@@ -121,7 +124,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sup{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 9px;border-radius:20px;background:var(--card2);border:1px solid transparent;margin-bottom:7px;width:100%;text-align:left}
 .sup:hover{border-color:var(--line)}
 .sup[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
-.sup .dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--dotink);flex:none}
+.sup .dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--fg);background:var(--card2);flex:none}
+/* chart: point at one supervisor's line to bring it forward, the rest step back */
+.ln{transition:opacity .15s ease-out}
+svg:has(.ln:hover) .ln:not(:hover){opacity:.18}
 .sup .t{min-width:0;flex:1}
 .sup .t b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sup .t span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -231,7 +237,7 @@ tr.tot td{font-weight:600;border-top:1px solid var(--muted)}
 .vfilters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .vsel{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border-radius:999px;padding:5px 8px 5px 14px;font-size:12px;color:var(--muted)}
 .vsel select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--fg);font:inherit;font-weight:500;padding:4px 20px 4px 2px;max-width:260px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 10px) 55%,calc(100% - 6px) 55%;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
-.vsel select option{color:#141414;background:#fff}
+.vsel select option{color:#141a25;background:#fff}
 #vehTabs{flex-wrap:nowrap;flex:none;align-self:flex-start}
 
 /* overall ranking */
@@ -242,7 +248,7 @@ tr.tot td{font-weight:600;border-top:1px solid var(--muted)}
 .rk td.rkc{text-align:right}
 .rkbadge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card2);font-weight:600;font-size:13px}
 .rkbadge.r1{background:var(--accent);color:#fff}
-html[data-theme=dark] .rkbadge.r1{color:#10150a}
+html[data-theme=dark] .rkbadge.r1{color:#0a1430}
 .rkbadge.r2,.rkbadge.r3{background:var(--accent-soft);color:var(--accent-text)}
 .rkpill{display:inline-block;min-width:26px;text-align:center;padding:2px 8px;border-radius:999px;font-weight:600;font-size:12px;background:var(--card2)}
 .rk td.rkgood .rkpill{background:rgba(47,154,85,.16);color:var(--ok)}
@@ -307,7 +313,8 @@ html{scroll-padding-top:90px}
     <section class="panel trend" id="trend">
       <div class="phead">
         <div><h2 id="trendTitle">Monthly trend</h2><div class="sub" id="trendSub"></div></div>
-        <div class="tabs" id="metricTabs" role="group" aria-label="Metric"></div>
+        <div class="trendctl"><div class="tabs" id="metricTabs" role="group" aria-label="Metric"></div>
+        <div class="tabs" role="group" aria-label="Chart type"><button type="button" data-cmode="trend" aria-pressed="true">Trend</button><button type="button" data-cmode="pattern" aria-pressed="false">Pattern</button></div></div>
       </div>
       <div class="chart" id="chart"></div>
       <div class="tip" id="tip"></div>
@@ -388,8 +395,8 @@ document.getElementById("checkSub").textContent="How the "+MONTHS.length+" month
 const TARGET_MIN=3*1440;
 const EXCLUDED=["Upendra Singh (Gidhani)"];
 const THEMES={
- light:{colors:["#4f7a5f","#3f6fa8","#d9993a","#c9604d","#7a67b8","#2f9a93","#c4528a","#6b7468","#9aa03a","#a9683f"],grid:"rgba(20,22,20,.08)",axisSel:"#141614",band:"#141614",bandOp:.05,target:"#8f5f07",targetText:"#8f5f07",ptStroke:"#ffffff",low:"rgba(20,22,20,.25)",gaugeBg:"rgba(20,22,20,.08)",gaugeOk:"#5f806b",gaugeBad:"#b34532",gaugeText:"#141614",gaugeMuted:"rgba(20,22,20,.6)",gaugeDim:"rgba(20,22,20,.45)",dotStroke:"#141614",heatBad:"217,87,63",heatNeu:"20,22,20",heatNeuK:.14,heatBadK:.36},
- dark:{colors:["#b9e17f","#f3e7c9","#8fd3e8","#f29a86","#c7b3f0","#7fe3c5","#f2c96b","#f0a9cb","#6fc7c2","#f5b98a"],grid:"rgba(255,255,255,.09)",axisSel:"#ffffff",band:"#ffffff",bandOp:.06,target:"#f2c96b",targetText:"#f2c96b",ptStroke:"#141414",low:"rgba(255,255,255,.3)",gaugeBg:"rgba(255,255,255,.1)",gaugeOk:"#b9e17f",gaugeBad:"#f29a86",gaugeText:"#f3f3f3",gaugeMuted:"rgba(243,243,243,.65)",gaugeDim:"rgba(243,243,243,.45)",dotStroke:"#ffffff",heatBad:"242,154,134",heatNeu:"255,255,255",heatNeuK:.18,heatBadK:.4}
+ light:{colors:["#2450c8","#3f6fa8","#d9993a","#c9604d","#7a67b8","#2f9a93","#c4528a","#6b7468","#9aa03a","#a9683f"],grid:"rgba(13,27,62,.08)",axisSel:"#0d1b3e",band:"#0d1b3e",bandOp:.05,target:"#8f5f07",targetText:"#8f5f07",ptStroke:"#ffffff",low:"rgba(13,27,62,.25)",gaugeBg:"rgba(13,27,62,.08)",gaugeOk:"#1b2a5e",gaugeBad:"#b34532",gaugeText:"#0d1b3e",gaugeMuted:"rgba(13,27,62,.6)",gaugeDim:"rgba(13,27,62,.45)",dotStroke:"#0d1b3e",heatBad:"217,87,63",heatNeu:"20,22,20",heatNeuK:.14,heatBadK:.36},
+ dark:{colors:["#9fb6e3","#f3e7c9","#8fd3e8","#f29a86","#c7b3f0","#7fe3c5","#f2c96b","#f0a9cb","#6fc7c2","#f5b98a"],grid:"rgba(255,255,255,.09)",axisSel:"#ffffff",band:"#ffffff",bandOp:.06,target:"#f2c96b",targetText:"#f2c96b",ptStroke:"#141a25",low:"rgba(255,255,255,.3)",gaugeBg:"rgba(255,255,255,.1)",gaugeOk:"#9fb6e3",gaugeBad:"#f29a86",gaugeText:"#f3f3f3",gaugeMuted:"rgba(243,243,243,.65)",gaugeDim:"rgba(243,243,243,.45)",dotStroke:"#ffffff",heatBad:"242,154,134",heatNeu:"255,255,255",heatNeuK:.18,heatBadK:.4}
 };
 function TH(){return THEMES[state.theme]}
 const METRICS={
@@ -401,7 +408,7 @@ const METRICS={
   red:{label:"Red jobs",get:r=>r.red,fmt:v=>String(v),axis:v=>String(v),worse:"high"},
   bd:{label:"Breakdown",get:r=>r.bd,fmt:v=>String(v),axis:v=>String(v),worse:"none"}
 };
-const state={rkOn:new Set(["tat","cost","orm","red","pct"]),mset:new Set(),vmodel:"ALL",vyear:"ALL",theme:"light",period:"ALL",metric:"tat",focus:null,shown:null,veh:"year",vsort:"worst",mode:null,vmetric:"pct",vsortc:"n"};
+const state={chart:"trend",rkOn:new Set(["tat","cost","orm","red","pct"]),mset:new Set(),vmodel:"ALL",vyear:"ALL",theme:"light",period:"ALL",metric:"tat",focus:null,shown:null,veh:"year",vsort:"worst",mode:null,vmetric:"pct",vsortc:"n"};
 
 /* helpers */
 function el(tag,attrs,kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==="class")e.className=attrs[k];else if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(c=>e.appendChild(typeof c==="string"?document.createTextNode(c):c));return e}
@@ -578,24 +585,35 @@ function renderTrend(){
   if(M.target)mx=Math.max(mx,M.target);
   let top=niceMax(mx*1.05),nt=4;if(state.metric==="pct")top=Math.max(10,Math.ceil(mx/10)*10);if(state.metric==="tat"){nt=Math.max(2,Math.ceil(mx/1440+0.15));top=nt*1440}
   const s=svg("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":M.label+" by month"});
-  const x=i=>L+iw*(i/(MONTHS.length-1)),y=v=>Tp+ih*(1-v/top);
+  // Trend = one line per supervisor; Pattern = bars side by side in each month (user's choice)
+  const bars=state.chart==="pattern",slot=iw/MONTHS.length;
+  const x=i=>bars?L+slot*(i+0.5):L+iw*(i/(MONTHS.length-1)),y=v=>Tp+ih*(1-v/top);
+  const at=sx=>Math.max(0,Math.min(MONTHS.length-1,bars?Math.floor((sx-L)/slot):Math.round((sx-L)/(iw/(MONTHS.length-1)))));
   const ax=svg("g",{class:"axis"});
   for(let i=0;i<=nt;i++){const v=top*i/nt,yy=y(v);ax.appendChild(svg("line",{x1:L,x2:W-R,y1:yy,y2:yy,stroke:TH().grid,"stroke-width":1}));const t=svg("text",{x:L-8,y:yy+4,"text-anchor":"end"});t.textContent=M.axis(v);ax.appendChild(t)}
   MONTHS.forEach((m,i)=>{const t=svg("text",{x:x(i),y:H-9,"text-anchor":"middle"});t.textContent=m;if(isMonthSel(m))t.setAttribute("style","fill:"+TH().axisSel+";font-weight:600");ax.appendChild(t)});
   s.appendChild(ax);
-  MONTHS.forEach((m,i)=>{if(!isMonthSel(m))return;const hw=iw/(MONTHS.length-1)/2,x0=Math.max(L,x(i)-hw),x1=Math.min(W-R,x(i)+hw);s.appendChild(svg("rect",{x:x0,y:Tp,width:x1-x0,height:ih,fill:TH().band,"fill-opacity":TH().bandOp,rx:6}))});
+  MONTHS.forEach((m,i)=>{if(!isMonthSel(m))return;const hw=bars?slot/2:iw/(MONTHS.length-1)/2,x0=Math.max(L,x(i)-hw),x1=Math.min(W-R,x(i)+hw);s.appendChild(svg("rect",{x:x0,y:Tp,width:x1-x0,height:ih,fill:TH().band,"fill-opacity":TH().bandOp,rx:6}))});
   if(M.target){const yy=y(M.target);s.appendChild(svg("line",{x1:L,x2:W-R,y1:yy,y2:yy,stroke:TH().target,"stroke-width":1.4,"stroke-dasharray":"5 5"}));const t=svg("text",{x:W-R-2,y:yy-6,"text-anchor":"end",fill:TH().targetText,"font-size":11});t.textContent="3-day standard";s.appendChild(t)}
-  list.forEach(n=>{
+  if(bars){
+    const bw=Math.max(1.5,slot*0.8/Math.max(list.length,1));
+    list.forEach((n,k)=>MONTHS.forEach((m,i)=>{const r=DATA.monthly[n]&&DATA.monthly[n][m];if(!r)return;const v=M.get(r),bx=x(i)-slot*0.4+k*bw;
+      s.appendChild(svg("rect",{x:bx.toFixed(1),y:y(v).toFixed(1),width:Math.max(1,bw-1).toFixed(1),height:Math.max(0,y(0)-y(v)).toFixed(1),fill:colorOf[n],rx:1.5}))}));
+  }
+  if(!bars)list.forEach(n=>{
     let d="",pen=false;const pts=[];
     MONTHS.forEach((m,i)=>{const r=DATA.monthly[n]&&DATA.monthly[n][m];if(r){const px=x(i),py=y(M.get(r));d+=(pen?"L":"M")+px.toFixed(1)+" "+py.toFixed(1);pen=true;pts.push([px,py])}else pen=false});
-    s.appendChild(svg("path",{d,fill:"none",stroke:colorOf[n],"stroke-width":2.2,"stroke-linejoin":"round","stroke-linecap":"round"}));
-    pts.forEach(p=>s.appendChild(svg("circle",{cx:p[0],cy:p[1],r:3,fill:colorOf[n],stroke:TH().ptStroke,"stroke-width":1.5})));
+    const g=svg("g",{class:"ln"});
+    g.appendChild(svg("path",{d,fill:"none",stroke:"transparent","stroke-width":14,"pointer-events":"stroke"}));
+    g.appendChild(svg("path",{d,fill:"none",stroke:colorOf[n],"stroke-width":2.2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    pts.forEach(p=>g.appendChild(svg("circle",{cx:p[0],cy:p[1],r:3,fill:colorOf[n],stroke:TH().ptStroke,"stroke-width":1.5})));
+    s.appendChild(g);
   });
   const ov=svg("rect",{x:L,y:Tp,width:iw,height:ih,fill:"transparent"});
   const tip=document.getElementById("tip"),panel=document.getElementById("trend");
   function move(ev){
     const bb=s.getBoundingClientRect(),sx=(ev.clientX-bb.left)*(W/bb.width);
-    let i=Math.round((sx-L)/(iw/(MONTHS.length-1)));i=Math.max(0,Math.min(MONTHS.length-1,i));
+    const i=at(sx);
     const m=MONTHS[i];tip.textContent="";tip.appendChild(el("b",{text:m+" "+YEAR}));
     const rows=list.map(n=>({n,r:DATA.monthly[n]&&DATA.monthly[n][m]})).filter(o=>o.r).sort((a,b)=>M.get(b.r)-M.get(a.r));
     if(!rows.length)tip.appendChild(el("div",{text:"No data"}));
@@ -607,10 +625,11 @@ function renderTrend(){
     tip.style.left=Math.max(8,lx)+"px";tip.style.top=Math.max(8,ly)+"px";
   }
   ov.addEventListener("mousemove",move);ov.addEventListener("mouseleave",()=>tip.style.display="none");
-  ov.addEventListener("click",ev=>{const bb=s.getBoundingClientRect(),sx=(ev.clientX-bb.left)*(W/bb.width);let i=Math.round((sx-L)/(iw/(MONTHS.length-1)));i=Math.max(0,Math.min(MONTHS.length-1,i));setPeriod(MONTHS[i])});
+  ov.addEventListener("click",ev=>{const bb=s.getBoundingClientRect(),sx=(ev.clientX-bb.left)*(W/bb.width);setPeriod(MONTHS[at(sx)])});
   s.appendChild(ov);host.appendChild(s);
 }
 
+document.querySelectorAll("[data-cmode]").forEach(b=>b.addEventListener("click",()=>{state.chart=b.dataset.cmode;document.querySelectorAll("[data-cmode]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderTrend()}));
 /* tabs */
 function renderTabs(){
   const box=document.getElementById("metricTabs");box.textContent="";
@@ -626,7 +645,7 @@ function renderSupList(){
     const r=rowOf(n,state.period);
     const wrap=el("div",{style:"display:flex;align-items:center;gap:8px"});
     const b=el("button",{type:"button",class:"sup","aria-pressed":String(state.shown.size===1&&state.shown.has(n)),style:"flex:1;min-width:0;margin-bottom:0"});
-    const dot=el("div",{class:"dot",text:initials(n)});dot.style.background=colorOf[n];b.appendChild(dot);
+    const dot=el("div",{class:"dot",text:initials(n)});dot.style.boxShadow="inset 0 0 0 2.5px "+colorOf[n];b.appendChild(dot);
     const t=el("div",{class:"t"});const nm=el("b");nm.appendChild(document.createTextNode(pretty(n)));const tg=tagFor(n,r);if(tg)nm.appendChild(el("span",{class:"tag "+tg.c,text:tg.t}));t.appendChild(nm);
     t.appendChild(el("span",{text:r?(r.jobs+" jobsheets · "+r.tat_text.replace(/ Days /,"d ").replace(/ : /,"h ")+"m · "+r.pct.toFixed(2)+"%"):"No jobsheets in "+pLabel(state.period)}));
     b.appendChild(t);

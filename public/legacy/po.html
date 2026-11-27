@@ -4,16 +4,16 @@
 <title>PO Dashboard</title>
 <style>
 :root{
-  --bg:#e9e9e1;--card:#ffffff;--card2:#f4f4ee;--ink:#141614;--mut:#676a63;--line:rgba(20,22,20,.08);
-  --accent:#5f806b;--accent-text:#4a6b57;--sel:rgba(95,128,107,.15);--ink-text:#ffffff;
-  --good:#3f7a52;--good-bg:rgba(95,128,107,.15);--bad:#b34532;--bad-bg:rgba(179,69,50,.12);
+  --bg:#eef2f8;--card:#ffffff;--card2:#f2f5fb;--ink:#0d1b3e;--mut:#56627f;--line:rgba(13,27,62,.08);
+  --accent:#1b2a5e;--accent-text:#2450c8;--sel:rgba(36,80,200,.15);--ink-text:#ffffff;
+  --good:#3f7a52;--good-bg:rgba(36,80,200,.15);--bad:#b34532;--bad-bg:rgba(179,69,50,.12);
   --warn:#9c6a00;--warn-bg:rgba(240,170,20,.18);--high:#b3561f;--high-bg:rgba(237,125,49,.16);
-  --hero1:#6a8d76;--hero2:#46644f;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);
-  --shadow:0 1px 2px rgba(20,25,20,.04),0 12px 32px rgba(20,25,20,.06);
+  --hero1:#22356f;--hero2:#0a1430;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);
+  --shadow:0 1px 2px rgba(13,27,62,.04),0 12px 32px rgba(13,27,62,.06);
   --font:"Inter","Geist","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080808;--card:#141414;--card2:#1e1e1e;--ink:#f3f3f3;--mut:#8e8e8e;--line:rgba(255,255,255,.09);--accent:#b9e17f;--accent-text:#b9e17f;--sel:rgba(185,225,127,.15);--ink-text:#0a0a0a;--good:#b9e17f;--good-bg:rgba(185,225,127,.15);--bad:#f29a86;--bad-bg:rgba(242,154,134,.16);--warn:#f2c14e;--warn-bg:rgba(242,193,78,.16);--high:#f5a35c;--high-bg:rgba(245,163,92,.16);--hero1:#c4e78d;--hero2:#9fcf66;--hero-ink:#10150a;--hero-sub:rgba(16,21,10,.72);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#080808;--card:#141414;--card2:#1e1e1e;--ink:#f3f3f3;--mut:#8e8e8e;--line:rgba(255,255,255,.09);--accent:#b9e17f;--accent-text:#b9e17f;--sel:rgba(185,225,127,.15);--ink-text:#0a0a0a;--good:#b9e17f;--good-bg:rgba(185,225,127,.15);--bad:#f29a86;--bad-bg:rgba(242,154,134,.16);--warn:#f2c14e;--warn-bg:rgba(242,193,78,.16);--high:#f5a35c;--high-bg:rgba(245,163,92,.16);--hero1:#c4e78d;--hero2:#9fcf66;--hero-ink:#10150a;--hero-sub:rgba(16,21,10,.72);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1018;--card:#141a25;--card2:#1b2331;--ink:#f3f3f3;--mut:#a4acbd;--line:rgba(255,255,255,.09);--accent:#9fb6e3;--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--ink-text:#0a0a0a;--good:#9fb6e3;--good-bg:rgba(159,182,227,.15);--bad:#f29a86;--bad-bg:rgba(242,154,134,.16);--warn:#f2c14e;--warn-bg:rgba(242,193,78,.16);--high:#f5a35c;--high-bg:rgba(245,163,92,.16);--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1018;--card:#141a25;--card2:#1b2331;--ink:#f3f3f3;--mut:#a4acbd;--line:rgba(255,255,255,.09);--accent:#9fb6e3;--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--ink-text:#0a0a0a;--good:#9fb6e3;--good-bg:rgba(159,182,227,.15);--bad:#f29a86;--bad-bg:rgba(242,154,134,.16);--warn:#f2c14e;--warn-bg:rgba(242,193,78,.16);--high:#f5a35c;--high-bg:rgba(245,163,92,.16);--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:90px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);font-variant-numeric:tabular-nums}
@@ -41,6 +41,8 @@ button,input{font:inherit;color:inherit}
 .top p{margin:3px 0 0;color:var(--mut);font-size:13px;max-width:90ch}
 .pills{display:flex;gap:10px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:13px;box-shadow:var(--shadow);white-space:nowrap}
+/* header facts are plain text; only the dark-mode button stays a pill (unslop review) */
+.badge:not(.themebtn){background:none;border:0;box-shadow:none;padding:10px 4px;color:var(--muted)}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .badge.themebtn{cursor:pointer}
 .pages{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}

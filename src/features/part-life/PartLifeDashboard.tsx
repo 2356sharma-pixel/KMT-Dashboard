@@ -157,11 +157,11 @@ export function PartLifeDashboard() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <span className={BADGE}>
+            <span className="inline-flex items-center gap-2 px-1 py-2.5 text-[13px] text-muted">
               <i className="size-2 rounded-full bg-accent" aria-hidden="true" />
               {fmtDay(dayOf(index.from))} – {fmtDay(dayOf(index.to))}
             </span>
-            <span className={BADGE}>
+            <span className="inline-flex items-center gap-2 px-1 py-2.5 text-[13px] text-muted">
               Data updated {new Date(index.updatedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}
             </span>
             <button type="button" onClick={toggle} aria-label="Switch between light and dark mode" className={`${BADGE} cursor-pointer hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent`}>
@@ -378,7 +378,7 @@ function VehicleLedger({ veh, name, s, index, onClose }: { veh: number; name: st
   const avgCpkm = after.length ? after.reduce((a, b) => a + b, 0) / after.length : null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section role="dialog" aria-modal="true" aria-labelledby="ledger-title" className="w-full max-w-5xl rounded-3xl bg-card p-4 shadow-[0_12px_32px_rgba(20,25,20,.25)] sm:p-6">
+      <section role="dialog" aria-modal="true" aria-labelledby="ledger-title" className="w-full max-w-5xl rounded-3xl bg-card p-4 shadow-[0_12px_32px_rgba(13,27,62,.25)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 id="ledger-title" className="text-lg font-semibold">{info.no} · {info.model || "–"} · {info.year || "–"}</h2>

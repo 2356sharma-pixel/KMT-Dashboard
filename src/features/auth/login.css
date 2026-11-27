@@ -3,7 +3,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, #142019 0%, #0a0f0c 55%, #060807 100%);
+  background: radial-gradient(circle at 50% 50%, #16224a 0%, #0a1430 55%, #060b1c 100%);
   color: #f3f3f3;
   font-family: var(--font);
 }
@@ -29,7 +29,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #b9e17f;
+  background: #8fb0ff;
 }
 @keyframes word {
   0% { opacity: 0; filter: blur(8px); transform: translateY(8px); }
@@ -72,8 +72,8 @@
 .lg-ring { transform-box: view-box; transform-origin: 50% 50%; animation: spin linear infinite; }
 .lg-ring:nth-child(even) { animation-direction: reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.lg-big { font-family: "Bahnschrift", "Arial Narrow", var(--font); font-weight: 700; fill: #b9e17f; letter-spacing: 2px; }
-.lg-dim { font-family: "Bahnschrift", "Arial Narrow", var(--font); font-weight: 700; fill: #8fa694; letter-spacing: 1px; }
+.lg-big { font-family: "Bahnschrift", "Arial Narrow", var(--font); font-weight: 700; fill: #8fb0ff; letter-spacing: 2px; }
+.lg-dim { font-family: "Bahnschrift", "Arial Narrow", var(--font); font-weight: 700; fill: #8f9cc0; letter-spacing: 1px; }
 
 /* centre button: stays in the middle while the rings tilt (it is outside the stage) */
 .lg-centre {
@@ -89,17 +89,17 @@
   aspect-ratio: 1;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg, #c4e78d, #8fc25a);
-  color: #10150a;
+  background: linear-gradient(135deg, #a9c3ff, #6f93f5);
+  color: #0a1430;
   font: 600 16px var(--font);
   cursor: pointer;
-  box-shadow: 0 0 0 14px rgba(185, 225, 127, 0.1), 0 18px 50px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 14px rgba(143,176,255, 0.1), 0 18px 50px rgba(0, 0, 0, 0.45);
   opacity: 0;
   transform: scale(0.6);
   transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 400ms ease-out, box-shadow 220ms ease-out;
 }
 .lg-on .lg-login { opacity: 1; transform: scale(1); transition-delay: 0s, 350ms, 0s; }
-.lg-on .lg-login:hover { transform: scale(1.08); box-shadow: 0 0 0 22px rgba(185, 225, 127, 0.14), 0 22px 60px rgba(0, 0, 0, 0.5); }
+.lg-on .lg-login:hover { transform: scale(1.08); box-shadow: 0 0 0 22px rgba(143,176,255, 0.14), 0 22px 60px rgba(0, 0, 0, 0.5); }
 .lg-on .lg-login:active { transform: scale(0.97); }
 .lg-login:focus-visible { outline: 3px solid #f3f3f3; outline-offset: 6px; }
 .lg-leaving .lg-login { opacity: 0; transform: scale(1.5); transition: transform 500ms cubic-bezier(0.7, 0, 0.84, 0), opacity 450ms ease-in; }
@@ -116,7 +116,7 @@
 .lg-card {
   width: min(380px, 100%);
   background: #ffffff;
-  color: #141614;
+  color: #0d1b3e;
   border-radius: 22px;
   padding: 22px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);

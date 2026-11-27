@@ -173,7 +173,7 @@ function SignInCard({ onBack }: { onBack: () => void }) {
     }
   }
 
-  const input = "h-11 w-full rounded-xl border border-[rgba(20,22,20,0.1)] bg-[#f4f4ee] px-3.5 text-[14px] text-[#141614] outline-none focus:border-[#5f806b] focus:bg-white focus:ring-2 focus:ring-[rgba(95,128,107,0.25)]";
+  const input = "h-11 w-full rounded-xl border border-[rgba(13,27,62,0.1)] bg-[#f2f5fb] px-3.5 text-[14px] text-[#0d1b3e] outline-none focus:border-[#1b2a5e] focus:bg-white focus:ring-2 focus:ring-[rgba(36,80,200,0.25)]";
   return (
     <form className="lg-card" onSubmit={submit} onKeyDown={(e) => {
         // Escape goes back to the intro only when nothing is typed yet, so it never throws away what was entered
@@ -181,7 +181,7 @@ function SignInCard({ onBack }: { onBack: () => void }) {
         if (e.key === "Escape" && !f.username.value && !f.password.value) onBack();
       }} aria-labelledby="signin-title">
       <div className="flex items-center gap-3">
-        <span className="grid size-10 place-items-center rounded-xl bg-[#5f806b] text-white" aria-hidden="true">
+        <span className="grid size-10 place-items-center rounded-xl bg-[#1b2a5e] text-white" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="size-[20px] [fill:none] [stroke:currentColor] [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round]">
             <path d="M3 16V8h11v8M14 11h4l3 3v2h-7" />
             <circle cx="7" cy="17" r="2" />
@@ -190,7 +190,7 @@ function SignInCard({ onBack }: { onBack: () => void }) {
         </span>
         <div>
           <h1 id="signin-title" className="text-[18px] font-semibold leading-tight">Sign in</h1>
-          <p className="text-[12.5px] text-[#676a63]">KM Trans Fleet Dashboard</p>
+          <p className="text-[12.5px] text-[#56627f]">KM Trans Fleet Dashboard</p>
         </div>
       </div>
 
@@ -200,12 +200,12 @@ function SignInCard({ onBack }: { onBack: () => void }) {
         </p>
       )}
 
-      <label className="mt-4 block text-[12.5px] text-[#676a63]" htmlFor="username">
+      <label className="mt-4 block text-[12.5px] text-[#56627f]" htmlFor="username">
         Username
       </label>
       <input id="username" name="username" autoComplete="username" required autoFocus className={`mt-1.5 ${input}`} />
 
-      <label className="mt-3.5 block text-[12.5px] text-[#676a63]" htmlFor="password">
+      <label className="mt-3.5 block text-[12.5px] text-[#56627f]" htmlFor="password">
         Password
       </label>
       <div className="relative mt-1.5">
@@ -215,27 +215,27 @@ function SignInCard({ onBack }: { onBack: () => void }) {
           onClick={() => setShow((v) => !v)}
           aria-pressed={show}
           aria-label={show ? "Hide password" : "Show password"}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#4a6b57] hover:bg-[rgba(95,128,107,0.12)]"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#2450c8] hover:bg-[rgba(36,80,200,0.12)]"
         >
           {show ? "Hide" : "Show"}
         </button>
       </div>
 
       <label className="mt-3.5 flex cursor-pointer items-center gap-2 text-[13px]">
-        <input type="checkbox" name="remember" className="size-4 accent-[#5f806b]" />
+        <input type="checkbox" name="remember" className="size-4 accent-[#1b2a5e]" />
         Keep me signed in
       </label>
 
       <button
         type="submit"
         disabled={busy}
-        className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#141614] text-[14px] font-semibold text-white hover:bg-[#2a2d29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f806b] disabled:opacity-60"
+        className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0d1b3e] text-[14px] font-semibold text-white hover:bg-[#22356f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a5e] disabled:opacity-60"
       >
         {busy ? "Signing in…" : "Sign in ↗"}
       </button>
 
-      <p className="mt-4 text-center text-[12px] text-[#676a63]">Repair Store Gidhani · authorised staff only</p>
-      <button type="button" onClick={onBack} className="mx-auto mt-1 block rounded-md px-2 py-1 text-[12.5px] text-[#4a6b57] underline underline-offset-2 hover:text-[#141614]">
+      <p className="mt-4 text-center text-[12px] text-[#56627f]">Repair Store Gidhani · authorised staff only</p>
+      <button type="button" onClick={onBack} className="mx-auto mt-1 block rounded-md px-2 py-1 text-[12.5px] text-[#2450c8] underline underline-offset-2 hover:text-[#0d1b3e]">
         ← Back to intro
       </button>
     </form>

@@ -89,7 +89,7 @@ export function MultiSelect({
         <span aria-hidden>▾</span>
       </button>
       {open && (
-        <div className="absolute left-0 z-30 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-2 shadow-[0_12px_32px_rgba(20,25,20,.18)]">
+        <div className="absolute left-0 z-30 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-2 shadow-[0_12px_32px_rgba(13,27,62,.18)]">
           <div className="flex items-center gap-2">
             <input
               autoFocus
