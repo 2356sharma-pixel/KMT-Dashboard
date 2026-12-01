@@ -1,0 +1,25 @@
+# What `npm run deploy` must NOT send to Vercel (ADR-043). Unlike .gitignore, data/ IS sent: it is the site's content.
+# secrets: set AUTH_SECRET and KMT_USERS in Vercel's environment variables instead
+.env
+.env.*
+data/users.json
+data/update-history.json
+# built here or rebuilt there
+node_modules
+.next
+# not part of the site
+tests
+test-results
+playwright-report
+coverage
+docs
+scripts
+site
+.claude
+ref.mp4
+truck.mp4
+t.html
+v.html
+*.xlsx
+*.xls
+*.csv

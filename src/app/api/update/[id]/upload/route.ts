@@ -1,10 +1,11 @@
 import type { NextRequest } from "next/server";
-import { currentAdmin, sameOrigin } from "@/lib/admin";
+import { currentAdmin, READ_ONLY, READ_ONLY_MSG, sameOrigin } from "@/lib/admin";
 import { SOURCES } from "@/features/update/sources";
 import { addHistory, saveUpload, UserError } from "@/services/updateService";
 
 /** Puts an uploaded .xlsx into the dashboard's folder (form fields: file, replace = file being replaced). Admins only. */
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/update/[id]/upload">) {
+  if (READ_ONLY) return Response.json({ error: READ_ONLY_MSG }, { status: 403 });
   const admin = await currentAdmin();
   if (!admin || !sameOrigin(req)) return Response.json({ error: "Only an admin can update data." }, { status: 403 });
   const { id } = await ctx.params;

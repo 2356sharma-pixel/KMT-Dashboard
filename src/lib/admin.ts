@@ -8,6 +8,10 @@ export async function currentAdmin() {
   return isAdmin((await loadUsers()).find((u) => u.username === name)) ? name : null;
 }
 
+/** The Vercel copy is a read-only snapshot published from the office PC (ADR-043): no uploads or imports there. */
+export const READ_ONLY = !!process.env.VERCEL;
+export const READ_ONLY_MSG = "This online copy is read-only. Data is updated on the office PC and published from there.";
+
 /** Changes must come from this site's own pages (the session cookie is also SameSite=Lax). */
 // Compared with the Host the browser used: req.url carries the server's own address (localhost), so a page opened as
 // http://<pc-name>:3000 or http://<pc-ip>:3000 from another office PC was refused. A cross-site page cannot fake Host.

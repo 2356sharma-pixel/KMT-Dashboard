@@ -10,6 +10,7 @@ test-results/
 .env
 .env.local
 .env.*.local
+.claude/settings.local.json
 
 # company data must never be committed
 *.xlsx
@@ -21,8 +22,11 @@ test-results/
 Thumbs.db
 *.log
 
-# local data store (ADR-009)
-data/
+# data/ is committed: it is the site's content and Vercel builds from this repo (ADR-043). Kept out, as secret:
+# the accounts file (password hashes; Vercel gets it as the KMT_USERS environment variable) and who-updated-what.
+data/users.json
+data/update-history.json
+data/**/*.tmp
 
 # next.js / typescript
 .pnp

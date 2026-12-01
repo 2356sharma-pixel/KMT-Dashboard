@@ -1,0 +1,7 @@
+{"version":"0.0.1","configurations":[
+{"name":"dashboard","runtimeExecutable":"npm","runtimeArgs":["run","dev"],"port":3000},
+{"name":"website","runtimeExecutable":"python","runtimeArgs":["-m","http.server","8766","-d","C:\\Users\\NEW\\Desktop\\KMT Website"],"port":8766},
+{"name":"landing-preview","runtimeExecutable":"python","runtimeArgs":["-m","http.server","8769","-d","C:\\Users\\NEW\\AppData\\Local\\Temp\\claude\\9146f292091c006d\\53c5836c-87fe-4439-b31a-b8ca69f30d6f\\scratchpad\\road\\site"],"port":8769},
+{"name":"insights-preview","runtimeExecutable":"python","runtimeArgs":["-m","http.server","8768","-d","C:\\Users\\NEW\\AppData\\Local\\Temp\\claude\\9146f292091c006d\\53c5836c-87fe-4439-b31a-b8ca69f30d6f\\scratchpad\\insights"],"port":8768},
+{"name":"overview-preview","runtimeExecutable":"python","runtimeArgs":["-m","http.server","8767","-d","C:\\Users\\NEW\\AppData\\Local\\Temp\\claude\\9146f292091c006d\\53c5836c-87fe-4439-b31a-b8ca69f30d6f\\scratchpad\\preview"],"port":8767}
+]}

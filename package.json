@@ -17,7 +17,8 @@
     "import:ancillary": "tsx scripts/import-ancillary.ts",
     "import:part-awaiting": "tsx scripts/import-part-awaiting.ts && npm run --silent import:po",
     "import:po": "node --max-old-space-size=4096 --import tsx scripts/import-po.ts",
-    "user:add": "tsx scripts/user-add.ts"
+    "user:add": "tsx scripts/user-add.ts",
+    "deploy": "vercel deploy --prod"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

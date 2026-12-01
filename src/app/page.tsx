@@ -12,7 +12,7 @@ import { LoginIntro } from "@/features/landing/LoginIntro";
 import { StackMotion } from "@/features/landing/StackMotion";
 import { redirect } from "next/navigation";
 import { ScrollToHash } from "@/components/ScrollToHash";
-import { currentAdmin } from "@/lib/admin";
+import { currentAdmin, READ_ONLY } from "@/lib/admin";
 import { currentUser } from "@/lib/auth";
 import { loadAncillaryData } from "@/services/ancillaryStore";
 import { loadHoldData } from "@/services/partAwaitingStore";
@@ -436,7 +436,7 @@ async function Overview() {
         {boards.map((b) => (
           <Card key={b.href} b={b} />
         ))}
-        {admin && (
+        {admin && !READ_ONLY && (
           <Link
             href="/update"
             className="group flex flex-col justify-between gap-4 rounded-3xl border border-dashed border-accent bg-accent-soft p-4 hover:bg-card focus-visible:outline-2 focus-visible:outline-accent"

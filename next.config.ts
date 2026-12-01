@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false, // do not announce the framework
+  // Vercel: ship the imported data with the server code (the stores read it with fs at request time, which tracing cannot see).
+  // Part Life's 2,300 part files only go to the routes that read them.
+  outputFileTracingIncludes: {
+    "/**": ["./data/*.json", "./data/part-life/index.json"],
+    "/api/part-life/**": ["./data/part-life/parts/**"],
+  },
   // the sign-in check buffers request bodies; Excel uploads go up to ~75 MB (Part Life reports)
   experimental: { proxyClientMaxBodySize: "110mb" },
   // the dashboards in public/legacy load inside a frame; never let the browser reuse an old copy after an update

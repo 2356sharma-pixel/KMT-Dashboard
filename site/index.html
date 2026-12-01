@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K M Trans Logistics</title>
+<meta name="description" content="Full-truckload, part-load, cold-chain and warehousing — tracked every mile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+/* white + container-blue theme: navy opening act, white brand page */
+:root{
+  --navy:#1b2a5e; --deep:#0a1430;
+  --bg:#ffffff; --bg2:#f2f5fb; --line:#dde3ef; --text:#0d1b3e; --muted:#56627f;
+  --accent:#2450c8; --btn:var(--navy); --btn-text:#fff; --btn-line:#b9c3da;
+}
+.dark{
+  --bg:var(--deep); --bg2:#101c3e; --line:rgba(255,255,255,.14); --text:#fff; --muted:#aab7d8;
+  --accent:#8fb0ff; --btn:#fff; --btn-text:var(--navy); --btn-line:rgba(255,255,255,.35);
+  background:var(--bg); color:var(--text);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+em{font-style:normal;color:var(--accent)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+h1,h2{font-weight:700;letter-spacing:-.035em;line-height:1.02}
+h1{font-size:clamp(38px,6.2vw,84px)}
+h2{font-size:clamp(32px,4.8vw,60px)}
+.lead{font-size:clamp(16px,1.5vw,19px);color:var(--muted);line-height:1.6;max-width:560px}
+.btn{display:inline-block;background:var(--btn);color:var(--btn-text);font-weight:700;font-size:14px;padding:11px 20px;border-radius:999px;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--btn-line)}
+
+/* ---------- nav ---------- */
+nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;
+  padding:14px 24px;background:rgba(255,255,255,.88);color:#0d1b3e;backdrop-filter:blur(14px);border-bottom:1px solid #dde3ef;
+  transform:translateY(-100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+nav.on{transform:none}
+.logo{font-weight:800;letter-spacing:.18em;font-size:15px}
+.logo span{color:#2450c8}
+nav ul{display:flex;gap:28px;list-style:none;font-size:14px;color:#56627f}
+nav ul a:hover{color:#0d1b3e}
+nav .btn{background:#1b2a5e;color:#fff}
+
+/* ---------- 1. hero: truck stays, page scrolls under it ---------- */
+.hero{min-height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:9vh 24px 7vh;text-align:center;
+  background:radial-gradient(ellipse 60% 45% at 50% 58%,rgba(54,92,200,.35),transparent 70%),var(--bg)}
+.eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  border:1px solid rgba(143,176,255,.4);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+.ghostword{position:absolute;top:27%;left:50%;transform:translateX(-50%);font-weight:800;font-size:min(22vw,280px);
+  letter-spacing:-.04em;color:#17244a;white-space:nowrap;line-height:1;user-select:none;pointer-events:none}
+.hero h1,.hero .eyebrow{position:relative}
+#spot{width:min(1260px,100vw);aspect-ratio:1280/598;position:relative;margin:-4vh 0} /* the video frame the floating truck starts in */
+.track{position:relative;display:flex;gap:8px;width:100%;max-width:640px;background:rgba(255,255,255,.07);border:1px solid var(--line);
+  border-radius:18px;padding:8px;backdrop-filter:blur(10px)}
+.track label{flex:1;display:flex;flex-direction:column;text-align:left;padding:6px 12px}
+.track small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.track input{background:none;border:0;color:var(--text);font:500 15px "Inter Tight",sans-serif;outline:none;padding-top:3px}
+.track input::placeholder{color:#8794b5}
+
+/* the floating truck (above everything except nav) */
+#ft,#ftg{position:fixed;left:0;top:0;z-index:30;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
+#ftg{mix-blend-mode:lighten}
+
+/* ---------- 2. about + 3. video card ---------- */
+.about{padding:16vh 0 10vh}
+.about .row{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:end}
+.about .lead{margin-bottom:20px}
+.vcard{position:relative;margin-top:56px;border-radius:26px;overflow:hidden;background:var(--deep);
+  border:1px solid var(--line);aspect-ratio:1280/598}
+.vcard canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.12}
+.play{position:absolute;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
+  background:#2450c8;color:#fff;font-size:14px;display:grid;place-items:center}
+.play:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---------- 4. services row ---------- */
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding:6vh 0 14vh}
+.svc div{border-top:1px solid var(--line);padding-top:22px}
+.svc .n{font-size:12px;color:var(--accent);font-weight:600}
+.svc h3{font-size:19px;margin:10px 0 8px;letter-spacing:-.01em}
+.svc p{color:var(--muted);font-size:15px;line-height:1.55}
+
+/* ---------- 5. fleet: stacking cards ---------- */
+section{padding:120px 0}
+.fleethead{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+.fleethead .lead{max-width:420px;margin-bottom:16px}
+.fcard{position:sticky;top:calc(90px + var(--i) * 30px);display:grid;grid-template-columns:1fr 1fr;min-height:min(440px,68vh);
+  margin-bottom:48px;border-radius:26px;overflow:hidden;background:var(--deep);color:#fff;border:1px solid #2c3f7a;
+  box-shadow:0 -8px 24px rgba(0,0,0,.12)}
+#fleet .wrap::after{content:"";display:block;height:30vh} /* room for the last card to stick before the stack leaves */
+.fcard .ph{background:var(--deep);position:relative;overflow:hidden}
+.fcard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:lighten}
+.fcard .info{padding:32px;display:flex;flex-direction:column;gap:14px}
+.fcard .top{display:flex;justify-content:space-between;align-items:center}
+.fcard .num{font-size:30px;font-weight:700;color:#8fb0ff}
+.tag{font-size:12px;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 10px;color:#c9d4ee}
+.fcard h3{font-size:26px;letter-spacing:-.02em}
+.fcard p{color:#aab7d8;font-size:15px;line-height:1.55}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chips div{border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 12px}
+.chips b{display:block;font-size:16px}
+.chips span{font-size:12px;color:#aab7d8}
+.fcard .foot2{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+.fcard .foot2 span{color:#aab7d8;font-size:14px}
+.fcard .foot2 b{color:#fff;font-size:20px}
+
+/* ---------- rest of brand page ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px}
+.stat b{display:block;color:var(--navy);font-size:clamp(40px,5vw,72px);font-weight:700;letter-spacing:-.04em}
+.stat span{color:var(--muted);font-size:15px}
+blockquote{font-size:clamp(24px,3.2vw,40px);font-weight:500;letter-spacing:-.02em;line-height:1.25;max-width:900px}
+cite{display:block;margin-top:24px;font-style:normal;color:var(--muted);font-size:15px}
+.cta{text-align:center;border-top:1px solid var(--line)}
+.cta .lead{margin:24px auto 36px}
+.cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+footer{--line:rgba(255,255,255,.16);background:var(--navy);padding:56px 0 40px;color:#c3cde6;font-size:14px}
+footer .logo span{color:#8fb0ff}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+.foot h4{color:#fff;font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.foot li{list-style:none;margin-bottom:8px}
+.legal{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:820px){
+  nav ul{display:none}
+  .about .row,.fcard,.foot{grid-template-columns:1fr}
+  .svc{grid-template-columns:1fr}
+  .stats,.chips{grid-template-columns:1fr 1fr}
+  .fcard .ph{min-height:200px}
+  section{padding:88px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="logo" href="#top">K M TRANS<span>.</span></a>
+  <ul><li><a href="#about">About</a></li><li><a href="#services">Services</a></li><li><a href="#fleet">Fleet</a></li><li><a href="#contact">Contact</a></li></ul>
+  <a class="btn" href="#contact">Get a quote</a>
+</nav>
+
+<canvas id="ftg" aria-hidden="true"></canvas>
+<canvas id="ft" aria-hidden="true"></canvas>
+
+<div class="dark">
+  <!-- 1. hero -->
+  <header class="hero" id="top">
+    <div class="ghostword" aria-hidden="true">KMT</div>
+    <div>
+      <span class="eyebrow">K M Trans Logistics · Since 1998</span>
+      <h1>Move the <em>Extraordinary.</em></h1>
+    </div>
+    <div id="spot" role="img" aria-label="K M Trans truck with navy trailer"></div>
+    <form class="track" onsubmit="event.preventDefault();location.hash='contact'">
+      <label><small>Track a shipment</small><input placeholder="Enter consignment number" aria-label="Consignment number"></label>
+      <button class="btn">Track</button>
+    </form>
+  </header>
+
+  <!-- 2. about + 3. video card -->
+  <section class="about" id="about">
+    <div class="wrap">
+      <div class="row">
+        <h2>Logistics, <em>built around your cargo.</em></h2>
+        <div><p class="lead">We started with one truck and a promise to deliver a client's freight overnight. It arrived early. Today 400 trucks keep that same promise on every route, every day.</p>
+        <a class="btn" href="#services">About us</a></div>
+      </div>
+      <div class="vcard" id="vcard">
+        <canvas id="vc" aria-label="K M Trans truck on the move"></canvas>
+        <button class="play" id="play" aria-label="Pause video">❚❚</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. services -->
+  <div class="wrap svc" id="services">
+    <div class="reveal"><span class="n">01</span><h3>Full truckload</h3><p>Dedicated trucks, door to door, with no stops in between.</p></div>
+    <div class="reveal"><span class="n">02</span><h3>Cold chain</h3><p>Reefers held at −25 °C to +25 °C, temperature logged every 5 minutes.</p></div>
+    <div class="reveal"><span class="n">03</span><h3>Part load &amp; warehousing</h3><p>Share the trailer and the cost, with cross-dock hubs on every major corridor.</p></div>
+  </div>
+</div>
+
+<main>
+  <!-- 5. fleet: stacking cards -->
+  <section id="fleet">
+    <div class="wrap">
+      <div class="fleethead">
+        <h2>Our <em>fleet.</em></h2>
+        <div><p class="lead">Every vehicle is under 3 years old, GPS-tracked and serviced every 10,000 km.</p><a class="btn" href="#contact">Book a truck</a></div>
+      </div>
+
+      <article class="fcard" style="--i:0">
+        <div class="ph"><img src="img/truck1.webp" alt="K M Trans dry van truck" style="object-position:30% 55%"></div>
+        <div class="info">
+          <div class="top"><span class="num">01</span><span class="tag">Full truckload</span></div>
+          <h3>53 ft Dry Van</h3>
+          <p>Our workhorse. Sealed, dry and dedicated to your load from pickup to delivery.</p>
+          <div class="chips"><div><b>22 t</b><span>Payload</span></div><div><b>53 ft</b><span>Length</span></div><div><b>5</b><span>Axles</span></div><div><b>Live</b><span>GPS</span></div></div>
+          <div class="foot2"><span>Available <b>24/7</b></span><a class="btn" href="#contact">Get a quote</a></div>
+        </div>
+      </article>
+
+      <article class="fcard" style="--i:1">
+        <div class="ph"><img src="img/truck2.webp" alt="K M Trans reefer truck" style="object-position:70% 55%"></div>
+        <div class="info">
+          <div class="top"><span class="num">02</span><span class="tag">Cold chain</span></div>
+          <h3>Reefer Trailer</h3>
+          <p>Pharma, dairy and fresh produce kept at a set temperature with a live log you can share.</p>
+          <div class="chips"><div><b>−25 °C</b><span>Lowest</span></div><div><b>20 t</b><span>Payload</span></div><div><b>53 ft</b><span>Length</span></div><div><b>5 min</b><span>Temp log</span></div></div>
+          <div class="foot2"><span>Available <b>24/7</b></span><a class="btn" href="#contact">Get a quote</a></div>
+        </div>
+      </article>
+
+      <article class="fcard" style="--i:2">
+        <div class="ph"><img src="img/truck1.webp" alt="K M Trans tractor unit" style="object-position:92% 55%"></div>
+        <div class="info">
+          <div class="top"><span class="num">03</span><span class="tag">Part load</span></div>
+          <h3>Shared Load (LTL)</h3>
+          <p>Pay only for the space you use. Consolidated at our hubs, tracked like a full load.</p>
+          <div class="chips"><div><b>1–10 t</b><span>Load size</span></div><div><b>Daily</b><span>Departures</span></div><div><b>40+</b><span>Hubs</span></div><div><b>Live</b><span>GPS</span></div></div>
+          <div class="foot2"><span>Available <b>24/7</b></span><a class="btn" href="#contact">Get a quote</a></div>
+        </div>
+      </article>
+
+      <article class="fcard" style="--i:3">
+        <div class="ph"><img src="img/truck2.webp" alt="K M Trans long-haul cab" style="object-position:12% 55%"></div>
+        <div class="info">
+          <div class="top"><span class="num">04</span><span class="tag">Express</span></div>
+          <h3>Two-Driver Express</h3>
+          <p>Two trained drivers in shifts, so your freight keeps moving through the night.</p>
+          <div class="chips"><div><b>2</b><span>Drivers</span></div><div><b>22 t</b><span>Payload</span></div><div><b>1,000 km</b><span>Per day</span></div><div><b>Live</b><span>GPS</span></div></div>
+          <div class="foot2"><span>Available <b>24/7</b></span><a class="btn" href="#contact">Get a quote</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <h2 class="reveal">Scale you can <em>lean on.</em></h2>
+      <div class="stats">
+        <div class="stat reveal"><b>400+</b><span>Trucks on the road</span></div>
+        <div class="stat reveal"><b>98.7%</b><span>On-time delivery</span></div>
+        <div class="stat reveal"><b>2.4M</b><span>Shipments delivered</span></div>
+        <div class="stat reveal"><b>24/7</b><span>Live dispatch desk</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="border-top:1px solid var(--line)">
+    <div class="wrap reveal">
+      <blockquote>"We stopped calling to check where our freight was. K M Trans tells us before we think to ask."</blockquote>
+      <cite>— Head of Supply Chain, national retail partner</cite>
+    </div>
+  </section>
+
+  <section class="cta" id="contact">
+    <div class="wrap reveal">
+      <h2>Ready when <em>you are.</em></h2>
+      <p class="lead">Tell us what's moving, from where, to where. We'll get back to you with a quote within the hour.</p>
+      <div class="row"><a class="btn" href="mailto:hello@example.com">Get a quote</a><a class="btn ghost" href="tel:+10000000000">Call dispatch</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="logo" href="#top">K M TRANS<span>.</span></a><p style="margin-top:14px;max-width:300px">Full-truckload, part-load, cold-chain and warehousing. Tracked every mile.</p></div>
+      <div><h4>Services</h4><ul><li>Full truckload</li><li>Part load</li><li>Cold chain</li><li>Warehousing</li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#about">About</a></li><li><a href="#fleet">Fleet</a></li><li>Careers</li></ul></div>
+      <div><h4>Contact</h4><ul><li>hello@example.com</li><li>+1 000 000 0000</li><li>24/7 dispatch</li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 K M Trans Logistics</span><span>Privacy · Terms</span></div>
+  </div>
+</footer>
+
+<script>
+const BRAND = 'K M TRANS LOGISTICS PVT LTD';
+const LOGO = new Image(); LOGO.src = 'img/kmt-emblem.png';
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// trailer livery, matching the real KMT trucks: white emblem centred, full name in condensed caps below
+function livery(ctx, px, py, pw, ph) {
+  ctx.save(); ctx.globalAlpha = 0.95; ctx.globalCompositeOperation = 'source-over';
+  if (LOGO.complete && LOGO.naturalWidth) {
+    const eh = ph * 0.52, ew = eh * LOGO.naturalWidth / LOGO.naturalHeight;
+    ctx.drawImage(LOGO, px + (pw - ew) / 2, py + ph * 0.09, ew, eh);
+  }
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `600 ${ph * 0.2}px Oswald,"Inter Tight",sans-serif`;
+  if (ctx.letterSpacing !== undefined) ctx.letterSpacing = `${ph * 0.035}px`;
+  ctx.fillText(BRAND, px + pw / 2, py + ph * 0.8, pw * 0.86);
+  ctx.restore();
+}
+
+// ---- the full video, used twice: riding from the hero into the card, then playing inside the card ----
+const N = 95, frames = [];
+for (let i = 0; i < N; i++) { const im = new Image(); im.src = `frames/f${String(i).padStart(3, '0')}.webp`; frames.push(im); }
+const FW = 1280, FH = 598;                           // frame size
+const PANEL = { x: 95, y: 238, w: 712, h: 168 };     // trailer side in frame pixels
+// solid-body mask: the cut-out sits at (79,229) at 0.8 scale in every frame (measured; drift ≤ 2 px)
+const CUT = new Image(); CUT.src = 'img/truck-cut.png';
+const MASK = { x: 79, y: 229, s: 0.8 };
+const fontReady = document.fonts.load('600 40px Oswald');   // canvas-only font: must be requested explicitly
+
+const ft = document.getElementById('ft'), ftg = document.getElementById('ftg'), spot = document.getElementById('spot');
+const vcard = document.getElementById('vcard'), vc = document.getElementById('vc');
+let start = null, ready = false;
+
+let playing = !reduce, t0 = performance.now(), fi = 0, drawn = -1;
+const play = document.getElementById('play');
+function setPlay(p) { playing = p; play.textContent = p ? '❚❚' : '▶'; play.setAttribute('aria-label', p ? 'Pause video' : 'Play video'); }
+setPlay(playing);
+play.onclick = () => { if (!playing) t0 = performance.now() - fi * (1000 / 12); setPlay(!playing); };
+
+function fit(c, w, h) {
+  const d = Math.min(devicePixelRatio || 1, 2), W = Math.round(w * d), H = Math.round(h * d);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; c.style.width = w + 'px'; c.style.height = h + 'px'; }
+  return c.width / FW;
+}
+
+function layout() {
+  const r = spot.getBoundingClientRect();
+  start = { x: r.left, y: r.top + scrollY, w: r.width };
+  fit(ft, r.width, r.width * FH / FW); fit(ftg, r.width, r.width * FH / FW);
+  drawn = -1; place();
+}
+
+// floating truck = two layers: glow (whole frame, blended "lighten" so black vanishes and the floor light shows)
+// and body (frame clipped to the truck shape, opaque, so it covers text it rides over)
+function drawFloat(im) {
+  const s = ft.width / FW, gb = ft.getContext('2d'), gg = ftg.getContext('2d');
+  gg.clearRect(0, 0, ftg.width, ftg.height); gg.drawImage(im, 0, 0, ftg.width, FH * s);
+  gb.globalCompositeOperation = 'source-over'; gb.clearRect(0, 0, ft.width, ft.height);
+  gb.drawImage(im, 0, 0, ft.width, FH * s);
+  gb.globalCompositeOperation = 'destination-in';
+  gb.drawImage(CUT, MASK.x * s, MASK.y * s, CUT.naturalWidth * MASK.s * s, CUT.naturalHeight * MASK.s * s);
+  livery(gb, PANEL.x * s, PANEL.y * s, PANEL.w * s, PANEL.h * s);
+}
+
+function drawCard(im) {
+  const r = vc.getBoundingClientRect(), s = fit(vc, r.width, r.height), g = vc.getContext('2d');
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#0a1430'; g.fillRect(0, 0, vc.width, vc.height);
+  g.globalCompositeOperation = 'lighten'; g.drawImage(im, 0, 0, vc.width, FH * s);
+  livery(g, PANEL.x * s, PANEL.y * s, PANEL.w * s, PANEL.h * s);
+}
+
+let floatOn = true;
+function place() {
+  if (!start) return;
+  const y = scrollY, vh = innerHeight, c = vcard.getBoundingClientRect();
+  // A: pinned where it started, easing smaller while hero + about scroll underneath
+  const p = ease(clamp(y / vh)), k = 1 - 0.14 * p;
+  const ax = start.x + start.w * (1 - k) / 2, ay = start.y + 30 * p, aw = start.w * k;
+  // B: the video card itself (same 1280×598 frame), so the hand-off is pixel-exact
+  const from = vh * 0.98, to = (vh - c.height) / 2, t = clamp((from - c.top) / (from - to)), e = ease(t);
+  const tr = `translate(${lerp(ax, c.left, e)}px,${lerp(ay, c.top, e)}px) scale(${lerp(aw, c.width, e) / start.w})`;
+  const op = 1 - clamp((t - 0.9) / 0.1);
+  for (const el of [ft, ftg]) { el.style.transform = tr; el.style.opacity = op; }
+  floatOn = op > 0;
+  vc.style.opacity = 0.12 + 0.88 * clamp((t - 0.88) / 0.12);
+  document.getElementById('nav').classList.toggle('on', y > vh * 0.8);
+}
+
+function loop(now) {
+  if (ready) {
+    if (playing) fi = Math.floor((now - t0) / (1000 / 12)) % N;
+    const im = frames[fi];
+    if (im.complete && im.naturalWidth && fi !== drawn) {
+      drawn = fi;
+      if (floatOn) drawFloat(im);
+      const r = vcard.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) drawCard(im);
+    }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+addEventListener('scroll', () => requestAnimationFrame(() => { place(); drawn = -1; }), { passive: true });
+addEventListener('resize', layout);
+Promise.all([fontReady, CUT.decode(), LOGO.decode(), frames[0].decode()]).then(() => { ready = true; layout(); });
+
+// same livery on the fleet photos; navy panel rects measured in each 1600px still
+const STILLS = { 'img/truck1.webp': { x: 114, y: 296, w: 891, h: 215 }, 'img/truck2.webp': { x: 598, y: 294, w: 874, h: 212 } };
+Promise.all([fontReady, LOGO.decode()]).then(() => Object.entries(STILLS).forEach(([src, p]) => {
+  const im = new Image(); im.src = src;
+  im.decode().then(() => {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0); livery(g, p.x, p.y, p.w, p.h);
+    c.toBlob(b => { const url = URL.createObjectURL(b); document.querySelectorAll(`img[src="${src}"]`).forEach(e => e.src = url); }, 'image/webp', 0.9);
+  });
+}));
+
+// reveal-on-scroll
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
