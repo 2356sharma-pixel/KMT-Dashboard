@@ -71,7 +71,7 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [ ] TASK-562 Firewall rule for port 3000 (needs an administrator) and a fixed IP for this PC (router DHCP reservation)
 - [ ] TASK-563 Staff accounts (`npm run user:add -- <name>`)
 
-## Phase 6: Deploy (online, ADR-025; Vercel free plan, ADR-029; waiting for the user's GitHub / Supabase / Vercel accounts)
+## Phase 6: Deploy online — SET ASIDE (user, 2026-12-01, ADR-041: office network only) (online, ADR-025; Vercel free plan, ADR-029; waiting for the user's GitHub / Supabase / Vercel accounts)
 - [ ] TASK-600 Move data + logins to Supabase; sync program on the office PC (publishes data, picks up online uploads)
 - [~] TASK-601 Security review (SECURITY.md checklist): done for office-network hosting 2026-12-01 (tests/browser/security.cjs 27/27); Supabase parts wait for TASK-600
 - [ ] TASK-602 Code review (/ponytail-audit, /impeccable audit)

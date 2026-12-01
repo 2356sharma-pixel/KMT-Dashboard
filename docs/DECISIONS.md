@@ -184,3 +184,6 @@ From the user's reference DESIGN REF. FOLDER/ref.5.mp4. After a sign-in that lan
 
 ## ADR-040: First hosting on the office network (2026-12-01)
 Until the online plan (ADR-025) has its accounts, the dashboard is hosted from this office PC for the office network: `next start` on port 3000 kept alive by pm2 (starts with Windows), opened as http://<pc-ip>:3000. There is no HTTPS on the network, so `ALLOW_HTTP_LOGIN=1` (in .env.local) drops the session cookie's Secure flag; the session then travels unencrypted inside the office network. Never set it on an internet-facing host. Port 3000 needs a Windows firewall rule (administrator) and the PC a fixed IP (router DHCP reservation). After a code change: `npm run build`, then `pm2 restart kmt-dashboard`.
+
+## ADR-041: Office network is the hosting, not just a first step (user, 2026-12-01)
+The user updates data only from this PC (the dashboard folders + Update dashboard) or with the admin ID on the Update data page; nothing else. So the dashboard stays on the office network (ADR-040) and the online plan (ADR-025: Vercel, Supabase, sync program) is set aside. TASK-501, 600, 402 and 603-605 are not needed unless the user later wants access from outside the office.
