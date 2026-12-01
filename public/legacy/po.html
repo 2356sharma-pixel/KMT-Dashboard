@@ -12,8 +12,8 @@
   --shadow:0 1px 2px rgba(13,27,62,.04),0 12px 32px rgba(13,27,62,.06);
   --font:"Inter","Geist","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1018;--card:#141a25;--card2:#1b2331;--ink:#f3f3f3;--mut:#a4acbd;--line:rgba(255,255,255,.09);--accent:#9fb6e3;--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--ink-text:#0a0a0a;--good:#9fb6e3;--good-bg:rgba(159,182,227,.15);--bad:#f29a86;--bad-bg:rgba(242,154,134,.16);--warn:#f2c14e;--warn-bg:rgba(242,193,78,.16);--high:#f5a35c;--high-bg:rgba(245,163,92,.16);--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0c1018;--card:#141a25;--card2:#1b2331;--ink:#f3f3f3;--mut:#a4acbd;--line:rgba(255,255,255,.09);--accent:#9fb6e3;--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--ink-text:#0a0a0a;--good:#9fb6e3;--good-bg:rgba(159,182,227,.15);--bad:#f29a86;--bad-bg:rgba(242,154,134,.16);--warn:#f2c14e;--warn-bg:rgba(242,193,78,.16);--high:#f5a35c;--high-bg:rgba(245,163,92,.16);--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070a11;--card:#172033;--card2:#212b40;--ink:#f3f3f3;--mut:#a4acbd;--line:rgba(255,255,255,.14);--accent:#9fb6e3;--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--ink-text:#0a0a0a;--good:#9fb6e3;--good-bg:rgba(159,182,227,.15);--bad:#f29a86;--bad-bg:rgba(242,154,134,.16);--warn:#f2c14e;--warn-bg:rgba(242,193,78,.16);--high:#f5a35c;--high-bg:rgba(245,163,92,.16);--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070a11;--card:#172033;--card2:#212b40;--ink:#f3f3f3;--mut:#a4acbd;--line:rgba(255,255,255,.14);--accent:#9fb6e3;--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--ink-text:#0a0a0a;--good:#9fb6e3;--good-bg:rgba(159,182,227,.15);--bad:#f29a86;--bad-bg:rgba(242,154,134,.16);--warn:#f2c14e;--warn-bg:rgba(242,193,78,.16);--high:#f5a35c;--high-bg:rgba(245,163,92,.16);--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:90px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);font-variant-numeric:tabular-nums}
@@ -49,7 +49,7 @@ button,input{font:inherit;color:inherit}
 .pages button{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:13px;font-weight:500;cursor:pointer;box-shadow:var(--shadow)}
 .pages button:hover{color:var(--ink)}
 .pages button[aria-selected=true]{background:var(--ink);color:var(--ink-text);border-color:var(--ink)}
-[data-page][hidden]{display:none!important}
+[data-page][hidden],#kpis[hidden],#bands-c[hidden]{display:none!important}
 .badge .ic{width:17px;height:17px}
 /* headline cards; the second one is highlighted, as on the other pages */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
@@ -76,7 +76,13 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}
 th{background:var(--card2);color:var(--mut);text-align:left;padding:9px 10px;font-size:11.5px;font-weight:500;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
 td{padding:8px 10px;border-bottom:1px solid var(--line)}
 tbody tr:hover{background:var(--card2)}
-.num{text-align:right;font-variant-numeric:tabular-nums}
+.num{text-align:center;font-variant-numeric:tabular-nums} /* every figure column centred under its heading (user) */
+th.num .hd{justify-content:center}
+/* every value centred in every list (user) */
+td,th{text-align:center}th .hd{justify-content:center}
+/* ...except names: part name, part no and vendor stay left (user) */
+#tOrder>thead>tr>th:nth-child(1),#tOrder>tbody>tr>td:nth-child(1),#tOrder>thead>tr>th:nth-child(2),#tOrder>tbody>tr>td:nth-child(2),#tOrder>thead>tr>th:nth-child(10),#tOrder>tbody>tr>td:nth-child(10),#tPend>thead>tr>th:nth-child(1),#tPend>tbody>tr>td:nth-child(1),#tPend>thead>tr>th:nth-child(2),#tPend>tbody>tr>td:nth-child(2),#tPend>thead>tr>th:nth-child(10),#tPend>tbody>tr>td:nth-child(10),#tRise>thead>tr>th:nth-child(1),#tRise>tbody>tr>td:nth-child(1),#tRise>thead>tr>th:nth-child(2),#tRise>tbody>tr>td:nth-child(2),#tRise>thead>tr>th:nth-child(8),#tRise>tbody>tr>td:nth-child(8),#tHold>thead>tr>th:nth-child(2),#tHold>tbody>tr>td:nth-child(2),#tHold>thead>tr>th:nth-child(3),#tHold>tbody>tr>td:nth-child(3),#tLeadV>thead>tr>th:nth-child(1),#tLeadV>tbody>tr>td:nth-child(1),#tLeadP>thead>tr>th:nth-child(1),#tLeadP>tbody>tr>td:nth-child(1),#tLeadP>thead>tr>th:nth-child(2),#tLeadP>tbody>tr>td:nth-child(2){text-align:left}
+#tOrder>thead>tr>th:nth-child(1) .hd,#tOrder>tbody>tr>td:nth-child(1) .hd,#tOrder>thead>tr>th:nth-child(2) .hd,#tOrder>tbody>tr>td:nth-child(2) .hd,#tOrder>thead>tr>th:nth-child(10) .hd,#tOrder>tbody>tr>td:nth-child(10) .hd,#tPend>thead>tr>th:nth-child(1) .hd,#tPend>tbody>tr>td:nth-child(1) .hd,#tPend>thead>tr>th:nth-child(2) .hd,#tPend>tbody>tr>td:nth-child(2) .hd,#tPend>thead>tr>th:nth-child(10) .hd,#tPend>tbody>tr>td:nth-child(10) .hd,#tRise>thead>tr>th:nth-child(1) .hd,#tRise>tbody>tr>td:nth-child(1) .hd,#tRise>thead>tr>th:nth-child(2) .hd,#tRise>tbody>tr>td:nth-child(2) .hd,#tRise>thead>tr>th:nth-child(8) .hd,#tRise>tbody>tr>td:nth-child(8) .hd,#tHold>thead>tr>th:nth-child(2) .hd,#tHold>tbody>tr>td:nth-child(2) .hd,#tHold>thead>tr>th:nth-child(3) .hd,#tHold>tbody>tr>td:nth-child(3) .hd,#tLeadV>thead>tr>th:nth-child(1) .hd,#tLeadV>tbody>tr>td:nth-child(1) .hd,#tLeadP>thead>tr>th:nth-child(1) .hd,#tLeadP>tbody>tr>td:nth-child(1) .hd,#tLeadP>thead>tr>th:nth-child(2) .hd,#tLeadP>tbody>tr>td:nth-child(2) .hd{justify-content:flex-start}
 .pn{color:var(--accent-text);font-weight:600;cursor:pointer}
 .pn:hover{text-decoration:underline}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
@@ -124,6 +130,11 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .sheet{background:var(--card);border-radius:24px;max-width:1120px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:var(--shadow)}
 .sheet h3{margin:0 0 3px;font-size:18px;font-weight:600}
 .sheet .sub{color:var(--mut);font-size:12.5px;margin-bottom:14px}
+.lh{margin:4px 0 8px;font-size:13px;font-weight:600}.lh span{font-weight:400;color:var(--mut);font-size:12px}
+#tLeadV tbody tr{cursor:pointer}
+#tLeadP tr.grp{cursor:pointer}#tLeadP tr.grp td:first-child:before{content:'▸ ';color:var(--mut)}#tLeadP tr.grp.open td:first-child:before{content:'▾ '}
+#tLeadP tr.sub td{background:var(--card2);font-size:12px}#tLeadP tr.sub td:first-child{padding-left:30px;color:var(--mut)}#tLeadP tr.sub.best td{font-weight:600}
+.vtag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--sel);color:var(--accent-text);white-space:nowrap}#tLeadV tbody tr.on td{background:var(--sel)}th[data-s]{cursor:pointer;user-select:none}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-auto-rows:1fr;gap:10px;margin-bottom:16px}
 .fact{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .fact .l{font-size:11.5px;color:var(--mut)}
@@ -140,13 +151,15 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .foot{color:var(--mut);font-size:12px;text-align:center}
 @media (max-width:760px){.wrap{padding:0 12px 24px}.side{padding-top:10px}.top h1{font-size:22px}.badge{white-space:normal}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head><body>
+</style><link rel="stylesheet" href="/legacy/kmt-brand.css"><style>:root{--page-hue:#d64561}</style>
+</head><body>
 <div class="wrap">
 <aside class="side">
-  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2"/></svg></div>
+  <div class="logo" aria-hidden="true"><span class="kmt"></span></div>
   <nav class="nav" aria-label="Pages">
     <a href="#hold-c" data-go="1" class="on" title="Vehicles on hold &amp; order list"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Vehicles on hold &amp; order list</span></a>
     <a href="#pend-c" data-go="2" title="Pending with suppliers &amp; rising demand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Pending with suppliers &amp; rising demand</span></a>
+    <a href="#lead-c" data-go="3" title="Vendor lead time"><svg viewBox="0 0 24 24"><path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Vendor lead time</span></a>
   </nav>
   <button type="button" class="railbtn themetoggle" aria-label="Switch between light and dark mode" title="Switch light / dark mode"><svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </aside>
@@ -161,10 +174,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="kpis" id="kpis"></div>
 <div class="card" id="bands-c"><h2>Criticality — click a band to filter the tables below</h2>
 <div class="bands" id="bands"></div><div class="hint" id="bandhint"></div></div>
-<div class="pages" role="tablist" aria-label="Page">
-  <button type="button" role="tab" data-go="1" aria-selected="true">Page 1 · Vehicles on hold &amp; order list</button>
-  <button type="button" role="tab" data-go="2" aria-selected="false">Page 2 · Pending with suppliers &amp; rising demand</button>
-</div>
+<!-- page switch lives in the top bar only (was shown twice) -->
 <div class="card" id="hold-c" data-page="1"><h2>Vehicles on hold now</h2><div class="scroll" style="max-height:320px"><table id="tHold"><thead><tr>
 <th>VEHICLE</th><th>PART AWAITED</th><th>PART NO</th><th>HELD SINCE</th><th class="num">DAYS</th><th>AWAITING HISTORY</th>
 </tr></thead><tbody></tbody></table></div></div>
@@ -181,6 +191,13 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="ctl" style="margin-top:12px"><input type="search" id="pq" placeholder="Search part, supplier or PO number">
 <label><input type="checkbox" id="ponlyHold"> Only parts that held vehicles</label><button id="pclrf">Show all</button><button id="pclr2">Clear column filters</button><span id="pcnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll" style="max-height:max(560px,calc(100vh - 90px))"><table id="tPend"><thead><tr id="hdrP"></tr></thead><tbody></tbody></table></div></div>
+<div class="card" id="lead-c" data-page="3" hidden><h2>Vendor lead time — days from PO date to last MRN date</h2>
+<div id="leadAll"></div>
+<div class="ctl"><input type="search" id="lq" placeholder="Search vendor or part"><label><input type="checkbox" id="lmulti"> Only parts with 2+ vendors</label><button id="lclr">Show all vendors</button><span id="lcnt" style="font-size:12px;color:var(--mut)"></span></div>
+<h3 class="lh">By vendor <span>· click a vendor to see its parts</span></h3>
+<div class="scroll" style="max-height:380px;margin-bottom:16px"><table id="tLeadV"><thead><tr></tr></thead><tbody></tbody></table></div>
+<h3 class="lh">By part <span id="lpart"></span></h3>
+<div class="scroll" style="max-height:max(460px,calc(100vh - 160px))"><table id="tLeadP"><thead><tr></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="rise-c" data-page="2" hidden><h2>Rising demand — last 30 days running ahead of the 90 day rate</h2>
 <div class="ctl"><button id="rclr">Clear column filters</button>
 <span id="rcnt" style="font-size:12px;color:var(--mut)"></span></div>
@@ -201,6 +218,60 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <script type="text/plain" id="app">
 const D=window.__PO;
 const M=D.meta,P=D.parts,H=D.held,VEH=D.veh,NAT=D.nat,LED=D.led;
+/* Vendor lead time (ADR-038): PO date to last MRN date. Rows come from the import; this only filters and sorts. */
+try{(function(){
+ const L=D.lead,card=document.getElementById('lead-c');
+ if(!L){document.getElementById('leadAll').innerHTML='<p style="color:var(--mut);font-size:13px;margin:0">No lead times yet. Run the PO update once so they are worked out from the PO Register.</p>';card.querySelector('.ctl').hidden=true;card.querySelectorAll('.lh,.scroll').forEach(e=>e.hidden=true);return;}
+ const d=x=>(+x).toLocaleString('en-IN',{maximumFractionDigits:1});
+ const tone=x=>x>30?' neg':'';
+ const a=L.all;
+ document.getElementById('leadAll').innerHTML='<div class="facts">'+[['Average lead time',d(a[1])+' days'],['Median lead time',d(a[2])+' days'],['Fastest',a[3]+' days'],['Slowest',a[4]+' days'],['Vendors',L.vendors.length]].map(f=>'<div class="fact"><div class="l">'+f[0]+'</div><div class="v">'+f[1]+'</div></div>').join('')+'</div>';
+ // [label, column in the row, numeric?]
+ const VC=[['VENDOR',0],['PARTS',6,1],['AVG DAYS',2,1],['MEDIAN',3,1],['FASTEST',4,1],['SLOWEST',5,1]];
+ const PC=[['PART',0],['VENDOR',1],['AVG DAYS',3,1],['MEDIAN',4,1],['FASTEST',5,1],['SLOWEST',6,1],['LAST RECEIVED',7]];
+ const st={v:{c:2,dir:-1},p:{c:3,dir:-1}};let vend=null,q='',multi=false;
+ // a part bought from several vendors = one group; inside it the fastest vendor (lowest average) comes first
+ const pk=x=>String(x).toUpperCase().replace(/[^A-Z0-9]+/g,'');
+ const GROUPS=new Map();L.parts.forEach(r=>{const k=pk(r[0]);(GROUPS.get(k)||GROUPS.set(k,[]).get(k)).push(r)});
+ GROUPS.forEach(v=>v.sort((x,y)=>x[3]-y[3]||x[4]-y[4]));
+ const OPEN=new Set();
+ const head=(id,cols,s)=>{document.querySelector('#'+id+' thead tr').innerHTML=cols.map((c,i)=>'<th data-s="'+i+'"'+(c[2]?' class="num"':'')+'>'+c[0]+(s.c===c[1]?(s.dir<0?' ↓':' ↑'):'')+'</th>').join('');};
+ const ymd=t=>/^\d\d\/\d\d\/\d{4}$/.test(t)?t.slice(6)+t.slice(3,5)+t.slice(0,2):t; // dd/mm/yyyy sorts by date
+ const sort=(rows,s)=>rows.slice().sort((x,y)=>{const u=x[s.c],v=y[s.c];return (typeof u==='number'?u-v:ymd(String(u)).localeCompare(ymd(String(v))))*s.dir;});
+ const cell=(r,c)=>c[2]?'<td class="num'+(c[0]==='AVG DAYS'?tone(r[c[1]]):'')+'">'+(c[0]==='AVG DAYS'||c[0]==='MEDIAN'?d(r[c[1]]):r[c[1]])+'</td>':'<td>'+r[c[1]]+'</td>';
+ function draw(){
+  const hit=s=>String(s).toLowerCase().includes(q);
+  const vs=sort(L.vendors.filter(r=>!q||hit(r[0])||L.parts.some(p=>p[1]===r[0]&&hit(p[0]))),st.v);
+  // one summary row per part: the fastest vendor's figures, latest receipt across its vendors
+  const ps=sort([...GROUPS].map(([k,all])=>{
+    const rs=all.filter(r=>(!vend||r[1]===vend)&&(!q||hit(r[0])||hit(r[1])));
+    if(!rs.length||(multi&&all.length<2))return null;
+    const top=rs[0].slice();top[7]=rs.map(r=>r[7]).sort((x,y)=>ymd(x).localeCompare(ymd(y))).pop();
+    top.k=k;top.rs=rs;top.n=all.length;return top;}).filter(Boolean),st.p);
+  head('tLeadV',VC,st.v);head('tLeadP',PC,st.p);
+  document.querySelector('#tLeadV tbody').innerHTML=vs.map((r,i)=>'<tr data-i="'+L.vendors.indexOf(r)+'"'+(r[0]===vend?' class="on"':'')+'>'+VC.map(c=>cell(r,c)).join('')+'</tr>').join('')||'<tr><td colspan="6" style="color:var(--mut)">No vendor matches.</td></tr>';
+  document.querySelector('#tLeadP tbody').innerHTML=ps.slice(0,500).map(r=>{
+    if(r.rs.length<2){ // one vendor shown: a plain row (the tag still says when other vendors also supply it)
+      return '<tr>'+PC.map((c,i)=>i===0?'<td>'+r[0]+(r.n>1?'<span class="vtag">'+r.n+' vendors</span>':'')+'</td>':cell(r,c)).join('')+'</tr>';}
+    const open=OPEN.has(r.k);
+    return '<tr class="grp'+(open?' open':'')+'" data-k="'+r.k+'">'+PC.map((c,i)=>i===0?'<td>'+r[0]+'<span class="vtag">'+r.n+' vendors</span></td>':i===1?'<td><span style="color:var(--mut)">Fastest:</span> '+r[1]+'</td>':cell(r,c)).join('')+'</tr>'+
+      (open?r.rs.map((v,j)=>'<tr class="sub'+(j?'':' best')+'">'+PC.map((c,i)=>i===0?'<td>'+(j?'':'fastest')+'</td>':cell(v,c)).join('')+'</tr>').join(''):'');
+  }).join('')||'<tr><td colspan="7" style="color:var(--mut)">No part matches.</td></tr>';
+  document.getElementById('lpart').textContent=(vend?'· '+vend:'· all vendors')+' · '+ps.length.toLocaleString('en-IN')+' parts'+(ps.length>500?', showing the first 500':'')+' · click a part with several vendors to compare them';
+  document.getElementById('lcnt').textContent=vs.length+' vendors';
+  document.getElementById('lclr').hidden=!vend;
+ }
+ document.getElementById('tLeadV').addEventListener('click',e=>{
+  const th=e.target.closest('th[data-s]');if(th){const c=VC[+th.dataset.s][1];st.v=st.v.c===c?{c,dir:-st.v.dir}:{c,dir:VC[+th.dataset.s][2]?-1:1};return draw();}
+  const tr=e.target.closest('tr[data-i]');if(tr){const v=L.vendors[+tr.dataset.i][0];vend=vend===v?null:v;draw();}});
+ document.getElementById('tLeadP').addEventListener('click',e=>{
+  const th=e.target.closest('th[data-s]');if(th){const c=PC[+th.dataset.s][1];st.p=st.p.c===c?{c,dir:-st.p.dir}:{c,dir:PC[+th.dataset.s][2]?-1:1};return draw();}
+  const g=e.target.closest('tr.grp');if(g){OPEN.has(g.dataset.k)?OPEN.delete(g.dataset.k):OPEN.add(g.dataset.k);draw();}});
+ document.getElementById('lmulti').addEventListener('change',e=>{multi=e.target.checked;draw();});
+ document.getElementById('lq').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw();});
+ document.getElementById('lclr').addEventListener('click',()=>{vend=null;draw();});
+ draw();
+})();}catch(e){console.error('lead time section',e);} // a fault here must not stop the rest of the PO page
 // days on hold counted to today, the same as the Vehicle Hold page (the import counts to the ledger's last day)
 H.forEach(h=>{const [d,m,y]=h[3].split('/');h[4]=Math.max(0,Math.floor((Date.now()-Date.parse(y+'-'+m+'-'+d))/864e5))});
 /* parts that have ever held a vehicle (Part Awaiting history), highlighted in the order list and the pending table;
@@ -263,9 +334,11 @@ function tag(c){return '<span class="tag '+(c=='NON-MOVING'?'NONMOVING':c)+'">'+
 const SCOL={'PENDING':'var(--bad)','PART RECEIVED':'var(--warn)','RECEIVED':'var(--good)','NO ORDER':'var(--mut)'};
 function ostat(p){const s=p[col.OSTAT];
  return '<span style="color:'+(SCOL[s]||'var(--mut)')+';font-weight:bold;font-size:11px">'+s+'</span>';}
+// since when the oldest open order is pending; days counted the same way as the Pending with suppliers page (DD)
+const since=d=>d?'<div style="font-size:11px;margin-top:3px;white-space:nowrap;color:'+(DD(d)>30?'var(--bad)':'var(--mut)')+'">since '+d+' · '+DD(d)+' days</div>':'';
 function onOrder(p){let s='';
- if(p[col.KMLQ]>0)s+='<span class="tag kml">KML '+I(p[col.KMLQ])+'</span> ';
- if(p[col.KMTQ]>0)s+='<span class="tag kmt">KMT '+I(p[col.KMTQ])+'</span>';
+ if(p[col.KMLQ]>0)s+='<div><span class="tag kml">KML '+I(p[col.KMLQ])+'</span>'+since(p[col.KMLD])+'</div>';
+ if(p[col.KMTQ]>0)s+='<div'+(s?' style="margin-top:6px"':'')+'><span class="tag kmt">KMT '+I(p[col.KMTQ])+'</span>'+since(p[col.KMTD])+'</div>';
  return s||'<span style="color:var(--mut)">—</span>';}
 
 
@@ -331,7 +404,7 @@ function FX(ctx){
  ctx.hdr=function(){
   document.getElementById(ctx.hdrId).innerHTML=ctx.tc.map((c,i)=>{
    const act=ctx.flt[i]?' on':''; const srt=ctx.sort.c==i?' srt':'';
-   return '<th'+(c.n?' class="num"':'')+'><div class="hd"><span class="sl'+srt+'" data-c="'+i+'">'+c.l+'</span>'+
+   return '<th'+(c.n||c.t=='date'?' class="num"':'')+'><div class="hd"><span class="sl'+srt+'" data-c="'+i+'">'+c.l+'</span>'+
     '<span class="fi'+act+'" data-c="'+i+'">▼</span></div></th>';}).join('');
   document.querySelectorAll('#'+ctx.hdrId+' .sl').forEach(e=>e.onclick=()=>{
     const i=+e.dataset.c; ctx.sort=(ctx.sort.c==i)?{c:i,dir:-ctx.sort.dir}:{c:i,dir:1}; ctx.hdr(); draw();});
@@ -440,7 +513,7 @@ function draw(){
   '<td class="num"><b>'+(p[col.OQ]?I(p[col.OQ]):'<span style="color:var(--mut)">—</span>')+'</b></td>'+
   '<td>'+(p[col.TREND].startsWith('RISING')?'<span class="tag rise">RISING</span>':(p[col.TREND]=='FALLING'?'FALLING':''))+'</td>'+
   '<td>'+onOrder(p)+'</td><td>'+p[col.VEND]+'</td>'+
-  '<td>'+(p[col.LORD]||'<span style="color:var(--mut)">never ordered</span>')+'</td></tr>').join('');
+  '<td class="num">'+(p[col.LORD]||'<span style="color:var(--mut)">never ordered</span>')+'</td></tr>').join('');
  bindNames();
  let hr=H.slice().sort((a,b)=>b[4]-a[4]);
  document.querySelector('#tHold tbody').innerHTML=hr.length?hr.map(h=>
@@ -471,7 +544,7 @@ function draw(){
   '<td><span class="tag '+(x[1]=='KML'?'kml':'kmt')+'">'+x[1]+'</span></td>'+
   '<td class="num'+(x[0][col.STOCK]<0?' neg':'')+'">'+F(x[0][col.STOCK])+'</td>'+
   '<td class="num">'+F(x[0][col.V3])+'</td>'+
-  '<td class="num"><b>'+F(x[2])+'</b></td><td>'+x[3]+'</td>'+
+  '<td class="num"><b>'+F(x[2])+'</b></td><td class="num">'+x[3]+'</td>'+
   '<td class="num'+(x[6]>30?' neg':'')+'">'+x[6]+'</td>'+
   '<td>'+(x[5]||'')+'</td><td style="font-size:11.5px">'+(x[4]||'')+'</td></tr>').join('')
   :'<tr><td colspan="11" style="color:var(--mut)">Nothing pending here.</td></tr>';
@@ -549,6 +622,8 @@ draw();
 function showPage(n){
   n=String(n);
   document.querySelectorAll("[data-page]").forEach(function(el){el.hidden=el.dataset.page!==n});
+  // the lead time page is about vendors: no stock figures or criticality bands there
+  ["kpis","bands-c"].forEach(function(id){var el=document.getElementById(id);if(el)el.hidden=n==="3"});
   document.querySelectorAll(".pages [data-go]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.go===n)});
   document.querySelectorAll(".nav [data-go]").forEach(function(a){a.classList.toggle("on",a.dataset.go===n);if(a.dataset.go===n)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 }

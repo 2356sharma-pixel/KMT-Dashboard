@@ -188,14 +188,14 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
     check("Returning staff", "Escape keeps what was typed", (await p.locator("#username").count()) === 1 && (await p.inputValue("#username")) === "someone");
     const spin = await p.$eval(".lg-ring", (e) => getComputedStyle(e).animationPlayState);
     check("Returning staff", "Rings stand still behind the form", spin === "paused", `animation: ${spin}`);
-    t0 = Date.now();
-    await p.goto(B + "/login", { waitUntil: "load", timeout: 120000 }); await p.waitForSelector("#username", { timeout: 30000 });
-    check("Returning staff", "Same browser, next visit: form at once", Date.now() - t0 < 2500, `form after ${Date.now() - t0} ms`);
+    await p.goto(B + "/login", { waitUntil: "load", timeout: 120000 });
+    const again = await p.waitForSelector("text=Welcome", { timeout: 8000 }).then(() => true).catch(() => false);
+    check("Returning staff", "Same browser, next visit: the welcome plays again before Login", again);
     await p.close();
     const q = await b.newPage({ viewport: { width: 1366, height: 768 } });
     await q.goto(B + "/login", { waitUntil: "load", timeout: 120000 }); await q.waitForTimeout(300);
-    t0 = Date.now(); await q.mouse.click(50, 50); await q.waitForSelector("#username", { timeout: 5000 }).catch(() => {});
-    check("Returning staff", "First visit: a click skips the greeting", (await q.locator("#username").count()) === 1, `form ${Date.now() - t0} ms after the click`);
+    await q.mouse.click(50, 50); await q.waitForTimeout(600);
+    check("Returning staff", "First visit: a stray click does not skip the greeting", (await q.locator("#username").count()) === 0 && (await q.locator(".lg-greet").count()) === 1);
     await q.close();
   }
 

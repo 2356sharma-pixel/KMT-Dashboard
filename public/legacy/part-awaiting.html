@@ -13,8 +13,8 @@
   --shadow:0 1px 2px rgba(13,27,62,.04),0 12px 32px rgba(13,27,62,.06);
   --font:"Inter","Geist","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1018;--panel:#141a25;--card2:#1b2331;--ink:#f3f3f3;--muted:#a4acbd;--line:rgba(255,255,255,.09);--blue:#9fb6e3;--blue-soft:rgba(159,182,227,.3);--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--slow:#f29a86;--slow-soft:rgba(242,154,134,.3);--focus:#9fb6e3;--ink-text:#0a0a0a;--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0c1018;--panel:#141a25;--card2:#1b2331;--ink:#f3f3f3;--muted:#a4acbd;--line:rgba(255,255,255,.09);--blue:#9fb6e3;--blue-soft:rgba(159,182,227,.3);--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--slow:#f29a86;--slow-soft:rgba(242,154,134,.3);--focus:#9fb6e3;--ink-text:#0a0a0a;--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070a11;--panel:#172033;--card2:#212b40;--ink:#f3f3f3;--muted:#a4acbd;--line:rgba(255,255,255,.14);--blue:#9fb6e3;--blue-soft:rgba(159,182,227,.3);--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--slow:#f29a86;--slow-soft:rgba(242,154,134,.3);--focus:#9fb6e3;--ink-text:#0a0a0a;--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070a11;--panel:#172033;--card2:#212b40;--ink:#f3f3f3;--muted:#a4acbd;--line:rgba(255,255,255,.14);--blue:#9fb6e3;--blue-soft:rgba(159,182,227,.3);--accent-text:#9fb6e3;--sel:rgba(159,182,227,.15);--slow:#f29a86;--slow-soft:rgba(242,154,134,.3);--focus:#9fb6e3;--ink-text:#0a0a0a;--hero1:#22356f;--hero2:#121d40;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 html{scroll-padding-top:90px;scroll-behavior:smooth}
@@ -163,11 +163,12 @@ tr.slowr td:last-child{color:var(--slow);font-weight:600}
 @media (max-width:760px){main{padding:0 12px 24px}.side{padding-top:10px}.top h1{font-size:22px}.badge{white-space:normal}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.row .fill{transition:none}}
 </style>
+<link rel="stylesheet" href="/legacy/kmt-brand.css"><style>:root{--page-hue:#d9822b}</style>
 </head>
 <body>
 <main>
 <aside class="side">
-  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2"/></svg></div>
+  <div class="logo" aria-hidden="true"><span class="kmt"></span></div>
   <nav class="nav" aria-label="Sections">
     <a href="#top" class="on" title="Dashboard" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
     <a href="#holdnow-p" title="On hold now" aria-label="On hold now"><svg viewBox="0 0 24 24"><path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M18 3v3M18 9h.01"/></svg><span>On hold now</span></a>
@@ -248,7 +249,6 @@ tr.slowr td:last-child{color:var(--slow);font-weight:600}
     <section class="panel c12" id="lines-p">
       <div class="tools">
         <div><h2 style="margin:0">Part lines</h2><p class="hint" style="margin:2px 0 0" id="tcount"></p></div>
-        <button class="btn" id="csv">Download these rows as CSV</button>
       </div>
       <div class="tablewrap"><table id="tbl">
         <thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody>
@@ -618,13 +618,6 @@ function renderTable(){
   $('pinfo').textContent=a.length?`${page*PS+1}-${Math.min(a.length,page*PS+PS)} of ${fmt(a.length)}`:'0 rows';
   $('prev').disabled=page<=0;$('next').disabled=page>=pages-1;
 }
-$('csv').onclick=()=>{
-  const a=sorted(),esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const head=['Date raised','Vehicle','Model','Year','OEM','Part','Part no.','Fulfilled','Days'];
-  const lines=[head.map(esc).join(',')].concat(a.map(r=>[dmy(r.d),r.v,r.m,r.y,r.o,r.p,r.n,dmy(r.f),r.t].map(esc).join(',')));
-  const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
-  const l=document.createElement('a');l.href=url;l.download='parts_awaiting_filtered.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
-};
 
 function render(){renderBar();renderActive();renderStrip();renderHoldNow();renderMonthly();renderDaily();renderTat();renderBand();renderOem();renderModel();renderParts();renderPartList();renderTable()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderMonthly()},120)});

@@ -36,8 +36,9 @@ test("supervisor dashboard shows every imported month", async ({ page }, info) =
 test("home button goes back to the Home page at every width", async ({ page }) => {
   await page.goto("/supervisor");
   await page.getByRole("link", { name: /home/i }).first().click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("link", { name: /Supervisor Performance/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/(#overview)?$/); // Home links land on the overview, past the landing intro (user's choice)
+  // the overview card (the freshness row in the header also links to it)
+  await expect(page.getByRole("link", { name: /^Supervisor Performance Jobsheets/ })).toBeVisible();
 });
 
 test("signed-out visitors are sent to the login page", async ({ browser }) => {

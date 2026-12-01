@@ -62,7 +62,14 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 - [x] TASK-551 Lint, typecheck, unit (51) and browser pass (44 checks: 7 pages × PC/phone × light/dark, roles, uploads); failures fixed (2026-11-23)
 - [~] TASK-552 SECURITY reviewed and updated; one hold file done (ADR-026); no "Undo upload" (user keeps the upload button as is); supervisor role when needed
 - [x] TASK-553 Browser test scripts in the repo (tests/browser: setup, fullpass, login, load); e2e spec signs in
+- [x] TASK-555 Third full testing pass (2026-12-01): lint, typecheck, unit 63/63, browser 47/47, login 43/43, XSS, Playwright 9/9, npm audit 0; sign-in checked over the PC's network IP
 - [x] TASK-554 Second full testing pass (2026-11-25): lint, typecheck, unit 52/52, browser 46/46, login 38/38, Playwright 9/9, load test clean; fixed: PO import needed the hold file named "PART AWAITING…", hold cards' sub-lines above the number
+
+## Phase 5c: Office-network hosting (ADR-040)
+- [x] TASK-560 Sign-in over plain HTTP on the office network (ALLOW_HTTP_LOGIN=1 in .env.local)
+- [x] TASK-561 Server kept running with pm2, starts with Windows
+- [ ] TASK-562 Firewall rule for port 3000 (needs an administrator) and a fixed IP for this PC (router DHCP reservation)
+- [ ] TASK-563 Staff accounts (`npm run user:add -- <name>`)
 
 ## Phase 6: Deploy (online, ADR-025; Vercel free plan, ADR-029; waiting for the user's GitHub / Supabase / Vercel accounts)
 - [ ] TASK-600 Move data + logins to Supabase; sync program on the office PC (publishes data, picks up online uploads)

@@ -79,3 +79,13 @@ Second full testing pass done 2026-11-25 (all green). Next: Phase 6 (going onlin
 - Trend (line) / Pattern (bar) buttons, top right: Vehicle Hold "Vehicles held, by month", Supervisor "Monthly trend", every Ancillary Monthly Trend chart. Not on "Daily hold vehicle for parts" or the Overview (user). Opens on the chart's original type; choice not remembered.
 - Landing video: the frames already carry the KMT logo and name; a stale preview build drew them a second time. Rebuild the preview after landing changes. Landing skips frames not loaded yet (phone crash).
 - Loose files not in Git on purpose: t.html, v.html, truck.mp4, ref.mp4 (video work), site/ (separate website prototype), .claude/.
+
+## Session 2026-11-29 (saved)
+- Brand/colour pass across all pages (ADR-037). Insights card: crossfade, per-month hover values, pauses off screen / hidden tab.
+- Final check before deploy: lint, typecheck, 61 unit tests, Playwright 9/9, fullpass 47/47, login 43/43, load test clean. The e2e home-button test now accepts /#overview and targets the overview card (the freshness chips also link to Supervisor).
+- The local server runs `next start` from a build: after any code change, stop it, `npm run build`, start again (building while it runs breaks its CSS). public/legacy files are read live.
+
+## Session 2026-12-01 (saved)
+- PO: Vendor lead time page (ADR-038), parts with several vendors grouped (fastest first, 2+ vendors filter), last received date; values centred in every PO list except part name / part no / vendor; ON ORDER shows "since <date> · N days". Vehicle Hold CSV download removed.
+- Login: welcome can no longer be skipped by a stray click; emblem loader over the card while signing in; brand intro on Home after sign-in (ADR-039).
+- Hosting on the office network (ADR-040): pm2 keeps the server up; firewall rule and staff accounts still to do (TASK-562/563). Third full testing pass green (TASK-555).

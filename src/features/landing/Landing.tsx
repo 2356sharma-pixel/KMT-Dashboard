@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { KmtEmblem } from "@/components/AppNav";
 
 /*
  * First screen after sign-in: "Move the Extraordinary." with a stretched "o" that is a navy window onto the truck video.
@@ -118,6 +119,8 @@ export function Landing() {
     <div ref={track} className="relative h-[420cqh] motion-reduce:h-[100cqh]">
       {/* flat navy, no glow */}
       <div ref={stage} className="pointer-events-none sticky top-0 z-10 h-[100cqh] overflow-hidden bg-[#0a1430] text-white">
+        {/* same faint grid as the dashboard stack below, so the two screens read as one surface */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.045)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
         <div ref={zoom} className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center will-change-transform">
           <h1 className="font-semibold leading-[0.95] tracking-[-0.045em] text-[min(12vw,17cqh)]">
             <span className="block">
@@ -129,10 +132,14 @@ export function Landing() {
           </h1>
         </div>
         <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
-        <div ref={intro} className="pointer-events-none absolute inset-x-0 top-[4cqh] flex justify-center">
-          <span className="text-[14px] text-[#aab7d8]">K M Trans Logistics · Repair Store Gidhani</span>
+        <div ref={intro} className="pointer-events-none absolute inset-x-0 top-[4cqh] flex flex-col items-center gap-3">
+          <KmtEmblem className="w-[clamp(64px,7vw,96px)] text-white" />
+          <span className="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-[13px] text-[#aab7d8]">K M Trans Logistics</span>
         </div>
-        <p className="pointer-events-none absolute inset-x-0 bottom-[3cqh] text-center text-[13px] text-[#aab7d8] motion-reduce:hidden">Scroll to enter the dashboard ↓</p>
+        <p className="pointer-events-none absolute inset-x-0 bottom-[3cqh] flex flex-col items-center gap-1.5 text-[13px] text-[#aab7d8] motion-reduce:hidden">
+          Scroll to enter the dashboard
+          <span aria-hidden="true" className="h-7 w-[18px] rounded-full border border-white/30 p-1"><span className="block h-1.5 w-full animate-bounce rounded-full bg-[#8fb0ff]" /></span>
+        </p>
       </div>
     </div>
   );

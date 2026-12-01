@@ -13,7 +13,7 @@ export interface Insight {
 export function InsightCard({ items }: { items: Insight[] }) {
   return (
     <section aria-label="Insights" className="flex min-w-0 flex-col gap-3 rounded-3xl border border-line bg-card p-4 shadow-[var(--shadow)]">
-      <InsightRotator titles={items.map((i) => i.title)} panels={items.map(Panel)} />
+      <InsightRotator titles={items.map((i) => i.title)} panels={items.map((it) => <Panel key={it.title} {...it} />)} />
     </section>
   );
 }
@@ -41,7 +41,7 @@ function Panel({ title, href, s, fmt, axis = fmt, foot, lowerIsBetter }: Insight
           {d !== null && <span className={`ml-1.5 ${tone}`}>{d > 0 ? "↑" : d < 0 ? "↓" : ""} {Math.abs(d).toFixed(0)}% vs {mon(s.months[last - 1])}</span>}
         </span>
       </p>
-      <Plot title={title} s={s} axis={axis} />
+      <Plot title={title} s={s} axis={axis} fmt={fmt} />
       <div className="mt-auto flex items-baseline justify-between gap-3">
         <p className="min-w-0 truncate text-[12px] text-muted" title={foot}>{foot}</p>
         <Link href={href} className="flex-none text-[13px] font-semibold hover:underline">Open ›</Link>
@@ -51,8 +51,8 @@ function Panel({ title, href, s, fmt, axis = fmt, foot, lowerIsBetter }: Insight
 }
 
 /** Month-by-month line, zero-based so a small move looks small; the latest month is the dot. */
-function Plot({ title, s, axis }: { title: string; s: Series; axis: (v: number) => string }) {
-  const W = 360, H = 104, L = 36, R = 10, T = 8, B = 20, iw = W - L - R, ih = H - T - B;
+function Plot({ title, s, axis, fmt }: { title: string; s: Series; axis: (v: number) => string; fmt: (v: number) => string }) {
+  const W = 360, H = 110, L = 36, R = 10, T = 8, B = 24, iw = W - L - R, ih = H - T - B;
   const max = Math.max(...s.values) * 1.15 || 1;
   const stepBase = Math.pow(10, Math.floor(Math.log10(max / 3)));
   const tick = Math.ceil(max / 3 / stepBase) * stepBase;
@@ -70,11 +70,20 @@ function Plot({ title, s, axis }: { title: string; s: Series; axis: (v: number) 
       ))}
       {s.months.map((m, i) =>
         s.months.length > 6 && i % 2 && i !== last ? null : (
-          <text key={m} x={x(i)} y={H - 6} textAnchor="middle">{mon(m)}</text>
+          <text key={m} x={x(i)} y={H - 4} textAnchor="middle">{mon(m)}</text>
         ),
       )}
       <path d={`M${pts.join("L")}`} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={x(last)} cy={y(s.values[last])} r={4} fill="var(--accent)" stroke="var(--card)" strokeWidth={2} />
+      {/* every month: a column you can hover (or tap) for its exact figure */}
+      {s.values.map((v, i) => (
+        <g key={s.months[i]} className="group">
+          <title>{`${mon(s.months[i])} ${s.months[i].slice(0, 4)}: ${fmt(v)}`}</title>
+          <rect x={x(i) - iw / (2 * last)} y={T} width={iw / last} height={ih} fill="transparent" />
+          <line x1={x(i)} x2={x(i)} y1={T} y2={T + ih} stroke="var(--line)" className="opacity-0 group-hover:opacity-100" />
+          <circle cx={x(i)} cy={y(v)} r={i === last ? 4 : 2.5} fill="var(--accent)" className={i === last ? "" : "opacity-40 group-hover:opacity-100"} />
+        </g>
+      ))}
     </svg>
   );
 }

@@ -22,6 +22,10 @@ interface PoLine {
   item: string;
   balance: number;
 }
+/** A PO line that has had a receipt: [supplier, item, PO date, last MRN date] (ISO dates) */
+export type Receipt = [supplier: string, item: string, po: string, mrn: string];
+/** [count, average, median, fastest, slowest] in days */
+type LeadStats = [number, number, number, number, number];
 interface Awaiting {
   d: string;
   veh: string;
@@ -43,6 +47,14 @@ export interface PoData {
   led: Record<string, number[][]>;
   /** every Part Awaiting entry per part key, newest first: [awaited on, vehicle, fulfilled on, days taken] */
   aw: Record<string, (string | number)[][]>;
+  /** vendor lead time = last MRN date - PO date, per PO line received (ADR-038). Missing until the PO import runs again. */
+  lead?: {
+    all: LeadStats;
+    /** [vendor, ...LeadStats, parts] slowest average first */
+    vendors: (string | number)[][];
+    /** [part, vendor, ...LeadStats, last received (MRN) date dd/mm/yyyy] */
+    parts: (string | number)[][];
+  };
   updatedAt: string;
   sources: string[];
 }
@@ -89,15 +101,20 @@ export function parsePoRegister(rows: Cell[][]) {
   if (at < 0) throw new Error('PO Register: header row with "PO No" and "Item Name" not found.');
   const h = rows[at].map((c) => text(c));
   const c = (n: string) => h.findIndex((x) => x === n);
-  const [po, d, sup, item, bal] = ["PO No", "PO Date", "Supplier", "Item Name", "Balance MRN Qty"].map(c);
+  const [po, d, sup, item, bal, lastMrn] = ["PO No", "PO Date", "Supplier", "Item Name", "Balance MRN Qty", "Last MRN Date"].map(c);
   if ([po, d, item, bal].some((i) => i < 0)) throw new Error("PO Register: PO No, PO Date, Item Name or Balance MRN Qty column missing.");
   const to = firstDate(rows.slice(0, at).flat().map((x) => text(x)).join(" "))[1] ?? "";
   const lines: PoLine[] = [];
+  const received: Receipt[] = [];
   for (const r of rows.slice(at + 1)) {
-    if (!text(r[po]) || num(r[bal]) <= 0) continue;
+    if (!text(r[po])) continue;
+    const pd = isoDate(r[d]), md = lastMrn < 0 ? "" : isoDate(r[lastMrn]);
+    // a receipt dated before its PO is a typing error, not a lead time
+    if (pd && md && md >= pd) received.push([text(r[sup]) || "(no supplier)", text(r[item]), pd, md]);
+    if (num(r[bal]) <= 0) continue;
     lines.push({ poNo: text(r[po]), d: isoDate(r[d]), supplier: text(r[sup]), item: text(r[item]), balance: num(r[bal]) });
   }
-  return { to, lines };
+  return { to, lines, received };
 }
 
 const tokens = (s: string) => s.split(/\||\s+-\s+/).map((x) => x.trim()).filter(Boolean);
@@ -141,6 +158,31 @@ export function parseAwaiting(sheets: Cell[][][]): Awaiting[] {
     }
   }
   return out;
+}
+
+const stats = (days: number[]): LeadStats => {
+  const s = [...days].sort((a, b) => a - b), n = s.length, m = n >> 1;
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  return [n, r1(s.reduce((a, x) => a + x, 0) / n), r1(n % 2 ? s[m] : (s[m - 1] + s[m]) / 2), s[0], s[n - 1]];
+};
+/** Vendor lead time (days from PO date to last MRN date): overall, per vendor, and per part + vendor. */
+export function leadTimes(received: Receipt[]): PoData["lead"] {
+  if (!received.length) return undefined;
+  const group = (k: (r: Receipt) => string) => {
+    const m = new Map<string, Receipt[]>();
+    for (const r of received) (m.get(k(r)) ?? m.set(k(r), []).get(k(r))!).push(r);
+    return [...m.values()];
+  };
+  const days = (rs: Receipt[]) => rs.map((r) => daysBetween(r[2], r[3]));
+  return {
+    all: stats(days(received)),
+    vendors: group((r) => r[0])
+      .map((rs) => [rs[0][0], ...stats(days(rs)), new Set(rs.map((r) => key(r[1]))).size])
+      .sort((a, b) => (b[2] as number) - (a[2] as number)),
+    parts: group((r) => `${key(r[1])}|${r[0]}`)
+      .map((rs) => [rs[0][1], rs[0][0], ...stats(days(rs)), dmy(rs.map((r) => r[3]).sort().pop()!)])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+  };
 }
 
 /** All figures, with the rules of the user's PO dashboard template (ADR-022). */
@@ -255,6 +297,7 @@ export function buildPoData(
     nat,
     led,
     aw: awLed,
+    lead: leadTimes(register.received),
     updatedAt: new Date().toISOString(),
     sources,
   };

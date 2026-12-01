@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildPoData } from "@/features/po/parse";
+import { buildPoData, leadTimes } from "@/features/po/parse";
 
 // ledger window ends 2026-11-21: 3-month usage from 2026-08-23, 30-day from 2026-10-22
 const tx = (d: string, nature: string, inQ: number, out: number): [string, string, string, number, number, number] => [d, "X", nature, inQ, out, 0];
 const ledger = (close: number, lines: ReturnType<typeof tx>[]) => ({ from: "2026-05-21", to: "2026-11-21", parts: [{ name: "PART A", no: "123456", close, tx: lines }] });
 const row = (l: ReturnType<typeof ledger>, orders: Parameters<typeof buildPoData>[2] = [], po: Parameters<typeof buildPoData>[1]["lines"] = []) =>
-  buildPoData(l, { to: "2026-11-21", lines: po }, orders, [], []).parts[0];
+  buildPoData(l, { to: "2026-11-21", lines: po, received: [] }, orders, [], []).parts[0];
 
 describe("buildPoData rules", () => {
   it("band, 15-day need, order qty and trend", () => {
@@ -29,4 +29,18 @@ describe("buildPoData rules", () => {
     const r = row(l, order, [{ poNo: "PO/1", d: "2026-11-12", supplier: "S", item: "PART A", balance: 4 }]);
     expect([r[7], r[8], r[16], r[20]]).toEqual([15, 11, 4, "PO/1"]);
   });
+});
+
+describe("vendor lead time", () => {
+  it("counts days from PO date to last MRN date, overall, per vendor and per part", () => {
+    const lead = leadTimes([
+      ["ACME", "Brake Pad", "2026-10-01", "2026-10-05"], // 4 days
+      ["ACME", "brake  pad", "2026-10-10", "2026-10-20"], // 10 days, same part (spacing/case ignored)
+      ["ZED", "Filter", "2026-10-01", "2026-10-02"], // 1 day
+    ])!;
+    expect(lead.all).toEqual([3, 5, 4, 1, 10]); // count, average, median, fastest, slowest
+    expect(lead.vendors[0]).toEqual(["ACME", 2, 7, 7, 4, 10, 1]); // slowest average first; 1 part
+    expect(lead.parts.find((p) => p[1] === "ACME")).toEqual(["Brake Pad", "ACME", 2, 7, 7, 4, 10, "20/10/2026"]); // last received
+  });
+  it("is left out when nothing has been received", () => expect(leadTimes([])).toBeUndefined());
 });

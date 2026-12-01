@@ -1,0 +1,30 @@
+/* Shared brand for the four legacy dashboards: the same navy header + KMT emblem as Home's overview header
+   (src/components/ui.tsx Hero). Linked last in each page so it wins over the page's own header rules. */
+header#top{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#22356f,#0a1430);color:#fff;border:0;border-radius:24px;padding:22px 28px;min-height:132px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+header#top::after{content:"";position:absolute;z-index:-1;right:64px;bottom:-12px;width:min(32%,380px);aspect-ratio:293/140;background:#fff;opacity:.16;pointer-events:none;
+  -webkit-mask:url(/landing/kmt-emblem.png) center/contain no-repeat;mask:url(/landing/kmt-emblem.png) center/contain no-repeat}
+header#top h1{color:#fff}
+header#top p,header#top .sub{color:#c9d3ee}
+header#top .badge{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);box-shadow:none}
+header#top .badge svg{stroke:currentColor}
+header#top .badge i{background:#8fb0ff}
+header#top .themebtn{display:none} /* the side rail already has the theme button; one per page */
+@media (max-width:640px){header#top{padding:18px 20px}header#top::after{right:12px;width:60%}}
+
+/* rail logo: the KMT emblem instead of the generic asterisk */
+.logo .kmt{display:block;width:36px;aspect-ratio:293/140;background:var(--accent,#1f2d5c);
+  -webkit-mask:url(/landing/kmt-emblem.png) center/contain no-repeat;mask:url(/landing/kmt-emblem.png) center/contain no-repeat}
+
+/* Dark mode colour, as on Home's overview: each headline figure box gets one of the five dashboard colours
+   (tint + border), and panels get a border in this page's own Home colour (--page-hue, set in each page).
+   The navy highlighted box on each page keeps its look. Light mode is untouched. */
+:root{--hue1:#2f6fe4;--hue2:#d9822b;--hue3:#0f9b8e;--hue4:#d64561;--hue5:#5b5bd6}
+[data-theme="dark"] :is(.kpis>.kpi,.strip>div,.c-kpi):nth-child(5n+1){--hue:var(--hue1)}
+[data-theme="dark"] :is(.kpis>.kpi,.strip>div,.c-kpi):nth-child(5n+2){--hue:var(--hue2)}
+[data-theme="dark"] :is(.kpis>.kpi,.strip>div,.c-kpi):nth-child(5n+3){--hue:var(--hue3)}
+[data-theme="dark"] :is(.kpis>.kpi,.strip>div,.c-kpi):nth-child(5n+4){--hue:var(--hue4)}
+[data-theme="dark"] :is(.kpis>.kpi,.strip>div,.c-kpi):nth-child(5n+5){--hue:var(--hue5)}
+[data-theme="dark"] :is(.kpis>.kpi:not(:nth-child(2)),.strip>div:not(:nth-child(1)),.c-kpi){
+  background:linear-gradient(160deg,color-mix(in srgb,var(--hue) 26%,#172033),#172033 62%);
+  border-color:color-mix(in srgb,var(--hue) 45%,transparent)}
+[data-theme="dark"] :is(.panel:not(.c-kpi),.card,#filters){border-color:color-mix(in srgb,var(--page-hue,#2f6fe4) 35%,rgba(255,255,255,.14))}

@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth";
 
 // Every page, the legacy dashboards in public/legacy and every API need a signed-in user (ADR-023).
-const OPEN = ["/login", "/api/auth/login", "/api/auth/logout"];
+// the emblem is the public company logo, drawn on the sign-in screen
+const OPEN = ["/login", "/api/auth/login", "/api/auth/logout", "/landing/kmt-emblem.png"];
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

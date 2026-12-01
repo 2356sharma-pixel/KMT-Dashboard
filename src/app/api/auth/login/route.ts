@@ -46,7 +46,9 @@ export async function POST(req: NextRequest) {
     "Path=/",
     "HttpOnly",
     "SameSite=Lax",
-    ...(process.env.NODE_ENV === "production" ? ["Secure"] : []),
+    // Secure = HTTPS only. ALLOW_HTTP_LOGIN=1 drops it for the office-network server at http://<pc-ip>:3000 (no HTTPS there);
+    // the session then travels unencrypted on that network. Never set it on an internet-facing host.
+    ...(process.env.NODE_ENV === "production" && process.env.ALLOW_HTTP_LOGIN !== "1" ? ["Secure"] : []),
     ...(long ? [`Max-Age=${LONG_SESSION_S}`] : []), // without it the cookie ends when the browser closes
   ].join("; ");
   res.headers.append("Set-Cookie", cookie);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { KmtEmblem } from "@/components/AppNav"; // circular with AppNav's useTheme import; fine, both are only used at render time
 
 // Same key as the Supervisor page, so a theme chosen on one page applies to the other.
 const THEME_KEY = "supDashTheme";
@@ -82,9 +83,7 @@ export function SectionRail({ items, theme, onToggleTheme }: { items: RailItem[]
     // nav bar at the top (user's choice), stays in view while scrolling
     <aside className="sticky top-0 z-30 flex items-center gap-3.5 overflow-x-auto bg-bg pb-1.5 pt-2.5 sm:pt-3.5">
       <div className="grid size-12 flex-none place-items-center text-accent" aria-hidden="true">
-        <Svg className="size-[34px] [stroke-width:2.2]">
-          <path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2" />
-        </Svg>
+        <KmtEmblem className="w-9" />
       </div>
       <nav aria-label="Sections" className="flex flex-none gap-2 rounded-[36px] border border-line bg-card px-2.5 py-2 shadow-[var(--shadow)]">
         {items.map((i) => (

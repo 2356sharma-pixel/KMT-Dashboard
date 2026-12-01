@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MultiSelect } from "@/components/MultiSelect";
-import { MoonIcon, type RailItem, SectionRail, SunIcon, useTheme } from "@/components/SectionRail";
-import { BarChart, field, Kpi, linkBtn, panel, Panel, pct, rs, Table, td, th, uniq } from "@/components/ui";
+import { type RailItem, SectionRail, useTheme } from "@/components/SectionRail";
+import { BarChart, field, Hero, Kpi, linkBtn, panel, Panel, pct, rs, Table, td, th, uniq } from "@/components/ui";
 import { cpkm, dayOf, filterEvents, fmtDay, ordinal, summarize, type Summary } from "./stats";
 import { E, type Event, type PartFile, type PartLifeIndex, type PartSummary } from "./types";
 
@@ -13,7 +13,6 @@ const rsKm = (x: number | null | undefined) =>
   x == null || !Number.isFinite(x) ? "–" : `₹${x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(x) < 1 ? 4 : 2 })}`;
 const partNos = (p: PartSummary) => (p.partNo ? p.partNo.split(", ") : []);
 
-const BADGE = "inline-flex items-center gap-[9px] rounded-full border border-line bg-card px-4 py-2.5 text-[13px] text-fg shadow-[var(--shadow)]";
 const RAIL_BASE: RailItem[] = [
   { id: "top", label: "Dashboard", icon: <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></> },
   { id: "filters", label: "Filters", icon: <path d="M4 5h16l-6 8v5l-4 2v-7z" /> },
@@ -145,31 +144,27 @@ export function PartLifeDashboard() {
   const anyFilter = names.length + nos.length + models.length + years.length + vehicles.length > 0 || !!from || !!to;
 
   return (
-    <div className="h-full scroll-pt-[84px] lg:scroll-pt-[240px] overflow-y-auto">
+    <div style={{ "--page-hue": "#2f6fe4" } as React.CSSProperties} className="h-full scroll-pt-[84px] lg:scroll-pt-[240px] overflow-y-auto">
       <div className="mx-auto grid max-w-[1760px] gap-[18px] px-3 pb-3 sm:px-[18px] sm:pb-[18px]">
         <SectionRail items={detail?.s ? [...RAIL_BASE, ...RAIL_DETAIL] : RAIL_BASE} theme={theme} onToggleTheme={toggle} />
         <div className="flex min-w-0 flex-col gap-4">
-        <header id="top" className="flex scroll-mt-4 flex-wrap items-center justify-between gap-4 px-1.5 pt-1">
+        <Hero id="top" className="scroll-mt-4">
           <div>
             <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.4px] sm:text-[26px]">Part Life Dashboard</h1>
-            <p className="mt-0.5 text-[13px] text-muted">
+            <p className="mt-0.5 text-[13px] opacity-80">
               Store parts issued to vehicles, {index.parts.length.toLocaleString("en-IN")} parts, {index.vehicles.length.toLocaleString("en-IN")} vehicles
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <span className="inline-flex items-center gap-2 px-1 py-2.5 text-[13px] text-muted">
-              <i className="size-2 rounded-full bg-accent" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 px-1 py-2.5 text-[13px] opacity-80">
+              <i className="size-2 rounded-full bg-[#8fb0ff]" aria-hidden="true" />
               {fmtDay(dayOf(index.from))} – {fmtDay(dayOf(index.to))}
             </span>
-            <span className="inline-flex items-center gap-2 px-1 py-2.5 text-[13px] text-muted">
+            <span className="inline-flex items-center gap-2 px-1 py-2.5 text-[13px] opacity-80">
               Data updated {new Date(index.updatedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}
             </span>
-            <button type="button" onClick={toggle} aria-label="Switch between light and dark mode" className={`${BADGE} cursor-pointer hover:bg-card2 focus-visible:outline-2 focus-visible:outline-accent`}>
-              {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-              {theme === "dark" ? "Light mode" : "Dark mode"}
-            </button>
           </div>
-        </header>
+        </Hero>
 
         <section id="filters" className={`${panel} z-20 scroll-mt-4 lg:sticky lg:top-[78px]`} aria-label="Filters">
           <div className="flex items-center justify-between gap-2">

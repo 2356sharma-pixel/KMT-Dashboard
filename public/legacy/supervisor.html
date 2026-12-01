@@ -17,12 +17,12 @@
   --font:"Inter","Geist","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
 }
 html[data-theme=dark]{
-  --bg:#0c1018; --card:#141a25; --card2:#1b2331; --line:rgba(255,255,255,.09); --hair:rgba(255,255,255,.08);
+  --bg:#070a11; --card:#172033; --card2:#212b40; --line:rgba(255,255,255,.14); --hair:rgba(255,255,255,.08);
   --fg:#f3f3f3; --muted:#a4acbd; --dim:#a4acbd;
   --accent:#9fb6e3; --accent-text:#9fb6e3; --accent-soft:rgba(159,182,227,.15);
   --ink:#f3f3f3; --ink-text:#0a0a0a; --dotink:#0a0a0a;
   --ok:#7fd6a0; --warn:#f2c96b; --bad:#f29a86; --blue:#9fb6e3; --cyan:#8fd3e8;
-  --sticky:#141a25; --hero1:#22356f; --hero2:#121d40;
+  --sticky:#172033; --hero1:#22356f; --hero2:#121d40;
   --shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);
 }
 html[data-theme=dark] .kpis .kpi:nth-child(2){color:#ffffff}
@@ -274,11 +274,12 @@ html{scroll-padding-top:90px}
 @media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}.main,.rail{grid-column:1}}
 @media (max-width:760px){.app{padding:0 12px 12px}.side{padding-top:10px}}
 </style>
+<link rel="stylesheet" href="/legacy/kmt-brand.css"><style>:root{--page-hue:#5b5bd6}</style>
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2"/></svg></div>
+    <div class="logo" aria-hidden="true"><span class="kmt"></span></div>
     <nav class="panel nav" aria-label="Sections">
       <a href="#top" class="on" data-nav title="Dashboard" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Dashboard</span></a>
       <a href="#trend" data-nav title="Monthly trend" aria-label="Monthly trend"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9"/></svg><span class="lbl">Monthly trend</span></a>

@@ -1,10 +1,21 @@
 // Building blocks shared by the dashboard pages (styles from docs/DESIGN.md).
+import { KmtEmblem } from "@/components/AppNav";
 
 export const rs = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? "–" : `₹${x.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 export const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 export const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 
-export const panel = "rounded-3xl border border-line bg-card p-4 shadow-[var(--shadow)] sm:p-5";
+/** Navy page header with the KMT emblem; the same look as public/legacy/kmt-brand.css on the HTML dashboards. */
+export function Hero({ id, className = "", children }: { id?: string; className?: string; children: React.ReactNode }) {
+  return (
+    <header id={id} className={`relative isolate flex min-h-[132px] flex-wrap items-start justify-between gap-4 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--hero1),var(--hero2))] p-5 text-hero-ink shadow-[var(--shadow)] sm:px-7 sm:py-[22px] ${className}`}>
+      <KmtEmblem className="pointer-events-none absolute -bottom-3 right-3 -z-10 w-[60%] max-w-[380px] opacity-[0.16] sm:right-16 sm:w-[32%]" />
+      {children}
+    </header>
+  );
+}
+
+export const panel = "pnl rounded-3xl border border-line bg-card p-4 shadow-[var(--shadow)] sm:p-5";
 export const th = "whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-muted";
 export const td = "whitespace-nowrap px-3 py-2 text-sm tabular-nums";
 export const field = "min-h-11 w-full rounded-xl border border-line bg-card2 px-3 text-sm text-fg focus-visible:outline-2 focus-visible:outline-accent";

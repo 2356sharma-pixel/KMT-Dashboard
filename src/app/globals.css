@@ -25,9 +25,11 @@
 /* Dark: from the system setting unless the page's theme button chose light, or whenever it chose dark. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0c1018;
-    --card: #141a25;
-    --card2: #1b2331;
+    --bg: #070a11;
+    --card: #172033;
+    --card2: #212b40;
+    --tb: 2.2; /* Home: dashboard colour tints, stronger on dark */
+    --hb: 45%; /* Home: card border in the dashboard colour */
     --fg: #f3f3f3;
     --muted: #a4acbd;
     --accent: #9fb6e3;
@@ -35,7 +37,7 @@
     --accent-soft: rgba(159,182,227, 0.15);
     --bad: #f29a86;
     --ok: #7fd6a0;
-    --line: rgba(255, 255, 255, 0.09);
+    --line: rgba(255, 255, 255, 0.14);
     --ink: #f3f3f3;
     --ink-text: #0a0a0a;
     --hero1: #22356f;
@@ -45,9 +47,11 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0c1018;
-  --card: #141a25;
-  --card2: #1b2331;
+  --bg: #070a11;
+  --card: #172033;
+  --card2: #212b40;
+  --tb: 2.2; /* Home: dashboard colour tints, stronger on dark */
+  --hb: 45%; /* Home: card border in the dashboard colour */
   --fg: #f3f3f3;
   --muted: #a4acbd;
   --accent: #9fb6e3;
@@ -55,7 +59,7 @@
   --accent-soft: rgba(159,182,227, 0.15);
   --bad: #f29a86;
   --ok: #7fd6a0;
-  --line: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.14);
   --ink: #f3f3f3;
   --ink-text: #0a0a0a;
   --hero1: #22356f;
@@ -103,3 +107,47 @@ body {
 .kpis > :nth-child(2) .kpi-n {
   color: #dce6ff;
 }
+
+/* Home cards and figures: border in their dashboard colour (--hue), only on dark (--hb is 0 on light) */
+.hued { border-color: color-mix(in srgb, var(--hue) var(--hb, 0%), var(--line)); }
+
+/* Dark mode colour on the React dashboards (Part Life, Update), same as the HTML dashboards' kmt-brand.css:
+   headline boxes cycle through the five dashboard colours, panels get a border in the page colour (--page-hue). */
+[data-theme="dark"] .kpis > :nth-child(5n+1) { --hue: #2f6fe4; }
+[data-theme="dark"] .kpis > :nth-child(5n+2) { --hue: #d9822b; }
+[data-theme="dark"] .kpis > :nth-child(5n+3) { --hue: #0f9b8e; }
+[data-theme="dark"] .kpis > :nth-child(5n+4) { --hue: #d64561; }
+[data-theme="dark"] .kpis > :nth-child(5n+5) { --hue: #5b5bd6; }
+[data-theme="dark"] .kpis > :not(:nth-child(2)) {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--hue) 26%, var(--card)), var(--card) 62%);
+  border-color: color-mix(in srgb, var(--hue) 45%, transparent);
+}
+[data-theme="dark"] .pnl { border-color: color-mix(in srgb, var(--page-hue, #2f6fe4) 35%, var(--line)); }
+
+/* Brand intro after sign-in (src/features/landing/LoginIntro.tsx, from ref.5): ~2.7 s, then it is gone.
+   0-0.9 s the emblem rides in from the left (revealed front to back, like the speed lines), 0.7-1.5 s a light sweeps across it,
+   1.5 s it wipes away bottom first, 2 s the two halves part from a lit centre line onto the landing.
+   Never blocks clicks; skipped entirely with reduced motion. */
+.kmt-intro { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
+/* the landing's own colours: deep navy, a soft light behind the emblem, the same faint grid. Each half draws the full
+   screen-wide picture (100vw) from its own side, so the two halves join into one image and carry it as they part. */
+.kmt-intro-p { position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+    radial-gradient(ellipse 55% 50% at 50% 48%, #1f3170 0%, #0f1b44 55%, #070d24 100%) var(--side) 0 / 100vw 100% no-repeat, #0a1430;
+  animation: kmt-open 700ms cubic-bezier(0.7, 0, 0.2, 1) 2000ms forwards; }
+.kmt-intro-p.l { left: 0; --side: left; --to: -100%; --glow: inset -3px 0 0 #8fb0ff; }
+.kmt-intro-p.r { right: 0; --side: right; --to: 100%; --glow: inset 3px 0 0 #8fb0ff; }
+/* the lit edges appear only as the halves part, not as a line through the emblem */
+@keyframes kmt-open { from { box-shadow: var(--glow); } to { transform: translateX(var(--to)); box-shadow: var(--glow); } }
+.kmt-intro-logo { position: absolute; left: 50%; top: 50%; width: min(240px, 46vw); translate: -50% -50%; color: #fff;
+  clip-path: inset(0 0 0 0);
+  animation: kmt-logo-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both, kmt-logo-out 450ms cubic-bezier(0.7, 0, 0.84, 0) 1500ms forwards; }
+@keyframes kmt-logo-in { from { clip-path: inset(0 100% 0 0); transform: translateX(-28px); opacity: 0.4; } }
+@keyframes kmt-logo-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); transform: translateY(-10px); } }
+/* the light sweep: the emblem is a mask (KmtEmblem), so a moving gradient behind it shows only through the logo */
+.kmt-intro-logo > span { background-image: linear-gradient(100deg, transparent 35%, #8fb0ff 50%, transparent 65%);
+  background-size: 300% 100%; background-repeat: no-repeat; background-position: 150% 0;
+  animation: kmt-sheen 800ms ease-in-out 700ms forwards; }
+@keyframes kmt-sheen { to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .kmt-intro { display: none; } }
