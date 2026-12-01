@@ -45,6 +45,7 @@ They never touch the real data, folders or accounts.
    - `node tests/browser/fullpass.cjs <test dir>` — every page × desktop/phone × light/dark, inside checks (Ancillary tabs, Part Life part + Excel, PO pop-up and two pages, Vehicle Hold cards and consumption bands), Home figures vs each dashboard, admin upload/update/history, viewer limits, log out. Screenshots in `<test dir>/shots`.
    - `node tests/browser/login.cjs <shots dir>` — login page in Chrome, Edge, Firefox, WebKit, all sizes, keyboard, accessibility (axe), simulated sign-in replies.
    - `node tests/browser/load.mjs` — load test on :3100.
+   - `node tests/browser/security.cjs [http://<pc-ip>:3100]` — security probes: headers, sessions, upload abuse, real lockout (start the test server with `-H 0.0.0.0` to pass the PC address; locks the test accounts for 10 minutes, so run it last or restart the test server).
    - `node tests/browser/xss.cjs <test dir>` — attack test: harmful Excel text in PO data must show as text and never run (changes the test copy; run setup again after).
    - `npx playwright test` — the Supervisor spec (set `DATA_DIR` to the test copy's data; signs in as `e2e-admin`).
 5. Stop the server and delete `<temp>/kmt-e2e`.

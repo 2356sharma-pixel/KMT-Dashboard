@@ -30,3 +30,9 @@ Validate before touching stored data:
 ## Data privacy
 - Company Excel files (driver names, vehicles, costs) never go into Git or GitHub.
 - The sync program authenticates with its own revocable key per PC.
+
+## Office-network hosting (ADR-040), checked 2026-12-01
+- Sign-in over plain HTTP on the office network (`ALLOW_HTTP_LOGIN=1`): the session cookie is still HttpOnly and SameSite=Lax but not Secure, so it crosses the office network unencrypted. Acceptable inside the office only; never on an internet-facing host.
+- Wrong-password lock: 5 tries, then 10 minutes, counted per username **and** per computer. A locked computer blocks every user on that computer (by design: one PC cannot try many names); other computers are not affected.
+- Known limit: the computer count reads the `x-forwarded-for` header, which a client can set itself, so the per-computer count can be dodged; the per-username count cannot. Moves to the database with TASK-501.
+- Automated probes: `tests/browser/security.cjs` (headers, cookie flags, signed-out APIs and pages, forged/made-up sessions, upload abuse: viewer, cross-site, .exe, renamed non-Excel, folder-escaping names, replace outside the folder, over 100 MB, and the real lockout). 27/27 on 2026-12-01.
