@@ -187,3 +187,6 @@ Until the online plan (ADR-025) has its accounts, the dashboard is hosted from t
 
 ## ADR-041: Office network is the hosting, not just a first step (user, 2026-12-01)
 The user updates data only from this PC (the dashboard folders + Update dashboard) or with the admin ID on the Update data page; nothing else. So the dashboard stays on the office network (ADR-040) and the online plan (ADR-025: Vercel, Supabase, sync program) is set aside. TASK-501, 600, 402 and 603-605 are not needed unless the user later wants access from outside the office.
+
+## ADR-042: Office link by computer name; admin changes checked against the Host used (2026-12-01)
+The office opens the dashboard as http://MAINTENANCE1:3000 (this PC's name), so no fixed IP or router change is needed; http://<pc-ip>:3000 also works. Found while testing this: the same-site check on Upload / Update dashboard compared the browser's Origin with the server's own address (localhost), so admins on other PCs were refused (403). `sameOrigin` now compares the Origin with the Host the browser used (tests/unit/same-origin.test.ts); other websites are still refused (security.cjs).

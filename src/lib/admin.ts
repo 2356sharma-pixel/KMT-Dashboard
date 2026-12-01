@@ -9,7 +9,14 @@ export async function currentAdmin() {
 }
 
 /** Changes must come from this site's own pages (the session cookie is also SameSite=Lax). */
+// Compared with the Host the browser used: req.url carries the server's own address (localhost), so a page opened as
+// http://<pc-name>:3000 or http://<pc-ip>:3000 from another office PC was refused. A cross-site page cannot fake Host.
 export const sameOrigin = (req: Request) => {
   const origin = req.headers.get("origin");
-  return !origin || origin === new URL(req.url).origin;
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === req.headers.get("host");
+  } catch {
+    return false; // "null" or a malformed origin
+  }
 };

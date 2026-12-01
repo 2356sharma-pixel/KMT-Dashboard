@@ -68,8 +68,8 @@ Work one task at a time: Implement → Mark complete → next. Testing is one co
 ## Phase 5c: Office-network hosting (ADR-040)
 - [x] TASK-560 Sign-in over plain HTTP on the office network (ALLOW_HTTP_LOGIN=1 in .env.local)
 - [x] TASK-561 Server kept running with pm2, starts with Windows
-- [ ] TASK-562 Firewall rule for port 3000 (needs an administrator) and a fixed IP for this PC (router DHCP reservation)
-- [ ] TASK-563 Staff accounts (`npm run user:add -- <name>`)
+- [ ] TASK-562 Network set to Private + firewall rule for port 3000 (needs an administrator). Fixed IP not needed: the link uses the PC name http://MAINTENANCE1:3000 (ADR-042)
+- [ ] TASK-563 Staff accounts (`npm run user:add -- <name>`) — later, when the user asks
 
 ## Phase 6: Deploy online — SET ASIDE (user, 2026-12-01, ADR-041: office network only) (online, ADR-025; Vercel free plan, ADR-029; waiting for the user's GitHub / Supabase / Vercel accounts)
 - [ ] TASK-600 Move data + logins to Supabase; sync program on the office PC (publishes data, picks up online uploads)
