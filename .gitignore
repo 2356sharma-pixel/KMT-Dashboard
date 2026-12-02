@@ -12,10 +12,10 @@ test-results/
 .env.*.local
 .claude/settings.local.json
 
-# company data must never be committed
-*.xlsx
-*.xls
-*.csv
+# Excel workbooks ARE committed (user, 2026-12-02). Not committed: Excel's own lock files and the _old backups
+# the Update data page keeps (each Part Life backup is ~60 MB).
+~$*
+_old/
 
 .vercel
 .DS_Store
