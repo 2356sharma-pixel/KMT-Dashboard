@@ -6,7 +6,7 @@ import path from "node:path";
 import { head, put } from "@vercel/blob";
 import { SOURCES } from "@/features/update/sources";
 
-const ROOT = process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), "..");
+const ROOT = process.env.DATA_FOLDERS_ROOT ?? process.cwd();
 for (const s of SOURCES) {
   const dir = path.join(ROOT, s.folder);
   for (const e of readdirSync(dir, { withFileTypes: true, recursive: true })) {

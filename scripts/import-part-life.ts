@@ -1,5 +1,5 @@
 // Imports Part Life: every 91158 Spare Detail report in a folder + FILE/Jobsheet Register + FILE/Vehicle Listing.
-// Usage: npm run import:part-life [-- <folder>]   (default: ../Part Life). Takes a few minutes for six years.
+// Usage: npm run import:part-life [-- <folder>]   (default: ./Part Life). Takes a few minutes for six years.
 import { createReadStream, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildKm, dayNumber, LABELS, type Label, partLife } from "@/features/part-life/km";
@@ -19,7 +19,7 @@ const AGREED: Array<[string, string, number, Label]> = [
   ["2335RJ47GA", "2025-09-05 17:43:00", 314889, "CORRECTED"],
 ];
 
-const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "Part Life"));
+const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? process.cwd(), "Part Life"));
 const fileDir = path.join(dir, "FILE");
 
 function pick(folder: string, label: string, re: RegExp) {

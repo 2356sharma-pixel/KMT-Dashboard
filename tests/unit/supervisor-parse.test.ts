@@ -16,7 +16,7 @@ test("percent text becomes a number", () => {
 });
 
 // Real company files live outside the repo (ADR-007); these tests skip where they are absent.
-const DIR = path.resolve(__dirname, "../../../supervisor");
+const DIR = path.resolve(__dirname, "../../supervisor");
 const find = (re: RegExp) => readdirSync(DIR).find((f) => re.test(f));
 const haveData = existsSync(DIR) && !!find(/^master sheet.*\.xlsx$/i);
 

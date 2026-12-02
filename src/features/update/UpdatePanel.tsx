@@ -161,7 +161,7 @@ function SourceCard({ s, cloud, disabled, note, onUpload, onRun }: { s: Src; clo
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[17px] font-semibold">{s.title}</h2>
-          <p className="mt-0.5 text-[12.5px] text-muted">{cloud ? "Needs" : `Folder: Desktop › Dashboard › ${s.folder} · needs`}: {s.needs}</p>
+          <p className="mt-0.5 text-[12.5px] text-muted">{cloud ? "Needs" : `Folder: Desktop › Dashboard › fleet-dashboard › ${s.folder} · needs`}: {s.needs}</p>
           <p className="mt-0.5 text-[12.5px] text-muted">Dashboard last updated: <b className="font-semibold text-fg">{s.builtAt ? new Date(s.builtAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "never"}</b></p>
         </div>
         <div className="flex flex-wrap gap-2">

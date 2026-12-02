@@ -1,12 +1,12 @@
 // Imports the Vehicle Hold For Parts register for the Part Awaiting page.
-// Usage: npm run import:part-awaiting [-- <folder>]   (default: ../Vehicle Hold For Parts)
+// Usage: npm run import:part-awaiting [-- <folder>]   (default: ./Vehicle Hold For Parts)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseHoldWorkbook } from "@/features/part-awaiting/parse";
 import { saveHoldData } from "@/services/partAwaitingStore";
 import { readNamedSheets } from "@/utils/excel";
 
-const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "Vehicle Hold For Parts"));
+const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? process.cwd(), "Vehicle Hold For Parts"));
 
 async function main() {
   const hits = readdirSync(dir).filter((f) => /\.xlsx$/i.test(f) && !f.startsWith("~$"));

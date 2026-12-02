@@ -1,11 +1,11 @@
 // Imports the supervisor Excel files from a folder into the local data store.
-// Usage: npm run import:supervisor [-- <folder>]   (default: ../supervisor)
+// Usage: npm run import:supervisor [-- <folder>]   (default: ./supervisor)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseSupervisorFiles } from "@/features/supervisor/parse";
 import { saveSupervisorData } from "@/services/supervisorStore";
 
-const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "supervisor"));
+const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? process.cwd(), "supervisor"));
 const files = readdirSync(dir);
 
 function pick(label: string, re: RegExp) {

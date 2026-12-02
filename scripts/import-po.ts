@@ -1,15 +1,15 @@
 // Imports the PO DATA folder (Stock Ledger, PO Register, R PARTS order lists) for the PO Dashboard.
 // Part Awaiting comes from the Vehicle Hold For Parts folder: one file feeds both dashboards.
-// Usage: npm run import:po [-- <folder>]   (default: ../PO DATA)
+// Usage: npm run import:po [-- <folder>]   (default: ./PO DATA)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildPoData, parseAwaiting, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
 import { savePoData } from "@/services/poStore";
 import { readRows, readSheets } from "@/utils/excel";
 
-const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "PO DATA"));
+const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? process.cwd(), "PO DATA"));
 
-const holdDir = path.join(process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), ".."), "Vehicle Hold For Parts");
+const holdDir = path.join(process.env.DATA_FOLDERS_ROOT ?? process.cwd(), "Vehicle Hold For Parts");
 
 function pick(label: string, re: RegExp, from = dir) {
   const hits = readdirSync(from).filter((f) => re.test(f) && !f.startsWith("~$"));

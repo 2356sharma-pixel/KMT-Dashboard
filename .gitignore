@@ -35,3 +35,7 @@ data/**/*.tmp
 *.tsbuildinfo
 next-env.d.ts
 .env*
+
+# Python cache from the Part Life km script
+__pycache__/
+*.pyc

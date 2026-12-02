@@ -4,7 +4,7 @@ import path from "node:path";
 import { MAX_UPLOAD_BYTES, safeXlsxName, type Source } from "@/features/update/sources";
 
 // shortcut: works while the server runs on the PC that holds the data folders; online hosting needs uploads stored in Supabase (ADR-024).
-const ROOT = process.env.DATA_FOLDERS_ROOT ?? path.join(process.cwd(), "..");
+const ROOT = process.env.DATA_FOLDERS_ROOT ?? process.cwd();
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
 const HISTORY = path.join(DATA_DIR, "update-history.json");
 const BACKUP = "_old";

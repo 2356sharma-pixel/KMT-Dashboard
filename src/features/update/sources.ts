@@ -2,7 +2,7 @@
 export interface Source {
   id: string;
   title: string;
-  /** folder next to the project, e.g. ../PO DATA */
+  /** folder inside the project, e.g. PO DATA (DATA_FOLDERS_ROOT can point elsewhere) */
   folder: string;
   /** npm script that rebuilds this dashboard's data from the folder */
   script: string;
