@@ -21,6 +21,7 @@
     "deploy": "vercel deploy --prod"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "exceljs": "^4.4.0",
     "next": "16.4.6",
     "react": "19.3.0",

@@ -137,7 +137,11 @@ export function runImport(s: Source, by: string) {
     await addHistory({ at: j.endedAt, by, source: s.id, action: "update", ok, detail: last.slice(0, 400) });
   };
   child.on("error", (e) => ((j.output += `\n${e.message}`), done(false)));
-  child.on("close", (code) => done(code === 0));
+  child.on("close", (code, signal) => {
+    // a run that dies without a word (killed, out of memory) still says why in the history
+    if (code !== 0 && !j.output.trim()) j.output = `The import stopped (exit code ${code ?? "none"}${signal ? `, ${signal}` : ""}) without a message. If the PC is low on memory, close other programs and try again.`;
+    done(code === 0);
+  });
   return j;
 }
 

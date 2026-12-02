@@ -12,7 +12,8 @@ import { LoginIntro } from "@/features/landing/LoginIntro";
 import { StackMotion } from "@/features/landing/StackMotion";
 import { redirect } from "next/navigation";
 import { ScrollToHash } from "@/components/ScrollToHash";
-import { currentAdmin, READ_ONLY } from "@/lib/admin";
+import { currentAdmin } from "@/lib/admin";
+import { CLOUD } from "@/services/cloudUpdate";
 import { currentUser } from "@/lib/auth";
 import { loadAncillaryData } from "@/services/ancillaryStore";
 import { loadHoldData } from "@/services/partAwaitingStore";
@@ -451,8 +452,8 @@ async function Overview() {
             <div>
               <h2 className="text-[18px] font-semibold tracking-[-0.2px]">Update data</h2>
               <p className="mt-1 text-[13px] text-muted">
-                {READ_ONLY
-                  ? "Data is updated on the office PC. Open this to find the link; changes appear here after they are published."
+                {CLOUD
+                  ? "Upload new Excel files and refresh a dashboard. Shows who updated what."
                   : "Upload new Excel files, or refresh a dashboard after changing its folder on this PC. Shows who updated what."}
               </p>
             </div>

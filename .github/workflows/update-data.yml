@@ -1,0 +1,47 @@
+# "Update dashboard" on the hosted site (ADR-045): the site starts this with the dashboard id, the admin's name and a
+# signed, read-only download link (valid 1 hour) for each Excel file the import reads. It rebuilds data/ with the same
+# npm import as on a PC, commits and pushes; Vercel then redeploys with the new data. One update at a time.
+name: Update data
+run-name: "${{ inputs.source }} · ${{ inputs.by }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      source: { description: "Dashboard id (part-life, ancillary, part-awaiting, po, supervisor)", required: true, type: string }
+      by: { description: "Admin who pressed Update", required: true, type: string }
+      files: { description: "JSON list of {path, url} from the site", required: true, type: string }
+
+concurrency: { group: update-data, cancel-in-progress: false }
+permissions: { contents: write }
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+
+      - name: Download the Excel files
+        env: { FILES: "${{ inputs.files }}", ROOT: "${{ runner.temp }}/folders" }
+        run: node scripts/fetch-sources.mjs
+
+      - name: Rebuild the dashboard data
+        env: { DATA_FOLDERS_ROOT: "${{ runner.temp }}/folders", SOURCE: "${{ inputs.source }}" }
+        run: |
+          case "$SOURCE" in part-life|ancillary|part-awaiting|po|supervisor) ;; *) echo "Unknown dashboard $SOURCE"; exit 1 ;; esac
+          npm run --silent "import:$SOURCE"
+
+      - name: Publish
+        env: { SOURCE: "${{ inputs.source }}", BY: "${{ inputs.by }}" }
+        run: |
+          # the repo owner as author, so Vercel deploys the commit
+          git config user.name "2356sharma-pixel"
+          git config user.email "333181872+2356sharma-pixel@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "No change in the data."; exit 0; fi
+          git commit -m "Data update: $SOURCE (by $BY)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

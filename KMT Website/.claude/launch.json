@@ -1,0 +1,3 @@
+{"version":"0.0.1","configurations":[
+{"name":"kmt-website","runtimeExecutable":"python","runtimeArgs":["-m","http.server","8766","-d","C:\\Users\\NEW\\Desktop\\KMT Website"],"port":8766}
+]}
