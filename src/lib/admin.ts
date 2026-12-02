@@ -11,6 +11,8 @@ export async function currentAdmin() {
 /** The Vercel copy is a read-only snapshot published from the office PC (ADR-043): no uploads or imports there. */
 export const READ_ONLY = !!process.env.VERCEL;
 export const READ_ONLY_MSG = "This online copy is read-only. Data is updated on the office PC and published from there.";
+/** Where admins update data: the office PC, reachable inside the office network only (ADR-042). */
+export const OFFICE_UPDATE_URL = "http://MAINTENANCE1:3000/update";
 
 /** Changes must come from this site's own pages (the session cookie is also SameSite=Lax). */
 // Compared with the Host the browser used: req.url carries the server's own address (localhost), so a page opened as

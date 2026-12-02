@@ -436,7 +436,7 @@ async function Overview() {
         {boards.map((b) => (
           <Card key={b.href} b={b} />
         ))}
-        {admin && !READ_ONLY && (
+        {admin && (
           <Link
             href="/update"
             className="group flex flex-col justify-between gap-4 rounded-3xl border border-dashed border-accent bg-accent-soft p-4 hover:bg-card focus-visible:outline-2 focus-visible:outline-accent"
@@ -450,7 +450,11 @@ async function Overview() {
             </div>
             <div>
               <h2 className="text-[18px] font-semibold tracking-[-0.2px]">Update data</h2>
-              <p className="mt-1 text-[13px] text-muted">Upload new Excel files, or refresh a dashboard after changing its folder on this PC. Shows who updated what.</p>
+              <p className="mt-1 text-[13px] text-muted">
+                {READ_ONLY
+                  ? "Data is updated on the office PC. Open this to find the link; changes appear here after they are published."
+                  : "Upload new Excel files, or refresh a dashboard after changing its folder on this PC. Shows who updated what."}
+              </p>
             </div>
             <span className="text-[14px] font-semibold group-hover:underline">Open ›</span>
           </Link>
