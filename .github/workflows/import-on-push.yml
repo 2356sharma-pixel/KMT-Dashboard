@@ -1,0 +1,50 @@
+# Excel pushed → dashboard data rebuilt → site updated (ADR-047). When a push changes workbooks in a dashboard folder,
+# this runs that dashboard's npm import on the files in the repo, commits data/ and pushes; Vercel then redeploys.
+# The data commit does not touch the folders (and pushes made with GITHUB_TOKEN start no workflows), so it cannot loop.
+name: Import on push
+
+on:
+  push:
+    branches: [main]
+    paths: ["Part Life/**", "ANCILLARY/**", "Vehicle Hold For Parts/**", "PO DATA/**", "supervisor/**"]
+  # "Run workflow" on GitHub (Actions tab) rebuilds every dashboard from the workbooks in the repo
+  workflow_dispatch:
+
+concurrency: { group: update-data, cancel-in-progress: false }
+permissions: { contents: write }
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+
+      - name: Rebuild the data of each changed dashboard
+        env: { BEFORE: "${{ github.event.before }}", AFTER: "${{ github.sha }}" }
+        run: |
+          # a manual run, a first push or a force push has no usable "before": rebuild every dashboard
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then changed=$(git diff --name-only "$BEFORE" "$AFTER"); else changed=$(printf 'Part Life/\nANCILLARY/\nVehicle Hold For Parts/\nPO DATA/\nsupervisor/\n'); fi
+          echo "$changed"
+          run() { echo "::group::$1"; npm run --silent "$1"; echo "::endgroup::"; }
+          # Vehicle Hold also feeds PO: import:part-awaiting runs import:po after itself
+          if grep -q '^Vehicle Hold For Parts/' <<<"$changed"; then run import:part-awaiting
+          elif grep -q '^PO DATA/' <<<"$changed"; then run import:po; fi
+          grep -q '^ANCILLARY/' <<<"$changed" && run import:ancillary
+          grep -q '^supervisor/' <<<"$changed" && run import:supervisor
+          grep -q '^Part Life/' <<<"$changed" && run import:part-life
+          true
+
+      - name: Publish
+        run: |
+          git config user.name "2356sharma-pixel"
+          git config user.email "333181872+2356sharma-pixel@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "No change in the data."; exit 0; fi
+          git commit -m "Data update from pushed Excel files"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

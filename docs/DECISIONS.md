@@ -199,3 +199,6 @@ Replaces the read-only part of ADR-043: the Vercel site has the same Update data
 
 ## ADR-046: The dashboard folders live inside the project (user, 2026-12-02)
 The user moved the Excel folders (Part Life, ANCILLARY, Vehicle Hold For Parts, PO DATA, supervisor) and the design reference folders into fleet-dashboard/. The default folder root is now the project folder (`process.cwd()`) in updateService and every import script; DATA_FOLDERS_ROOT still overrides it (GitHub Actions, tests). Workbooks stay out of Git (*.xlsx ignored); .vercelignore keeps these folders, videos and PDFs out of deploys.
+
+## ADR-047: Pushing Excel rebuilds the data on GitHub (user, 2026-12-04)
+The workbooks are in the repo now, and the site reads data/ (built by the imports), not Excel. .github/workflows/import-on-push.yml runs on a push to main that changes files in a dashboard folder: it runs the import of each changed folder (Vehicle Hold also rebuilds PO), commits data/ as the repo owner and pushes, so Vercel redeploys (~2-10 min; Part Life the longest). "Run workflow" in the Actions tab rebuilds all five. Shares the update-data concurrency group with ADR-045's workflow.
