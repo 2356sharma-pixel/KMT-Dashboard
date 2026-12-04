@@ -40,7 +40,7 @@ h2{font-size:19px;font-weight:400}
 h3{font-size:15.5px;font-weight:400;color:var(--ink)}
 .num,td.n,th.n{font-variant-numeric:tabular-nums}
 td.num{white-space:nowrap}
-.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--gline);box-shadow:var(--shadow);border-radius:16px}
+.glass{background:var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);border-radius:16px}
 /* top bar */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px;font-family:var(--f-disp);font-size:17px}
@@ -76,7 +76,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid 
 /* generic cards */
 .grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
-.panel{background:var(--glass);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--gline);box-shadow:var(--shadow);border-radius:16px;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);border-radius:16px;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .panel .sub{font-size:12px;color:var(--ink2);margin:0}
 .inset{background:var(--glass2);border:1px solid var(--gline);border-radius:12px;padding:6px 12px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -90,7 +90,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid 
 .tw{overflow-x:auto;min-width:0}
 table{border-collapse:collapse;width:100%;font-size:12.5px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:middle}
-th{font-size:11px;color:var(--muted);font-weight:500;background:transparent;position:sticky;top:0;backdrop-filter:blur(10px)}
+th{font-size:11px;color:var(--muted);font-weight:500;background:var(--glass2);position:sticky;top:0}
 td.n,th.n{text-align:right;white-space:nowrap}
 tr.grp td{background:var(--line2);font-family:var(--f-disp);font-size:13px;color:var(--ink2)}
 .best{background:var(--good-bg);color:var(--good);font-weight:600}
@@ -141,7 +141,7 @@ tr.late td:nth-child(6){font-weight:600;color:var(--ink2)}
 .live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-bg)}
 /* score cards */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
-.card{background:var(--glass);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--gline);box-shadow:var(--shadow);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;position:relative;overflow:hidden}
+.card{background:var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;position:relative;overflow:hidden}
 .card:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
 .card .rank{font-size:11.5px;color:var(--muted)}
 .card .name{font-family:var(--f-disp);font-size:22px}

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Smooth "deck" feel for the sticky dashboard cards: as each later card slides over a card, that card shrinks a
- * little and dims, so the stack reads as cards going into a pile rather than stopping dead. Scroll-linked, so it is
+ * little, so the stack reads as cards going into a pile rather than stopping dead. Scroll-linked, so it is
  * exactly as fast as the user's scrolling; nothing moves with reduced motion.
  * Also draws a side rail (wide screens) showing which card is on top; clicking an entry scrolls to that card.
  */
@@ -30,8 +30,7 @@ export function StackMotion({ className, step, labels, children }: { className?:
         for (let j = i + 1; j < cards.length; j++) {
           depth += Math.min(1, Math.max(0, 1 - (tops[j] - tops[i] - step * (j - i)) / c.offsetHeight));
         }
-        c.style.transform = `scale(${1 - 0.04 * depth})`;
-        c.style.filter = depth ? `brightness(${1 - 0.1 * Math.min(depth, 2)})` : "";
+        c.style.transform = `scale(${1 - 0.04 * depth})`; // scale only: a filter here repainted every card on every scroll frame
       });
     };
     const onScroll = () => (raf ||= requestAnimationFrame(update));

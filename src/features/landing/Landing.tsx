@@ -29,11 +29,17 @@ export function Landing() {
   useEffect(() => {
     const scroller = track.current!.closest<HTMLElement>("[data-scroll]")!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const frames = Array.from({ length: N }, (_, i) => {
-      const im = new Image();
-      im.src = `/landing/frames/f${String(i).padStart(3, "0")}.webp?v=road2`; // ?v: the frame names were reused for the new video
-      return im;
-    });
+    // the 95 video frames (~5 MB) load only once the user starts scrolling: most visits go straight to the figures
+    let frames: HTMLImageElement[] = [];
+    const loadFrames = () => {
+      if (frames.length) return;
+      frames = Array.from({ length: N }, (_, i) => {
+        const im = new Image();
+        im.src = `/landing/frames/f${String(i).padStart(3, "0")}.webp?v=road2`; // ?v: the frame names were reused for the new video
+        return im;
+      });
+    };
+    let lastTop = -1; // nothing to redraw while the page stands still and no video plays
     const g = canvas.current!.getContext("2d")!;
     let t0 = 0; // when the video appeared in the "o"; 0 = not showing
     let raf = 0, alive = true, sMax = 1;
@@ -43,6 +49,7 @@ export function Landing() {
     function measure() {
       // the page can be left (or kept hidden by the router) while a resize or frame is queued: its elements are gone then
       if (!zoom.current || !pill.current || !stage.current || !canvas.current) return;
+      lastTop = -1; // resizing the canvas below clears it: draw again on the next frame
       zoom.current.style.transform = "none";
       const z = zoom.current!.getBoundingClientRect(), o = pill.current!.getBoundingClientRect();
       const cx = o.left - z.left + o.width / 2, cy = o.top - z.top + o.height / 2;
@@ -64,10 +71,17 @@ export function Landing() {
 
     function frame(now: number) {
       if (!alive || !stage.current) return;
+      // standing still with no video playing: nothing to measure or draw this frame
+      if (scroller.scrollTop === lastTop && !t0) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const st = stage.current.getBoundingClientRect();
       const run = track.current!.offsetHeight - st.height;
       const p = reduce || run <= 0 ? 0 : clamp(scroller.scrollTop / run);
 
+      if (scroller.scrollTop > 0) loadFrames();
+      lastTop = scroller.scrollTop;
       if (scroller.scrollTop < track.current!.offsetHeight) {
         // exponential zoom feels even from start to finish
         const e = ease(clamp((p - 0.04) / 0.66));
@@ -140,7 +154,7 @@ export function Landing() {
         </div>
         <p className="pointer-events-none absolute inset-x-0 bottom-[3cqh] flex flex-col items-center gap-1.5 text-[13px] text-[#aab7d8] motion-reduce:hidden">
           Scroll to enter the dashboard
-          <span aria-hidden="true" className="h-7 w-[18px] rounded-full border border-white/30 p-1"><span className="block h-1.5 w-full animate-bounce rounded-full bg-[#8fb0ff]" /></span>
+          <span aria-hidden="true" className="h-7 w-[18px] rounded-full border border-white/30 p-1"><span className="block h-1.5 w-full rounded-full bg-[#8fb0ff]" /></span>
         </p>
       </div>
     </div>

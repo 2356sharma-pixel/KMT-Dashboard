@@ -15,7 +15,7 @@ rmSync(T, { recursive: true, force: true });
 cpSync(path.join(project, "data"), path.join(T, "data"), { recursive: true, filter: (f) => !/users\.json$|update-history\.json$/.test(f) });
 // the two source folders the update test replaces and re-imports (workbooks only, no backups)
 for (const folder of ["Vehicle Hold For Parts", "PO DATA"]) {
-  const from = path.join(project, "..", folder);
+  const from = path.join(project, folder);
   mkdirSync(path.join(T, "folders", folder), { recursive: true });
   for (const f of readdirSync(from)) if (/\.xlsx$/i.test(f) && !f.startsWith("~$")) cpSync(path.join(from, f), path.join(T, "folders", folder, f));
 }
