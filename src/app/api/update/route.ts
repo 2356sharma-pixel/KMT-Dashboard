@@ -9,5 +9,7 @@ export async function GET() {
   const svc = cloud.CLOUD ? cloud : local;
   const sources = await Promise.all(SOURCES.map(async (s) => ({ id: s.id, title: s.title, folder: s.folder, needs: s.needs, builtAt: await svc.builtAt(s), files: await svc.listFiles(s) })));
   const [job, history] = cloud.CLOUD ? await Promise.all([cloud.currentJob(), cloud.history()]) : [local.currentJob(), (await local.loadHistory()).slice(0, 30)];
-  return Response.json({ cloud: cloud.CLOUD, sources, job, history }, { headers: { "Cache-Control": "no-store" } });
+  // online uploads need the Blob store and the GitHub token (ADR-045); without them the page says so instead of failing later
+  const missing = cloud.CLOUD ? [!process.env.BLOB_READ_WRITE_TOKEN && "Blob storage", !process.env.GITHUB_TOKEN && "GITHUB_TOKEN"].filter(Boolean) : [];
+  return Response.json({ cloud: cloud.CLOUD, missing, sources, job, history }, { headers: { "Cache-Control": "no-store" } });
 }

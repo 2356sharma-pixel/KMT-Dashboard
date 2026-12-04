@@ -9,7 +9,7 @@ interface FileInfo { rel: string; size: number; modified: string }
 interface Src { id: string; title: string; folder: string; needs: string; builtAt: string | null; files: FileInfo[] }
 interface Job { source: string; by: string; state: "running" | "ok" | "failed"; startedAt: string; endedAt?: string; output: string }
 interface Hist { at: string; by: string; source: string; action: "upload" | "update"; ok: boolean; detail: string }
-interface State { cloud?: boolean; sources: Src[]; job: Job | null; history: Hist[] }
+interface State { cloud?: boolean; missing?: string[]; sources: Src[]; job: Job | null; history: Hist[] }
 
 const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "never");
 const mb = (b: number) => `${(b / 1048576).toFixed(b < 10485760 ? 1 : 0)} MB`;
@@ -112,8 +112,18 @@ export function UpdatePanel() {
         </section>
       )}
 
+      {!!data.missing?.length && (
+        <section role="alert" className={`${panel} border-bad`}>
+          <h2 className="text-[15px] font-semibold">Uploading here is not switched on yet</h2>
+          <p className="mt-1 text-[13px] text-muted">
+            This site still needs: <b className="text-fg">{data.missing.join(" and ")}</b> (Vercel → Storage, and Vercel → Settings → Environment Variables).
+            Until then, update the Excel files in the project folders and <b>git push</b>: the data rebuilds by itself in a few minutes.
+          </p>
+        </section>
+      )}
+
       {data.sources.map((s) => (
-        <SourceCard key={s.id} s={s} cloud={!!data.cloud} disabled={running || busy !== ""} note={note[s.id]} onUpload={(f, rep) => upload(s, f, rep)} onRun={() => run(s)} />
+        <SourceCard key={s.id} s={s} cloud={!!data.cloud} disabled={running || busy !== "" || !!data.missing?.length} note={note[s.id]} onUpload={(f, rep) => upload(s, f, rep)} onRun={() => run(s)} />
       ))}
 
       <section className={panel} aria-label="Update history">

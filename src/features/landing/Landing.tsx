@@ -41,7 +41,9 @@ export function Landing() {
 
     // the zoom scales the headline around the centre of the "o"
     function measure() {
-      zoom.current!.style.transform = "none";
+      // the page can be left (or kept hidden by the router) while a resize or frame is queued: its elements are gone then
+      if (!zoom.current || !pill.current || !stage.current || !canvas.current) return;
+      zoom.current.style.transform = "none";
       const z = zoom.current!.getBoundingClientRect(), o = pill.current!.getBoundingClientRect();
       const cx = o.left - z.left + o.width / 2, cy = o.top - z.top + o.height / 2;
       zoom.current!.style.transformOrigin = `${cx}px ${cy}px`;
@@ -61,8 +63,8 @@ export function Landing() {
     };
 
     function frame(now: number) {
-      if (!alive) return;
-      const st = stage.current!.getBoundingClientRect();
+      if (!alive || !stage.current) return;
+      const st = stage.current.getBoundingClientRect();
       const run = track.current!.offsetHeight - st.height;
       const p = reduce || run <= 0 ? 0 : clamp(scroller.scrollTop / run);
 
