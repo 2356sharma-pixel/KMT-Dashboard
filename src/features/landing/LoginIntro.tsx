@@ -1,23 +1,26 @@
-import { cookies } from "next/headers";
 import { KmtEmblem } from "@/components/AppNav";
-import { ClearIntroCookie } from "./ClearIntroCookie";
 
 /**
  * Brand intro played once right after sign-in, from the user's reference (DESIGN REF. FOLDER/ref.5.mp4): the emblem rides
- * in from the left with a light sweep across it (no counter, user), the emblem wipes away from the bottom, then the screen splits open from a lit centre line onto the
- * landing. Pure CSS (globals.css, .kmt-intro) so it runs from the first paint, before any script; skipped with reduced motion.
- * The sign-in sets the short-lived `kmt_intro` cookie; this clears it so a reload does not replay the intro.
+ * in from the left with a light sweep across it, wipes away from the bottom, then the screen splits open from a lit centre
+ * line onto the landing. Pure CSS (globals.css, .kmt-intro).
+ * It sits hidden in Home's static shell, and the inline script below shows it before the first paint when the sign-in
+ * left the short-lived `kmt_intro` cookie (then drops the cookie, so a reload does not replay it). Reading the cookie on
+ * the server instead made the overlay stream in late, so Home flashed once before the intro.
  */
-export async function LoginIntro() {
-  if ((await cookies()).get("kmt_intro")?.value !== "1") return null;
+const SHOW = `(function(){var e=document.getElementById("kmt-intro");if(e&&document.cookie.indexOf("kmt_intro=1")>-1){e.hidden=false;document.cookie="kmt_intro=; path=/; max-age=0; samesite=lax"}})()`;
+
+export function LoginIntro() {
   return (
-    <div className="kmt-intro" aria-hidden="true">
-      <div className="kmt-intro-p l" />
-      <div className="kmt-intro-p r" />
-      <div className="kmt-intro-logo">
-        <KmtEmblem className="w-full" />
+    <>
+      <div id="kmt-intro" className="kmt-intro" aria-hidden="true" hidden>
+        <div className="kmt-intro-p l" />
+        <div className="kmt-intro-p r" />
+        <div className="kmt-intro-logo">
+          <KmtEmblem className="w-full" />
+        </div>
       </div>
-      <ClearIntroCookie />
-    </div>
+      <script dangerouslySetInnerHTML={{ __html: SHOW }} />
+    </>
   );
 }

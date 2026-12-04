@@ -32,9 +32,7 @@ export default function Home() {
   return (
     <>
     {/* brand intro right after sign-in; outside the scroll box, whose containment would trap a fixed overlay */}
-    <Suspense fallback={null}>
-      <LoginIntro />
-    </Suspense>
+    <LoginIntro />
     {/* data-scroll + size container: the landing pins itself in this scroll box and sizes itself to it (cqh) */}
     <div data-scroll className="h-full snap-y snap-proximity overflow-y-auto overflow-x-hidden [container-type:size]">
       <Landing />
