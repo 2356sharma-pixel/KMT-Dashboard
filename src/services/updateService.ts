@@ -9,7 +9,8 @@ const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
 const HISTORY = path.join(DATA_DIR, "update-history.json");
 const BACKUP = "_old";
 
-export const folderOf = (s: Source) => path.join(ROOT, s.folder);
+// turbopackIgnore: the folders are read at run time on a PC; tracing them would bundle every workbook into the server
+export const folderOf = (s: Source) => path.join(/*turbopackIgnore: true*/ ROOT, s.folder);
 
 export interface FileInfo {
   rel: string; // e.g. "FILE/Vehicle Listing [4206].xlsx"
@@ -56,7 +57,7 @@ export async function saveUpload(s: Source, file: File, replace: string | null) 
   if (replace) {
     const target = (await listFiles(s)).find((f) => f.rel === replace);
     if (!target) throw new UserError("The file to replace is no longer in the folder. Refresh the page.");
-    old = path.join(root, ...target.rel.split("/"));
+    old = path.join(/*turbopackIgnore: true*/ root, ...target.rel.split("/"));
   }
   const dest = path.join(old ? path.dirname(old) : root, name);
   // never overwrite a file that is not the one being replaced

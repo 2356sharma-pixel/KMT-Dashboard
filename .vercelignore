@@ -24,12 +24,13 @@ v.html
 *.xls
 *.csv
 # Excel folders, design references and the separate website: kept in the repo, not part of the deployed site
-ANCILLARY
-Part Life
-PO DATA
-supervisor
-Vehicle Hold For Parts
-KMT Website
-DESIGN REF. FOLDER
+# (leading "/": top level only. A bare "supervisor" also matched src/app/supervisor and broke the build)
+/ANCILLARY
+/Part Life
+/PO DATA
+/supervisor
+/Vehicle Hold For Parts
+/KMT Website
+/DESIGN REF. FOLDER
 *.pdf
 *.mp4
