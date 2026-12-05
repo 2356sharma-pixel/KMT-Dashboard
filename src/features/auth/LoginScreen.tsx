@@ -138,13 +138,18 @@ function SignInCard({ onBack }: { onBack: () => void }) {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    await signIn("/api/auth/login", { username: f.get("username"), password: f.get("password"), remember: f.get("remember") === "on" });
+  }
+
+  /** Signs in (with the form, or as guest), then opens the page that sent the user here or Home. */
+  async function signIn(url: string, body?: object) {
     setBusy(true);
     setError("");
     try {
-      const r = await fetch("/api/auth/login", {
+      const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: f.get("username"), password: f.get("password"), remember: f.get("remember") === "on" }),
+        body: JSON.stringify(body ?? {}),
       });
       const j = (await r.json().catch(() => ({}))) as { error?: string };
       if (!r.ok) throw new Error(j.error ?? "Could not sign in. Try again.");
@@ -235,6 +240,15 @@ function SignInCard({ onBack }: { onBack: () => void }) {
         className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0d1b3e] text-[14px] font-semibold text-white hover:bg-[#22356f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a5e] disabled:opacity-60"
       >
         {busy ? "Signing in…" : "Sign in ↗"}
+      </button>
+      {/* view-only access without an account: no Supervisor dashboard, no Update data (ADR-049) */}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => signIn("/api/auth/guest")}
+        className="mt-2.5 flex h-11 w-full items-center justify-center rounded-full border border-[rgba(13,27,62,0.15)] bg-white text-[14px] font-semibold text-[#0d1b3e] hover:bg-[#f2f5fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a5e] disabled:opacity-60"
+      >
+        Sign in as guest
       </button>
 
       <p className="mt-4 text-center text-[12px] text-[#56627f]">Repair Store Gidhani · authorised staff only</p>

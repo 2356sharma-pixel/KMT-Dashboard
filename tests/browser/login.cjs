@@ -75,8 +75,8 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
     const f1 = await p.evaluate(() => document.activeElement.id);
     check("Keyboard", "Enter opens the card, cursor in Username", f1 === "username", `focused: ${f1}`);
     const order = [];
-    for (let i = 0; i < 5; i++) { await p.keyboard.press("Tab"); order.push(await p.evaluate(() => { const a = document.activeElement; const s = getComputedStyle(a); const vis = (s.outlineStyle !== "none" && s.outlineWidth !== "0px") || s.boxShadow !== "none"; return (a.id || a.getAttribute("aria-label") || a.name || a.textContent.trim()) + (vis ? "" : " (NO FOCUS RING)"); })); }
-    check("Keyboard", "Tab order through the form", order.join(" → ") === "password → Show password → remember → Sign in ↗ → ← Back to intro", order.join(" → "));
+    for (let i = 0; i < 6; i++) { await p.keyboard.press("Tab"); order.push(await p.evaluate(() => { const a = document.activeElement; const s = getComputedStyle(a); const vis = (s.outlineStyle !== "none" && s.outlineWidth !== "0px") || s.boxShadow !== "none"; return (a.id || a.getAttribute("aria-label") || a.name || a.textContent.trim()) + (vis ? "" : " (NO FOCUS RING)"); })); }
+    check("Keyboard", "Tab order through the form", order.join(" → ") === "password → Show password → remember → Sign in ↗ → Sign in as guest → ← Back to intro", order.join(" → "));
     await p.keyboard.press("Escape"); await p.waitForTimeout(400);
     const back = await p.getByRole("button", { name: "Login" }).isVisible();
     const f2 = await p.evaluate(() => document.activeElement.textContent.trim() || document.activeElement.tagName);
@@ -129,7 +129,7 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
   const errorText = (p) => p.locator(".lg-card [role=alert]").innerText({ timeout: 5000 }).catch(() => "");
   {
     const { p, calls } = await form((r) => r.fulfill({ status: 401, json: { error: "x" } }));
-    await p.getByRole("button", { name: /Sign in/ }).click(); await p.waitForTimeout(400);
+    await p.getByRole("button", { name: /^Sign in ↗$|^Signing in/ }).click(); await p.waitForTimeout(400);
     const invalid = await p.$eval("#username", (e) => !e.validity.valid);
     check("Sign-in results", "Empty fields: not sent, browser asks to fill in", calls.length === 0 && invalid, `requests sent: ${calls.length}`);
     await p.close();
@@ -142,16 +142,16 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
     ["Server error without message", (r) => r.fulfill({ status: 500, body: "boom" }), "Could not sign in"],
   ]) {
     const { p } = await form(reply);
-    await p.fill("#username", "someone"); await p.fill("#password", "password1"); await p.getByRole("button", { name: /Sign in/ }).click();
+    await p.fill("#username", "someone"); await p.fill("#password", "password1"); await p.getByRole("button", { name: /^Sign in ↗$|^Signing in/ }).click();
     const t = await errorText(p);
-    const still = await p.getByRole("button", { name: /Sign in/ }).isEnabled();
+    const still = await p.getByRole("button", { name: /^Sign in ↗$|^Signing in/ }).isEnabled();
     check("Sign-in results", name, t.includes(want) && still, `message: "${t}"`);
     await p.close();
   }
   {
     const { p, calls } = await form(async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.fulfill({ status: 200, json: { ok: true } }); }, { url: "/login?next=%2Fpo", pages: [["**/po", "<p>PO PAGE</p>"]] });
     await p.fill("#username", "  Admin "); await p.fill("#password", "password1"); await p.check("input[name=remember]");
-    await p.getByRole("button", { name: /Sign in/ }).click(); await p.waitForTimeout(300);
+    await p.getByRole("button", { name: /^Sign in ↗$|^Signing in/ }).click(); await p.waitForTimeout(300);
     const busy = await p.locator(".lg-card button[type=submit]").evaluate((e) => [e.disabled, e.textContent]);
     check("Sign-in results", "Slow server: button shows Signing in… and can't be pressed twice", busy[0] && busy[1].includes("Signing in"), `${busy[1]}, disabled=${busy[0]}`);
     await p.waitForURL("**/po", { timeout: 8000 }).catch(() => {});
@@ -162,7 +162,7 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
   for (const evil of ["//evil.example", "https://evil.example", "/\\evil.example"]) {
     const { p } = await form((r) => r.fulfill({ status: 200, json: { ok: true } }), { url: "/login?next=" + encodeURIComponent(evil), pages: [[B + "/", "<p>HOME</p>"]] });
     await p.route("**evil.example**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "EVIL" }));
-    await p.fill("#username", "a"); await p.fill("#password", "password1"); await p.getByRole("button", { name: /Sign in/ }).click();
+    await p.fill("#username", "a"); await p.fill("#password", "password1"); await p.getByRole("button", { name: /^Sign in ↗$|^Signing in/ }).click();
     await p.waitForLoadState("load"); await p.waitForTimeout(800);
     const u = new URL(p.url());
     check("Sign-in results", `Unsafe return link ${evil} is ignored`, u.host === new URL(B).host, p.url());

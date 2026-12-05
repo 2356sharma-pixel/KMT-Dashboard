@@ -3,12 +3,15 @@ import { SESSION_COOKIE, verifySession } from "@/lib/auth";
 
 // Every page, the legacy dashboards in public/legacy and every API need a signed-in user (ADR-023).
 // the emblem is the public company logo, drawn on the sign-in screen
-const OPEN = ["/login", "/api/auth/login", "/api/auth/logout", "/landing/kmt-emblem.png"];
+const OPEN = ["/login", "/api/auth/login", "/api/auth/guest", "/api/auth/logout", "/landing/kmt-emblem.png"];
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   if (OPEN.includes(pathname)) return NextResponse.next();
-  if (verifySession(req.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
+  const who = verifySession(req.cookies.get(SESSION_COOKIE)?.value);
+  // the guest never gets the Supervisor dashboard, not even its empty page (its data API refuses non-admins too)
+  if (who === "guest" && (pathname.startsWith("/legacy/supervisor") || pathname === "/supervisor")) return NextResponse.redirect(new URL("/#overview", req.url));
+  if (who) return NextResponse.next();
   if (pathname.startsWith("/api/")) return Response.json({ error: "Please sign in." }, { status: 401 });
   const login = new URL("/login", req.url);
   if (pathname !== "/") login.searchParams.set("next", pathname + search);

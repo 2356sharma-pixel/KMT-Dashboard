@@ -5,7 +5,7 @@ import { KmtEmblem } from "@/components/AppNav";
 import { ThemeButton } from "@/components/ThemeButton";
 import { ICONS } from "@/components/icons";
 import { Hero } from "@/components/ui";
-import { InsightCard } from "@/features/insights/InsightCard";
+import { type Insight, InsightCard } from "@/features/insights/InsightCard";
 import { byMonth, fullMonths, lastDayOf, type Series } from "@/features/insights/monthly";
 import { Landing } from "@/features/landing/Landing";
 import { LoginIntro } from "@/features/landing/LoginIntro";
@@ -180,7 +180,7 @@ function DashboardStack({ boards }: { boards: Board[] }) {
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.045)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]" />
       </div>
       <h2 className="mb-6 px-1 text-center text-[28px] font-semibold tracking-[-0.6px] text-white sm:text-[40px]">
-        Five dashboards. <span className="text-[#8fb0ff]">One place.</span>
+        {["", "One", "Two", "Three", "Four", "Five"][boards.length]} dashboards. <span className="text-[#8fb0ff]">One place.</span>
       </h2>
       {/* the spacer after the cards gives the last one room to settle before the pile scrolls away */}
       <StackMotion step={STACK_STEP} labels={boards.map((b) => b.title)} className="after:block after:h-[55cqh]">
@@ -264,7 +264,8 @@ async function Overview() {
   const now = new Date().getTime(); // after connection(): read per request, not at build time
   // the proxy checks the cookie; this also checks the account still exists (removed or re-passworded = signed out)
   if (!(await currentUser())) redirect("/login");
-  const [life, anc, hold, po, sup, admin] = await Promise.all([loadPartLifeIndex(), loadAncillaryData(), loadHoldData(), loadPoData(), loadSupervisorData(), currentAdmin()]);
+  const [life, anc, hold, po, supAll, admin] = await Promise.all([loadPartLifeIndex(), loadAncillaryData(), loadHoldData(), loadPoData(), loadSupervisorData(), currentAdmin()]);
+  const sup = admin ? supAll : null; // Supervisor Performance is admin-only (ADR-049): guests see no supervisor figures
 
   const poParts = po?.parts ?? [];
   const onHold = new Set((po?.held ?? []).map((h) => h[0])).size;
@@ -371,10 +372,13 @@ async function Overview() {
   holdBoard.trend = { label: "Vehicles held per month", s: heldS };
   boards[0].trend = { label: "Billed per month", s: billedS };
   boards[2].trend = { label: "Jobsheets per month", s: jobsS };
+  // what this account may open: everything for admins, everything but Supervisor Performance for the guest (ADR-049)
+  const mine = (b: Board) => admin || b.href !== "/supervisor";
+  const shown = [lifeBoard, holdBoard, ...boards].filter(mine);
 
   return (
     <>
-      <DashboardStack boards={[lifeBoard, holdBoard, ...boards]} />
+      <DashboardStack boards={shown} />
       {/* snap point: stopping near the end of the stack lands on a whole overview, not half a card / cut banner */}
       {/* the Home button (/#overview) lands on the headline below, past the landing and the dashboard stack */}
       <ScrollToHash id="overview" />
@@ -386,19 +390,19 @@ async function Overview() {
           <div>
             <p className="text-[13px] font-medium opacity-80">K M Trans Logistics · Repair Store Gidhani</p>
             <h1 className="mt-1 text-[26px] font-semibold leading-tight tracking-[-0.6px] sm:text-[36px]">KM Trans Fleet Dashboard</h1>
-            <p className="mt-2 max-w-[60ch] text-[14px] opacity-85">Every dashboard in one place: parts, vendors, vehicles on hold, orders and supervisors.</p>
+            <p className="mt-2 max-w-[60ch] text-[14px] opacity-85">Every dashboard in one place: parts, vendors, vehicles on hold{admin ? ", orders and supervisors" : " and orders"}.</p>
           </div>
           <ThemeButton className={BADGE} />
           <div className="basis-full">
             <p className="text-[12px] font-medium opacity-70">Data freshness</p>
-            <Freshness boards={[lifeBoard, holdBoard, ...boards]} now={now} />
+            <Freshness boards={shown} now={now} />
           </div>
         </Hero>
-      <section aria-label="Headline figures" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <section aria-label="Headline figures" className={`grid grid-cols-2 gap-3 ${admin ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
         <KpiLink href="/po" hue={HUE.hold} icon={ICONS.hold} label="Vehicles on hold now" value={po ? n(onHold) : "–"} note="Waiting for a part (PO Dashboard)" />
         <KpiLink href="/po" hue={HUE.po} icon={ICONS.po} label="Parts to order" value={po ? n(toOrder) : "–"} note="Stock below the next 15 days" />
         <KpiLink href="/po" hue="#c2410c" icon={<><path d="M12 3l9.5 16.5h-19z" /><path d="M12 10v4M12 17h.01" /></>} label="Critical parts" value={po ? n(critical) : "–"} note="Moving, with zero or negative stock" alert={critical > 0} />
-        <KpiLink href="/supervisor" hue={HUE.sup} icon={ICONS.sup} label="Jobsheets above 3 days" value={supJobs ? `${((supGt3 / supJobs) * 100).toFixed(1)}%` : "–"} note={supJobs ? `${n(supGt3)} of ${n(supJobs)} jobsheets` : "No supervisor data"} />
+        {admin && <KpiLink href="/supervisor" hue={HUE.sup} icon={ICONS.sup} label="Jobsheets above 3 days" value={supJobs ? `${((supGt3 / supJobs) * 100).toFixed(1)}%` : "–"} note={supJobs ? `${n(supGt3)} of ${n(supJobs)} jobsheets` : "No supervisor data"} />}
         <KpiLink href="/ancillary" hue={HUE.anc} icon={ICONS.anc} label="Ancillary repairs billed" value={anc ? `₹${n(ancBilled)}` : "–"} note={anc ? `${n(ancRecs.length)} jobs` : "No ancillary data"} />
       </section>
         </div>
@@ -406,7 +410,7 @@ async function Overview() {
 
       <section aria-label="Dashboards" className="grid grid-flow-row-dense gap-3.5 md:grid-cols-2 xl:grid-cols-3">
         <InsightCard
-          items={[
+          items={([
             { title: "Vehicles held for parts", href: "/part-awaiting", s: heldS, fmt: n, lowerIsBetter: true,
               foot: `Different vehicles that waited for a part, by the month the wait started${holdDates.length ? ` · data to ${day(holdDates.at(-1)!)}` : ""}` },
             { title: "Jobsheets per month", href: "/supervisor", s: jobsS, fmt: n, foot: "All supervisors, same exclusion as the dashboard" },
@@ -414,7 +418,7 @@ async function Overview() {
             { title: "Ancillary repairs billed", href: "/ancillary", s: billedS, fmt: lakh, axis: (v) => `${(v / 1e5).toFixed(0)} L`, lowerIsBetter: true, foot: `By in-date${ancDates.length ? ` · data to ${day(ancDates.at(-1)!)}` : ""}` },
             { title: "Average time to fulfil a part", href: "/part-awaiting", s: takenS, fmt: (v) => `${v.toFixed(2)} days`, axis: (v) => v.toFixed(1), lowerIsBetter: true,
               foot: `Days from hold to part received, by the month the wait started${holdDates.length ? ` · data to ${day(holdDates.at(-1)!)}` : ""}` },
-          ]}
+          ] satisfies Insight[]).filter((it) => admin || it.href !== "/supervisor")}
         />
         <Card b={lifeBoard} />
         <Card b={holdBoard} wide>
@@ -432,7 +436,7 @@ async function Overview() {
             </div>
           ) : undefined}
         </Card>
-        {boards.map((b) => (
+        {boards.filter(mine).map((b) => (
           <Card key={b.href} b={b} />
         ))}
         {admin && (

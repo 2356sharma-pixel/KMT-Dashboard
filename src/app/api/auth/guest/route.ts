@@ -1,0 +1,12 @@
+import { createSession, GUEST, isSetUp, SESSION_COOKIE, SHORT_SESSION_S } from "@/lib/auth";
+
+/** "Sign in as guest" (ADR-049): a 12-hour viewer session without a password. Admin-only parts stay closed. */
+export async function POST() {
+  if (!isSetUp()) return Response.json({ error: "Sign-in is not set up yet." }, { status: 503 });
+  const res = Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  const secure = process.env.NODE_ENV === "production" && process.env.ALLOW_HTTP_LOGIN !== "1" ? "; Secure" : "";
+  res.headers.append("Set-Cookie", `${SESSION_COOKIE}=${createSession(GUEST, SHORT_SESSION_S)}; Path=/; HttpOnly; SameSite=Lax${secure}`);
+  // display hint only (the server checks every admin-only request itself): the top bar hides the admin-only link
+  res.headers.append("Set-Cookie", `kmt_guest=1; Path=/; SameSite=Lax${secure}`);
+  return res;
+}

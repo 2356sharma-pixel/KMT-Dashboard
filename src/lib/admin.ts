@@ -5,7 +5,7 @@ import { loadUsers } from "@/services/userStore";
 export async function currentAdmin() {
   const name = await currentUser();
   if (!name) return null;
-  return isAdmin((await loadUsers()).find((u) => u.username === name)) ? name : null;
+  return isAdmin((await loadUsers()).find((u) => u.username === name && name !== "guest")) ? name : null; // the guest is never an admin
 }
 
 /** Changes must come from this site's own pages (the session cookie is also SameSite=Lax). */

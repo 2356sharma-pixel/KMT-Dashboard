@@ -17,6 +17,13 @@ export const isSetUp = () => (process.env.AUTH_SECRET?.length ?? 0) >= 32;
 
 const sign = (data: string) => createHmac("sha256", secret()).update(data).digest("base64url");
 
+/**
+ * Built-in guest (ADR-049): "Sign in as guest" without a password. A viewer, so never an admin: no Update data, no
+ * Supervisor dashboard. Not in data/users.json and its empty hash never matches a password, so it only comes from
+ * /api/auth/guest. Its sessions carry the version "guest".
+ */
+export const GUEST: StoredUser = { username: "guest", salt: "guest", hash: "", role: "viewer" };
+
 /** Changes when the password changes (new salt), so older sessions stop working. */
 const passwordVersion = (u: StoredUser) => u.salt.slice(0, 8);
 
@@ -51,7 +58,7 @@ export async function currentUser() {
   const name = verifySession(token);
   if (!name) return null;
   const { loadUsers } = await import("@/services/userStore"); // file access stays out of the proxy
-  const user = (await loadUsers()).find((u) => u.username === name);
+  const user = name === GUEST.username ? GUEST : (await loadUsers()).find((u) => u.username === name);
   const { v } = JSON.parse(Buffer.from(token!.split(".")[0], "base64url").toString()) as { v?: unknown };
   return user && v === passwordVersion(user) ? name : null;
 }

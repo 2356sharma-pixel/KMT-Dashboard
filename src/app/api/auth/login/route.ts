@@ -52,5 +52,6 @@ export async function POST(req: NextRequest) {
     ...(long ? [`Max-Age=${LONG_SESSION_S}`] : []), // without it the cookie ends when the browser closes
   ].join("; ");
   res.headers.append("Set-Cookie", cookie);
+  res.headers.append("Set-Cookie", "kmt_guest=; Path=/; SameSite=Lax; Max-Age=0"); // a guest who signs in properly
   return res;
 }

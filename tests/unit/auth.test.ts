@@ -48,3 +48,19 @@ describe("local sign-in", async () => {
     expect(safeNext(String.raw`/\evil.com`)).toBe("/");
   });
 });
+
+describe("guest sign-in (ADR-049)", () => {
+  it("a guest session is signed in, never an admin, and cannot be made by password", async () => {
+    const { createSession, currentUser, GUEST, checkPassword, SHORT_SESSION_S } = await import("@/lib/auth");
+    const { currentAdmin } = await import("@/lib/admin");
+    users = [];
+    jar.token = createSession(GUEST, SHORT_SESSION_S);
+    expect(await currentUser()).toBe("guest");
+    expect(await currentAdmin()).toBeNull();
+    // even if an account named "guest" were added as admin, the guest session stays a non-admin
+    users = [{ username: "guest", salt: "guest", hash: "x", role: "admin" } as never];
+    expect(await currentAdmin()).toBeNull();
+    expect(checkPassword(GUEST, "")).toBe(false);
+    expect(checkPassword(GUEST, "anything")).toBe(false);
+  });
+});

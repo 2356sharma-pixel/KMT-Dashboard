@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { ICONS } from "@/components/icons";
 import { useTheme } from "@/components/SectionRail";
 
@@ -24,10 +25,14 @@ const Icon = ({ children }: { children: React.ReactNode }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[17px] flex-none [fill:none] [stroke:currentColor] [stroke-width:1.8] [stroke-linecap:round] [stroke-linejoin:round]">{children}</svg>
 );
 
+const noSubscribe = () => () => {};
+
 export function AppNav() {
   const path = usePathname();
   const router = useRouter();
   useTheme(); // the bar follows the dark/light choice made inside any dashboard (shared key + storage event)
+  // guest session (display hint cookie set at guest sign-in): no Supervisor link; the server refuses it anyway (ADR-049)
+  const guest = useSyncExternalStore(noSubscribe, () => document.cookie.includes("kmt_guest=1"), () => false);
   if (path === "/login") return null; // the sign-in screen is full-screen
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 bg-[linear-gradient(90deg,var(--hero2),var(--hero1))] px-3 text-white sm:gap-4 sm:px-5">
@@ -37,7 +42,7 @@ export function AppNav() {
       </Link>
       <nav aria-label="Dashboards" className="mx-auto min-w-0 overflow-x-auto [scrollbar-width:none]">
         <ul className="flex gap-1 rounded-full bg-white/[0.07] p-1 ring-1 ring-white/10">
-          {LINKS.map((l) => {
+          {LINKS.filter((l) => !(guest && l.href === "/supervisor")).map((l) => {
             const on = l.href === "/#overview" ? path === "/" : path.startsWith(l.href);
             return (
               <li key={l.href}>
