@@ -4,7 +4,7 @@ import { createReadStream, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildKm, dayNumber, LABELS, type Label, partLife } from "@/features/part-life/km";
 import { summarize } from "@/features/part-life/stats";
-import { nameKey, parseStockSummary } from "@/features/part-life/stock";
+import { mergeStock, nameKey, parseStockSummary } from "@/features/part-life/stock";
 import { E, type Event, isMarkedLabour, LABOUR_NATURE, type PartFile, type PartLifeIndex, type Vehicle } from "@/features/part-life/types";
 import { parseVehicleListing } from "@/features/supervisor/parse";
 import { savePartLife } from "@/services/partLifeStore";
@@ -21,6 +21,13 @@ const AGREED: Array<[string, string, number, Label]> = [
 
 const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? process.cwd(), "Part Life"));
 const fileDir = path.join(dir, "FILE");
+
+/** Every matching file: the Jobsheet Register and Stock Summary come split by period (one file got too big). */
+function pickAll(folder: string, label: string, re: RegExp) {
+  const hits = readdirSync(folder).filter((f) => re.test(f) && !f.startsWith("~$")).sort();
+  if (!hits.length) throw new Error(`No ${label} in ${folder}.`);
+  return hits.map((f) => path.join(folder, f));
+}
 
 function pick(folder: string, label: string, re: RegExp) {
   const hits = readdirSync(folder).filter((f) => re.test(f) && !f.startsWith("~$"));
@@ -48,26 +55,30 @@ async function main() {
   const started = Date.now();
   const reports = readdirSync(dir).filter((f) => /^91158.*\.xlsx$/i.test(f) && !f.startsWith("~$")).sort();
   if (!reports.length) throw new Error(`No 91158 Spare Detail reports (91158*.xlsx) in ${dir}.`);
-  const registerFile = pick(fileDir, "Jobsheet Register (jobsheet register*.xlsx)", /^jobsheet register.*\.xlsx$/i);
+  const registerFiles = pickAll(fileDir, "Jobsheet Register (jobsheet register*.xlsx)", /^jobsheet register.*\.xlsx$/i);
   const listingFile = pick(fileDir, "Vehicle Listing (vehicle listing*.xlsx)", /^vehicle listing.*\.xlsx$/i);
-  const stockFile = pick(fileDir, "Stock Summary Statement (stock summary*.xlsx)", /^stock summary.*\.xlsx$/i);
-  // The part list = store items issued to vehicles, with name and part number (ADR-016).
-  const stock = parseStockSummary(await readRows(readFileSync(stockFile))).filter((s) => !isMarkedLabour(s.name));
+  const stockFiles = pickAll(fileDir, "Stock Summary Statement (stock summary*.xlsx)", /^stock summary.*\.xlsx$/i);
+  // The part list = store items issued to vehicles, with name and part number (ADR-016), from every Stock Summary file.
+  const stockLists = [];
+  for (const f of stockFiles) stockLists.push(parseStockSummary(await readRows(readFileSync(f))));
+  const stock = mergeStock(stockLists).filter((s) => !isMarkedLabour(s.name));
   const stockByKey = new Map(stock.map((s, i) => [nameKey(s.name), i]));
 
   // ---- vehicles and register readings
   const listing = parseVehicleListing(await readRows(readFileSync(listingFile)));
-  const regRows = await readRows(readFileSync(registerFile));
-  const regAt = regRows.findIndex((r) => r.some((c) => text(c) === "Km Reading") && r.some((c) => text(c) === "Vehicle No"));
-  if (regAt < 0) throw new Error("Jobsheet Register: header row with \"Vehicle No\" and \"Km Reading\" not found.");
-  const rc = headerMap(regRows[regAt], ["Vehicle No", "In Date", "Km Reading"], "Jobsheet Register");
   const jobs = new Map<string, Array<{ t: number; k: number }>>();
-  for (const r of regRows.slice(regAt + 1)) {
-    const no = text(r[rc["Vehicle No"]]);
-    const d = r[rc["In Date"]];
-    const k = numOrNaN(r[rc["Km Reading"]]);
-    if (!no || !(d instanceof Date) || !(k > 0)) continue;
-    (jobs.get(no) ?? jobs.set(no, []).get(no)!).push({ t: dayNumber(d), k });
+  for (const registerFile of registerFiles) {
+    const regRows = await readRows(readFileSync(registerFile));
+    const regAt = regRows.findIndex((r) => r.some((c) => text(c) === "Km Reading") && r.some((c) => text(c) === "Vehicle No"));
+    if (regAt < 0) throw new Error(`Jobsheet Register ${path.basename(registerFile)}: header row with "Vehicle No" and "Km Reading" not found.`);
+    const rc = headerMap(regRows[regAt], ["Vehicle No", "In Date", "Km Reading"], `Jobsheet Register ${path.basename(registerFile)}`);
+    for (const r of regRows.slice(regAt + 1)) {
+      const no = text(r[rc["Vehicle No"]]);
+      const d = r[rc["In Date"]];
+      const k = numOrNaN(r[rc["Km Reading"]]);
+      if (!no || !(d instanceof Date) || !(k > 0)) continue;
+      (jobs.get(no) ?? jobs.set(no, []).get(no)!).push({ t: dayNumber(d), k });
+    }
   }
 
   // ---- every spare line, column by column
@@ -201,7 +212,7 @@ async function main() {
   }
   const index: PartLifeIndex = {
     updatedAt: new Date().toISOString(),
-    sources: [...reports, ...[registerFile, listingFile, stockFile].map((f) => path.join("FILE", path.basename(f)))],
+    sources: [...reports, ...[...registerFiles, listingFile, ...stockFiles].map((f) => path.join("FILE", path.basename(f)))],
     from: iso(days[0]),
     to: iso(days[1]),
     labels: [...LABELS],

@@ -43,3 +43,18 @@ export function parseStockSummary(rows: Cell[][]): StockItem[] {
   }
   return [...byKey.values()];
 }
+
+/**
+ * Several Stock Summary files (the statement is split by period because one file got too big): one list, an item that
+ * appears in more than one file counted once, its part numbers from every file kept.
+ */
+export function mergeStock(lists: StockItem[][]): StockItem[] {
+  const byKey = new Map<string, StockItem>();
+  for (const it of lists.flat()) {
+    const k = nameKey(it.name);
+    const have = byKey.get(k);
+    if (!have) byKey.set(k, { ...it, numbers: [...it.numbers] });
+    else for (const x of it.numbers) if (!have.numbers.includes(x)) have.numbers.push(x);
+  }
+  return [...byKey.values()];
+}
