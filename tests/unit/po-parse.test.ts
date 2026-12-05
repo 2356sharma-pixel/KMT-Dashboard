@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPoData, leadTimes } from "@/features/po/parse";
+import { buildPoData, leadTimes, parseBackOrder } from "@/features/po/parse";
 
 // ledger window ends 2026-11-21: 3-month usage from 2026-08-23, 30-day from 2026-10-22
 const tx = (d: string, nature: string, inQ: number, out: number): [string, string, string, number, number, number] => [d, "X", nature, inQ, out, 0];
@@ -43,4 +43,19 @@ describe("vendor lead time", () => {
     expect(lead.parts.find((p) => p[1] === "ACME")).toEqual(["Brake Pad", "ACME", 2, 7, 7, 4, 10, "20/10/2026"]); // last received
   });
   it("is left out when nothing has been received", () => expect(leadTimes([])).toBeUndefined());
+});
+
+describe("KML back order", () => {
+  const header = ["Account Name", "Order Number", "Order Date", "Order Item Status", "Part No", "Part Desc", "Pending Qty"];
+  it("reads pending lines and skips cancelled or zero ones", () => {
+    const rows = [header, ["KML", "BO/2", new Date("2026-11-24"), "New", 123456, "PART A", 3], ["KML", "BO/1", new Date("2026-11-20"), "New", "999", "part a", 2], ["KML", "BO/3", new Date("2026-11-25"), "Cancelled", "123456", "PART A", 9], ["KML", "BO/4", new Date("2026-11-25"), "New", "123456", "PART A", 0]];
+    expect(parseBackOrder(rows).map((b) => [b.orderNo, b.qty])).toEqual([["BO/2", 3], ["BO/1", 2]]);
+  });
+  it("joins to the part by number, else by name; oldest order shown; reduces the net order qty", () => {
+    const l = ledger(0, [tx("2026-10-01", "Material Issue", 0, 90)]);
+    const bo = parseBackOrder([header, ["KML", "BO/2", new Date("2026-11-24"), "New", 123456, "X", 3], ["KML", "BO/1", new Date("2026-11-20"), "New", "999", "part  a", 2]]);
+    const r = buildPoData(l, { to: "2026-11-21", lines: [], received: [] }, [], [], [], bo).parts[0];
+    // order qty 15, KML pending 5 (3 by number + 2 by name) → net 10; KML since the oldest order, its number kept
+    expect([r[7], r[8], r[14], r[15], r[19]]).toEqual([15, 10, 5, "20/11/2026", "BO/1"]);
+  });
 });

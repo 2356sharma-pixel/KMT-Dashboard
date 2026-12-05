@@ -185,6 +185,25 @@ export function leadTimes(received: Receipt[]): PoData["lead"] {
   };
 }
 
+/** A KML back-order line still pending: part no, description, order date (ISO), order number, pending qty. */
+export interface BackOrder { no: string; desc: string; d: string; orderNo: string; qty: number }
+
+/** KML "Back Order" export (OTC Sales Back Order): every line with a pending quantity (ADR-048). */
+export function parseBackOrder(rows: Cell[][]): BackOrder[] {
+  const at = rows.findIndex((r) => r.some((c) => text(c) === "Part No") && r.some((c) => text(c) === "Pending Qty"));
+  if (at < 0) throw new Error('Back Order: header row with "Part No" and "Pending Qty" not found.');
+  const h = rows[at].map((c) => text(c));
+  const [no, desc, d, orderNo, qty, status] = ["Part No", "Part Desc", "Order Date", "Order Number", "Pending Qty", "Order Item Status"].map((n) => h.indexOf(n));
+  if ([no, qty].some((i) => i < 0)) throw new Error("Back Order: Part No or Pending Qty column missing.");
+  const out: BackOrder[] = [];
+  for (const r of rows.slice(at + 1)) {
+    if (!text(r[no]) || num(r[qty]) <= 0) continue;
+    if (status >= 0 && /cancel|close|complete/i.test(text(r[status]))) continue;
+    out.push({ no: text(r[no]), desc: desc < 0 ? "" : text(r[desc]), d: d < 0 ? "" : isoDate(r[d]), orderNo: orderNo < 0 ? "" : text(r[orderNo]), qty: num(r[qty]) });
+  }
+  return out;
+}
+
 /** All figures, with the rules of the user's PO dashboard template (ADR-022). */
 export function buildPoData(
   ledger: ReturnType<typeof parseLedger>,
@@ -192,6 +211,7 @@ export function buildPoData(
   orders: Order[],
   awaiting: Awaiting[],
   sources: string[],
+  backOrders: BackOrder[] = [],
 ): PoData {
   const { from, to, parts } = ledger;
   const w0 = addDays(to, -90);
@@ -215,6 +235,12 @@ export function buildPoData(
   for (const l of register.lines) {
     const i = (byName.get(key(l.item)) ?? [])[0];
     if (i !== undefined) pending[i].push(l);
+  }
+  // KML back orders: by part number, else by name (as the ledger spells it)
+  const kmlOf: BackOrder[][] = parts.map(() => []);
+  for (const b of backOrders) {
+    const i = byNo.get(key(b.no))?.[0] ?? byName.get(key(b.desc))?.[0];
+    if (i !== undefined) kmlOf[i].push(b);
   }
   const awOf: Awaiting[][] = parts.map(() => []);
   const awPart = (a: Awaiting) => (a.no ? byNo.get(key(a.no))?.[0] : undefined) ?? byName.get(key(a.part))?.[0];
@@ -251,7 +277,9 @@ export function buildPoData(
 
     const pl = [...pending[i]].sort((a, b) => a.d.localeCompare(b.d));
     const kmtq = pl.reduce((s, l) => s + l.balance, 0);
-    const net = Math.max(0, oq - kmtq);
+    const bo = [...kmlOf[i]].sort((a, b) => a.d.localeCompare(b.d));
+    const kmlq = bo.reduce((s, l) => s + l.qty, 0);
+    const net = Math.max(0, oq - kmtq - kmlq);
 
     const aw = awOf[i];
     const awl = aw.map((a) => a.d).sort().pop() ?? "";
@@ -271,7 +299,7 @@ export function buildPoData(
     return [
       p.name, p.no, crit, stock, v3, v30, Math.round(d15 * 100) / 100, oq, net, trend, vend,
       dmy(lord), lord ? daysBetween(lord, to) : -1, ostat,
-      0, "", kmtq, dmy(pl[0]?.d ?? ""), pl[0]?.supplier ?? "", "", pl[0]?.poNo ?? "",
+      kmlq, dmy(bo[0]?.d ?? ""), kmtq, dmy(pl[0]?.d ?? ""), pl[0]?.supplier ?? "", bo[0]?.orderNo ?? "", pl[0]?.poNo ?? "",
       aw.length, new Set(aw.map((a) => a.veh)).size, dmy(awl), k,
     ];
   });

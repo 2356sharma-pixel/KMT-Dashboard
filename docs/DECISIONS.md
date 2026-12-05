@@ -202,3 +202,6 @@ The user moved the Excel folders (Part Life, ANCILLARY, Vehicle Hold For Parts, 
 
 ## ADR-047: Pushing Excel rebuilds the data on GitHub (user, 2026-12-04)
 The workbooks are in the repo now, and the site reads data/ (built by the imports), not Excel. .github/workflows/import-on-push.yml runs on a push to main that changes files in a dashboard folder: it runs the import of each changed folder (Vehicle Hold also rebuilds PO), commits data/ as the repo owner and pushes, so Vercel redeploys (~2-10 min; Part Life the longest). "Run workflow" in the Actions tab rebuilds all five. Shares the update-data concurrency group with ADR-045's workflow.
+
+## ADR-048: KML back order on the PO Dashboard (user, 2026-12-05)
+The PO import now reads the optional KML back-order export in PO DATA ("...BACK ORDER <date>.xlsx", OTC Sales Back Order: Order Number, Order Date, Order Item Status, Part No, Part Desc, Pending Qty). Lines with a pending qty (not cancelled/closed) join a part by part number, else by name, and fill the KML fields the page already had: KML pending qty, since the oldest order date, and that order number. The net order qty subtracts KML pending as well as KMT (PO Register). One back-order file at a time (keep only the latest). parseBackOrder / buildPoData in src/features/po/parse.ts, tested.

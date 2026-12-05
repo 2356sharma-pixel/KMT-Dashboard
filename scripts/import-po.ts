@@ -3,7 +3,7 @@
 // Usage: npm run import:po [-- <folder>]   (default: ./PO DATA)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { buildPoData, parseAwaiting, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
+import { buildPoData, parseAwaiting, parseBackOrder, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
 import { savePoData } from "@/services/poStore";
 import { readRows, readSheets } from "@/utils/excel";
 
@@ -26,18 +26,23 @@ async function main() {
     // same rule as the Vehicle Hold import: the one workbook in that folder, whatever its name
     awaiting: pick("Part Awaiting workbook (.xlsx)", /\.xlsx$/i, holdDir),
   };
+  // KML back order (optional): the "...BACK ORDER <date>.xlsx" export of pending KML orders (ADR-048)
+  const boFiles = readdirSync(dir).filter((f) => /back ?order.*\.xlsx$/i.test(f) && !f.startsWith("~$"));
+  if (boFiles.length > 1) throw new Error(`Expected at most one Back Order workbook in ${dir}, found ${boFiles.join(", ")}.`);
   const read = (f: string) => readFileSync(path.join(dir, f));
   const ledger = parseLedger(await readRows(read(files.ledger)));
   const register = parsePoRegister(await readRows(read(files.register)));
   const orders = parseOrders(await readSheets(read(files.orders)));
   const awaiting = parseAwaiting(await readSheets(readFileSync(path.join(holdDir, files.awaiting))));
-  const data = buildPoData(ledger, register, orders, awaiting, Object.values(files));
+  const backOrders = boFiles.length ? parseBackOrder(await readRows(read(boFiles[0]))) : [];
+  const data = buildPoData(ledger, register, orders, awaiting, [...Object.values(files), ...boFiles], backOrders);
   await savePoData(data);
 
   const by = (c: number) => data.parts.reduce<Record<string, number>>((o, p) => ((o[String(p[c])] = (o[String(p[c])] ?? 0) + 1), o), {});
   console.log(`Ledger ${data.meta.ps} to ${data.meta.pe}: ${data.parts.length} parts, ${ledger.parts.reduce((s, p) => s + p.tx.length, 0)} lines.`);
   console.log(`Bands: ${JSON.stringify(by(2))}`);
   console.log(`Order status: ${JSON.stringify(by(13))}`);
+  console.log(`KML back order: ${backOrders.length} pending lines${boFiles.length ? ` (${boFiles[0]})` : " (no Back Order workbook)"}, on ${data.parts.filter((p) => Number(p[14]) > 0).length} parts.`);
   console.log(`Orders read: ${orders.length}; open PO lines: ${register.lines.length} (to ${data.meta.rp}); awaiting rows: ${awaiting.length}, open: ${data.held.length}.`);
   console.log(`Parts to order: ${data.parts.filter((p) => Number(p[7]) > 0).length}. Done in ${((Date.now() - t0) / 1000).toFixed(0)} s.`);
 }
