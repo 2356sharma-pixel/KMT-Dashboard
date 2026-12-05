@@ -204,6 +204,12 @@ export function parseBackOrder(rows: Cell[][]): BackOrder[] {
   return out;
 }
 
+/**
+ * KMT pending ("on order") counts only PO Register lines dated from this day (user, 2026-12-05): the register now covers
+ * six months and older open lines are not real pending orders. Lead times still use every received line.
+ */
+export const KMT_PENDING_FROM = "2026-11-01";
+
 /** All figures, with the rules of the user's PO dashboard template (ADR-022). */
 export function buildPoData(
   ledger: ReturnType<typeof parseLedger>,
@@ -233,6 +239,7 @@ export function buildPoData(
   }
   const pending: PoLine[][] = parts.map(() => []);
   for (const l of register.lines) {
+    if (!(l.d >= KMT_PENDING_FROM)) continue; // older (or undated) open lines are not counted as pending
     const i = (byName.get(key(l.item)) ?? [])[0];
     if (i !== undefined) pending[i].push(l);
   }

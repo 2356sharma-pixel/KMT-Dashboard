@@ -3,7 +3,7 @@
 // Usage: npm run import:po [-- <folder>]   (default: ./PO DATA)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { buildPoData, parseAwaiting, parseBackOrder, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
+import { buildPoData, KMT_PENDING_FROM, parseAwaiting, parseBackOrder, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
 import { savePoData } from "@/services/poStore";
 import { readRows, readSheets } from "@/utils/excel";
 
@@ -43,7 +43,7 @@ async function main() {
   console.log(`Bands: ${JSON.stringify(by(2))}`);
   console.log(`Order status: ${JSON.stringify(by(13))}`);
   console.log(`KML back order: ${backOrders.length} pending lines${boFiles.length ? ` (${boFiles[0]})` : " (no Back Order workbook)"}, on ${data.parts.filter((p) => Number(p[14]) > 0).length} parts.`);
-  console.log(`Orders read: ${orders.length}; open PO lines: ${register.lines.length} (to ${data.meta.rp}); awaiting rows: ${awaiting.length}, open: ${data.held.length}.`);
+  console.log(`Orders read: ${orders.length}; open PO lines counted as KMT pending: ${register.lines.filter((l) => l.d >= KMT_PENDING_FROM).length} from ${KMT_PENDING_FROM} (${register.lines.length} open in the register, to ${data.meta.rp}); received lines for lead time: ${register.received.length}; awaiting rows: ${awaiting.length}, open: ${data.held.length}.`);
   console.log(`Parts to order: ${data.parts.filter((p) => Number(p[7]) > 0).length}. Done in ${((Date.now() - t0) / 1000).toFixed(0)} s.`);
 }
 

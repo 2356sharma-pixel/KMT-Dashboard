@@ -59,3 +59,14 @@ describe("KML back order", () => {
     expect([r[7], r[8], r[14], r[15], r[19]]).toEqual([15, 10, 5, "20/11/2026", "BO/1"]);
   });
 });
+
+describe("KMT pending window", () => {
+  it("counts only PO Register lines dated from 1 Nov 2026", () => {
+    const l = ledger(0, [tx("2026-10-01", "Material Issue", 0, 90)]);
+    const r = row(l, [], [
+      { poNo: "PO/OLD", d: "2026-10-31", supplier: "S", item: "PART A", balance: 7 },
+      { poNo: "PO/NEW", d: "2026-11-01", supplier: "S", item: "PART A", balance: 4 },
+    ]);
+    expect([r[16], r[17], r[20]]).toEqual([4, "01/11/2026", "PO/NEW"]);
+  });
+});
