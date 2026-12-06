@@ -29,16 +29,23 @@ export function Landing() {
   useEffect(() => {
     const scroller = track.current!.closest<HTMLElement>("[data-scroll]")!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // the 95 video frames (~5 MB) load only once the user starts scrolling: most visits go straight to the figures
+    // The 95 video frames (~5 MB) load once the page is idle (or at the first scroll, if sooner), not with the page.
+    // Each is decoded before use: drawing a frame that is still loading or undecoded left the "o" blank or stalled a
+    // scroll frame, which showed as the video jittering.
     let frames: HTMLImageElement[] = [];
+    const ready: boolean[] = [];
+    let shown: HTMLImageElement | null = null; // last frame drawn: kept on screen while the next one is not ready yet
     const loadFrames = () => {
       if (frames.length) return;
       frames = Array.from({ length: N }, (_, i) => {
         const im = new Image();
+        im.decoding = "async";
         im.src = `/landing/frames/f${String(i).padStart(3, "0")}.webp?v=road2`; // ?v: the frame names were reused for the new video
+        im.decode().then(() => (ready[i] = true), () => {});
         return im;
       });
     };
+    const idle = "requestIdleCallback" in window ? requestIdleCallback(loadFrames, { timeout: 2500 }) : setTimeout(loadFrames, 1500);
     let lastTop = -1; // nothing to redraw while the page stands still and no video plays
     const g = canvas.current!.getContext("2d")!;
     let t0 = 0; // when the video appeared in the "o"; 0 = not showing
@@ -98,8 +105,10 @@ export function Landing() {
         const show = clamp((e - 0.03) / 0.3);
         if (show === 0) t0 = 0;
         else if (!t0) t0 = now; // start from the first frame each time it appears
-        const im = frames[reduce ? 0 : Math.floor((now - t0) / (1000 / 12)) % N];
-        if (show > 0 && im?.complete && im.naturalWidth) { // a frame may not exist yet on slow phones
+        const at = reduce ? 0 : Math.floor((now - t0) / (1000 / 12)) % N;
+        if (ready[at]) shown = frames[at];
+        const im = shown; // the newest ready frame; nothing until the first one is ready (slow phones)
+        if (show > 0 && im) {
           const cs = Math.max(W / FW, H / FH); // the road scene fills the screen
           const F: Box = { w: FW * cs, h: FH * cs, x: (W - FW * cs) / 2, y: (H - FH * cs) / 2 };
           g.save();
@@ -127,6 +136,8 @@ export function Landing() {
       alive = false;
       cancelAnimationFrame(raf);
       removeEventListener("resize", measure);
+      if ("cancelIdleCallback" in window) cancelIdleCallback(idle as number);
+      clearTimeout(idle as ReturnType<typeof setTimeout>);
     };
   }, []);
 
