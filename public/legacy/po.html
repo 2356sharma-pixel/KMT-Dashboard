@@ -202,7 +202,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <h3 class="lh">By part <span id="lpart"></span></h3>
 <div class="scroll" style="max-height:max(460px,calc(100vh - 160px))"><table id="tLeadP"><thead><tr></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="rise-c" data-page="2" hidden><h2>Rising demand — last 30 days running ahead of the 90 day rate</h2>
-<div class="ctl"><button id="rclr">Clear column filters</button>
+<div class="ctl"><input type="search" id="rq" placeholder="Search part name, number or vendor"><button id="rclr">Clear column filters</button>
 <span id="rcnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll" style="max-height:max(560px,calc(100vh - 90px))"><table id="tRise"><thead><tr id="hdrR"></tr></thead><tbody></tbody></table></div></div>
 <div class="foot" id="foot"></div>
@@ -488,6 +488,8 @@ const PND=FX({tc:TCP,hdrId:'hdrP',sort0:{c:8,dir:-1},base:()=>basePend()});
 const RIS=FX({tc:TCR,hdrId:'hdrR',sort0:{c:5,dir:-1},base:()=>baseRise()}); // c:5 = LAST 30 DAY
 function baseRise(){
  let rs=P.filter(p=>p[col.TREND].startsWith('RISING'));
+ const rq=document.getElementById('rq').value.trim().toLowerCase();
+ if(rq)rs=rs.filter(p=>(p[col.NAME]+' '+p[col.NUM]+' '+(p[col.VEND]||'')).toLowerCase().includes(rq));
  if(band)rs=rs.filter(p=>p[col.CRIT]==band);
  return rs;}
 function baseOrder(){
@@ -622,7 +624,7 @@ function awLedger(k){const a=(D.aw||{})[k]||[];
 function shut(){document.getElementById('modal').classList.remove('on');}
 document.getElementById('modal').onclick=e=>{if(e.target.id=='modal')shut();};
 document.addEventListener('keydown',e=>{if(e.key=='Escape')shut();});
-['q','onlyNet','onlyRise','onlyHold','pq','ponlyHold'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
+['q','onlyNet','onlyRise','onlyHold','pq','ponlyHold','rq'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
 document.getElementById('pclrf').onclick=()=>{AGEB=null;document.getElementById('pq').value='';draw();};
 document.getElementById('foot').textContent=
  'Click any part name to open its stock ledger, order history and pending quantities. MEDIUM, LOW and NON-MOVING parts carry no order quantity by definition — untick the box above to list them. Figures are fixed at the ledger closing date '+M.pe+'.';
