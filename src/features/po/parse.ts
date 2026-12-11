@@ -2,8 +2,8 @@ import { isoDate } from "@/features/ancillary/parse";
 import { stripGroup } from "@/features/part-life/stock";
 import { type Cell, text } from "@/utils/excel";
 
-/** Ledger transaction: [ISO date, particulars, nature, in, out, balance, amount (₹ of the line)] */
-type Tx = [string, string, string, number, number, number, number?];
+/** Ledger transaction: [ISO date, particulars, nature, in, out, balance, amount (₹ of the line), make] */
+type Tx = [string, string, string, number, number, number, number?, string?];
 interface LedgerPart {
   name: string;
   no: string;
@@ -56,7 +56,7 @@ export interface PoData {
     parts: (string | number)[][];
   };
   /** parts bought from 2+ vendors in the last 6 months (ADR-051): part key → inward lines, newest first:
-   *  [vendor, inward date dd/mm/yyyy, qty, price per unit (amount / qty)] */
+   *  [vendor, inward date dd/mm/yyyy, qty, price per unit (amount / qty), make] */
   vin?: Record<string, (string | number)[][]>;
   updatedAt: string;
   sources: string[];
@@ -91,7 +91,7 @@ export function parseLedger(rows: Cell[][]) {
     } else if (!cur) continue;
     else if (a === "Closing Balance") cur.close = num(r[12]);
     else if (a !== "Opening Balance" && text(r[4]) && !/^Alias/i.test(text(r[4]))) {
-      cur.tx.push([isoDate(r[2]), text(r[3]), text(r[4]), num(r[9]), num(r[11]), num(r[12]), num(r[13])]);
+      cur.tx.push([isoDate(r[2]), text(r[3]), text(r[4]), num(r[9]), num(r[11]), num(r[12]), num(r[13]), text(r[5])]);
     }
   }
   if (!parts.length) throw new Error("Stock Ledger: no item blocks found.");
@@ -284,7 +284,7 @@ export function buildPoData(
     // every supplier inward of the last 6 months, kept only when more than one vendor supplied the part
     const inward = mrn.filter((t) => t[0] >= w180 && t[3] > 0);
     if (new Set(inward.map((t) => t[1].trim())).size > 1)
-      vinOf[String(i)] = [...inward].reverse().map((t) => [t[1].trim(), dmy(t[0]), t[3], t[6] ? Math.round((t[6] / t[3]) * 100) / 100 : ""]);
+      vinOf[String(i)] = [...inward].reverse().map((t) => [t[1].trim(), dmy(t[0]), t[3], t[6] ? Math.round((t[6] / t[3]) * 100) / 100 : "", t[7] ?? ""]);
 
     const os = ordersOf[i];
     const lord = os.map((o) => o.d).sort().pop() ?? "";

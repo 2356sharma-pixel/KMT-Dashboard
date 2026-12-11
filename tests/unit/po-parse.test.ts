@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildPoData, leadTimes, parseBackOrder } from "@/features/po/parse";
 
 // ledger window ends 2026-11-21: 3-month usage from 2026-08-23, 30-day from 2026-10-22
-const tx = (d: string, nature: string, inQ: number, out: number): [string, string, string, number, number, number] => [d, "X", nature, inQ, out, 0];
+const tx = (d: string, nature: string, inQ: number, out: number): [string, string, string, number, number, number, number?, string?] => [d, "X", nature, inQ, out, 0];
 const ledger = (close: number, lines: ReturnType<typeof tx>[]) => ({ from: "2026-05-21", to: "2026-11-21", parts: [{ name: "PART A", no: "123456", close, tx: lines }] });
 const row = (l: ReturnType<typeof ledger>, orders: Parameters<typeof buildPoData>[2] = [], po: Parameters<typeof buildPoData>[1]["lines"] = []) =>
   buildPoData(l, { to: "2026-11-21", lines: po, received: [] }, orders, [], []).parts[0];
@@ -81,12 +81,12 @@ describe("vendor", () => {
 });
 
 describe("vendors of the last 6 months", () => {
-  const mrn = (d: string, who: string, q: number, amt: number): ReturnType<typeof tx> => [d, who, "Material MRN", q, 0, 0, amt];
+  const mrn = (d: string, who: string, q: number, amt: number, make = ""): ReturnType<typeof tx> => [d, who, "Material MRN", q, 0, 0, amt, make];
   const vin = (lines: ReturnType<typeof tx>[]) => buildPoData(ledger(0, lines), { to: "2026-11-21", lines: [], received: [] }, [], [], []).vin?.["0"];
   it("lists every inward, newest first, with price per unit, when 2+ vendors supplied the part", () => {
-    expect(vin([mrn("2026-09-01", "A MOTORS", 2, 500), mrn("2026-10-01", "KMT Non Bill", 1, 0), mrn("2026-11-01", "B MOTORS", 4, 1000)])).toEqual([
-      ["B MOTORS", "01/11/2026", 4, 250],
-      ["A MOTORS", "01/09/2026", 2, 250],
+    expect(vin([mrn("2026-09-01", "A MOTORS", 2, 500), mrn("2026-10-01", "KMT Non Bill", 1, 0), mrn("2026-11-01", "B MOTORS", 4, 1000, "TATA")])).toEqual([
+      ["B MOTORS", "01/11/2026", 4, 250, "TATA"],
+      ["A MOTORS", "01/09/2026", 2, 250, ""],
     ]);
   });
   it("leaves out single-vendor parts and receipts older than 6 months", () => {

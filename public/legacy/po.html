@@ -212,7 +212,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="modal" id="vmodal"><div class="sheet">
 <button class="close" onclick="document.getElementById('vmodal').classList.remove('on')">&times;</button>
 <h3 id="vName"></h3><div class="sub" id="vSub"></div>
-<div class="scroll" style="margin-top:12px"><table id="vTbl"><thead><tr><th>VENDOR</th><th class="num">INWARD DATE</th><th class="num">QTY</th><th class="num">PRICE / UNIT</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll" style="margin-top:12px"><table id="vTbl"><thead><tr><th>VENDOR</th><th class="num">MAKE</th><th class="num">INWARD DATE</th><th class="num">QTY</th><th class="num">PRICE / UNIT</th></tr></thead><tbody></tbody></table></div>
 </div></div>
 <div class="modal" id="modal"><div class="sheet">
 <button class="close" onclick="shut()">&times;</button>
@@ -307,7 +307,7 @@ function openVin(k){const v=VIN[k],p=P[+k];if(!v)return;const last=v[0][0];
  // the last vendor's newest inward for comparison, then every inward from the other vendors (newest first)
  const rows=[v[0],...v.filter(x=>x[0]!==last)];
  document.getElementById('vSub').textContent='Inward (MRN) in the last 6 months. First row: the newest inward from the last vendor; below: the other vendors.';
- document.querySelector('#vTbl tbody').innerHTML=rows.map((x,i)=>'<tr'+(i?'':' class="cur"')+'><td>'+x[0]+(i?'':' <span style="font-weight:400;color:var(--mut)">(last vendor)</span>')+'</td><td class="num">'+x[1]+'</td><td class="num">'+F(x[2],0)+'</td><td class="num">'+(x[3]===''?'—':'₹'+F(x[3]))+'</td></tr>').join('');
+ document.querySelector('#vTbl tbody').innerHTML=rows.map((x,i)=>'<tr'+(i?'':' class="cur"')+'><td>'+x[0]+(i?'':' <span style="font-weight:400;color:var(--mut)">(last vendor)</span>')+'</td><td class="num">'+(x[4]||'—')+'</td><td class="num">'+x[1]+'</td><td class="num">'+F(x[2],0)+'</td><td class="num">'+(x[3]===''?'—':'₹'+F(x[3]))+'</td></tr>').join('');
  document.getElementById('vmodal').classList.add('on');}
 document.addEventListener('click',e=>{const b=e.target.closest('.tag.vin');if(b){e.stopPropagation();openVin(b.dataset.k);}});
 document.getElementById('vmodal').onclick=e=>{if(e.target.id=='vmodal')e.target.classList.remove('on');};
