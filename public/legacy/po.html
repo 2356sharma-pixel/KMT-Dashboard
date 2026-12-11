@@ -98,6 +98,9 @@ tr.hist>td{background:var(--card2);padding:8px 12px 12px}
 tr.hist table{background:var(--card);border-radius:12px;overflow:hidden}
 tr.hist th{position:static}
 .tag.hold{background:var(--warn);color:var(--card);margin-left:4px;cursor:help}
+.tag.vin{background:transparent;color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent-text);margin-left:6px;cursor:pointer;border:0;font:inherit;font-size:11px;font-weight:600}
+.tag.vin:hover{background:var(--sel)}
+#vmodal .sheet{max-width:720px}#vTbl tr.cur td{font-weight:600}
 .tag.heldb{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);margin-left:4px;cursor:help}.neg{color:var(--bad);font-weight:600}
 input[type=search]{width:280px;max-width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card2);font-size:13px}
 .ctl{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
@@ -205,6 +208,11 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="foot" id="foot"></div>
 </div>
 <div class="pop" id="pop"></div>
+<div class="modal" id="vmodal"><div class="sheet">
+<button class="close" onclick="document.getElementById('vmodal').classList.remove('on')">&times;</button>
+<h3 id="vName"></h3><div class="sub" id="vSub"></div>
+<div class="scroll" style="margin-top:12px"><table id="vTbl"><thead><tr><th>VENDOR</th><th class="num">INWARD DATE</th><th class="num">QTY</th><th class="num">PRICE / UNIT</th></tr></thead><tbody></tbody></table></div>
+</div></div>
 <div class="modal" id="modal"><div class="sheet">
 <button class="close" onclick="shut()">&times;</button>
 <h3 id="mName"></h3><div class="sub" id="mSub"></div>
@@ -289,6 +297,19 @@ function histRows(h){const a=h[6]||[];if(!OPENH.has(hid(h))||!a.length)return ''
   a.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+(x[2]||'<span style="color:var(--mut)">not yet</span>')+'</td><td class="num">'+(x[3]===''?'—':x[3])+'</td></tr>').join('')+'</tbody></table></td></tr>';}
 const heldFirst=(a,k)=>a.filter(x=>NOW[k(x)]).concat(a.filter(x=>!NOW[k(x)]&&HELD(k(x))),a.filter(x=>!HELD(k(x)))); // on hold now, then held before, then the rest; each in the chosen order
 const holdTr=k=>HELD(k)?'<tr class="held">':'<tr>';
+/* vendors of the last 6 months (ADR-051): "×N" = N other vendors besides the last one; click lists every inward */
+const VIN=D.vin||{};
+const vinTag=k=>{const v=VIN[k];if(!v)return '';const n=new Set(v.map(x=>x[0])).size-1;
+ return ' <button type="button" class="tag vin" data-k="'+k+'" title="'+n+' other vendor'+(n>1?'s':'')+' in the last 6 months, click for details">×'+n+'</button>';};
+function openVin(k){const v=VIN[k],p=P[+k];if(!v)return;const last=v[0][0];
+ document.getElementById('vName').textContent=p[col.NAME]+(p[col.NUM]?' · '+p[col.NUM]:'');
+ // the last vendor's newest inward for comparison, then every inward from the other vendors (newest first)
+ const rows=[v[0],...v.filter(x=>x[0]!==last)];
+ document.getElementById('vSub').textContent='Inward (MRN) in the last 6 months. First row: the newest inward from the last vendor; below: the other vendors.';
+ document.querySelector('#vTbl tbody').innerHTML=rows.map((x,i)=>'<tr'+(i?'':' class="cur"')+'><td>'+x[0]+(i?'':' <span style="font-weight:400;color:var(--mut)">(last vendor)</span>')+'</td><td class="num">'+x[1]+'</td><td class="num">'+F(x[2],0)+'</td><td class="num">'+(x[3]===''?'—':'₹'+F(x[3]))+'</td></tr>').join('');
+ document.getElementById('vmodal').classList.add('on');}
+document.addEventListener('click',e=>{const b=e.target.closest('.tag.vin');if(b){e.stopPropagation();openVin(b.dataset.k);}});
+document.getElementById('vmodal').onclick=e=>{if(e.target.id=='vmodal')e.target.classList.remove('on');};
 const holdTag=k=>{const p=P[+k];if(NOW[k])return ' <span class="tag hold" title="Vehicles waiting now: '+NOW[k].join(', ')+'">ON HOLD</span>';
  return HELD(k)?' <span class="tag heldb" title="Held vehicles '+p[col.AWN]+' time'+(p[col.AWN]>1?'s':'')+' ('+p[col.AWV]+' vehicle'+(p[col.AWV]>1?'s':'')+'), last '+p[col.AWL]+'">HELD '+p[col.AWN]+'×</span>':'';};
 const BASE=new Date(M.base+'T00:00:00');
@@ -512,7 +533,7 @@ function draw(){
   '<td class="num">'+F(p[col.D15])+'</td>'+
   '<td class="num"><b>'+(p[col.OQ]?I(p[col.OQ]):'<span style="color:var(--mut)">—</span>')+'</b></td>'+
   '<td>'+(p[col.TREND].startsWith('RISING')?'<span class="tag rise">RISING</span>':(p[col.TREND]=='FALLING'?'FALLING':''))+'</td>'+
-  '<td>'+onOrder(p)+'</td><td>'+p[col.VEND]+'</td>'+
+  '<td>'+onOrder(p)+'</td><td>'+p[col.VEND]+vinTag(p[col.K])+'</td>'+
   '<td class="num">'+(p[col.LORD]||'<span style="color:var(--mut)">never ordered</span>')+'</td></tr>').join('');
  bindNames();
  let hr=H.slice().sort((a,b)=>b[4]-a[4]);

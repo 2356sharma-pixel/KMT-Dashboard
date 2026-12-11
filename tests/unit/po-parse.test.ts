@@ -79,3 +79,18 @@ describe("vendor", () => {
     expect(row(ledger(0, [mrn("2026-11-01", "KMT Non Bill")]))[10]).toBe("");
   });
 });
+
+describe("vendors of the last 6 months", () => {
+  const mrn = (d: string, who: string, q: number, amt: number): ReturnType<typeof tx> => [d, who, "Material MRN", q, 0, 0, amt];
+  const vin = (lines: ReturnType<typeof tx>[]) => buildPoData(ledger(0, lines), { to: "2026-11-21", lines: [], received: [] }, [], [], []).vin?.["0"];
+  it("lists every inward, newest first, with price per unit, when 2+ vendors supplied the part", () => {
+    expect(vin([mrn("2026-09-01", "A MOTORS", 2, 500), mrn("2026-10-01", "KMT Non Bill", 1, 0), mrn("2026-11-01", "B MOTORS", 4, 1000)])).toEqual([
+      ["B MOTORS", "01/11/2026", 4, 250],
+      ["A MOTORS", "01/09/2026", 2, 250],
+    ]);
+  });
+  it("leaves out single-vendor parts and receipts older than 6 months", () => {
+    expect(vin([mrn("2026-09-01", "A MOTORS", 2, 500), mrn("2026-11-01", "A MOTORS", 1, 250)])).toBeUndefined();
+    expect(vin([mrn("2026-04-01", "OLD VENDOR", 1, 100), mrn("2026-11-01", "A MOTORS", 1, 250)])).toBeUndefined();
+  });
+});
