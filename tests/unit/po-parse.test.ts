@@ -70,3 +70,12 @@ describe("KMT pending window", () => {
     expect([r[16], r[17], r[20]]).toEqual([4, "01/11/2026", "PO/NEW"]);
   });
 });
+
+describe("vendor", () => {
+  it("is the last real supplier; a KMT Non Bill receipt is not a vendor", () => {
+    const mrn = (d: string, who: string): ReturnType<typeof tx> => [d, who, "Material MRN", 1, 0, 0];
+    const l = ledger(0, [mrn("2026-10-01", "SHEETAL MOTORS"), mrn("2026-11-01", "KMT Non Bill")]);
+    expect(row(l)[10]).toBe("SHEETAL MOTORS");
+    expect(row(ledger(0, [mrn("2026-11-01", "KMT Non Bill")]))[10]).toBe("");
+  });
+});

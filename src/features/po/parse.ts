@@ -273,7 +273,8 @@ export function buildPoData(
     const crit = v3 <= 0 ? "NON-MOVING" : stock <= 0 ? "CRITICAL" : stock / (v3 / 90) < 15 ? "HIGH" : stock / (v3 / 90) < 30 ? "MEDIUM" : "LOW";
     const ratio = v3 > 0 ? v30 / (v3 / 3) : 0;
     const trend = v3 <= 0 ? "" : v3 < 3 ? "TOO FEW ISSUES TO JUDGE" : ratio >= 1.5 ? "RISING - 15 DAY QTY MAY BE LOW" : ratio <= 0.5 ? "FALLING" : "STEADY";
-    const mrn = p.tx.filter((t) => t[2] === "Material MRN");
+    // vendor = the last receipt from a real supplier; "KMT Non Bill" is an internal receipt without a bill, not a vendor
+    const mrn = p.tx.filter((t) => t[2] === "Material MRN" && !/non\s*-?\s*bill/i.test(t[1]));
     const vend = mrn.length ? mrn[mrn.length - 1][1].trim() : "";
 
     const os = ordersOf[i];
