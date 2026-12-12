@@ -228,3 +228,4 @@ Besides the 6-month figures, the lead time is averaged per vendor (and overall) 
 - "Critical & held parts only" rebuilds the vendor figures from parts in the CRITICAL band or that held a vehicle (matched by name).
 - The order list shows the fastest vendor under the vendor when it is someone else (data.fast).
 - "Download Excel" saves both tables as they are shown, as a CSV Excel opens; hidden for guests.
+- Monthly heat map (user): one row per vendor, a cell per month with its average days (green ≤2, ≤4, yellow ≤7, orange ≤14, red over) and the vendor's rank that month (#1 = fastest); overall rank by 6-month average, vendors with under 3 lines not ranked.
