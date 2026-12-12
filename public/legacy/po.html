@@ -196,7 +196,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="scroll" style="max-height:max(560px,calc(100vh - 90px))"><table id="tPend"><thead><tr id="hdrP"></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="lead-c" data-page="3" hidden><h2>Vendor lead time — days from PO date to last MRN date</h2>
 <div id="leadAll"></div>
-<div class="ctl"><input type="search" id="lq" placeholder="Search vendor or part"><label><input type="checkbox" id="lmulti"> Only parts with 2+ vendors</label><button id="lclr">Show all vendors</button><span id="lcnt" style="font-size:12px;color:var(--mut)"></span></div>
+<div class="ctl"><input type="search" id="lv" list="lvList" placeholder="Vendor: type or pick" autocomplete="off"><datalist id="lvList"></datalist><input type="search" id="lp" list="lpList" placeholder="Part: type or pick" autocomplete="off"><datalist id="lpList"></datalist><label><input type="checkbox" id="lmulti"> Only parts with 2+ vendors</label><button id="lclr">Clear</button><span id="lcnt" style="font-size:12px;color:var(--mut)"></span></div>
 <h3 class="lh">By vendor <span>· click a vendor to see its parts</span></h3>
 <div class="scroll" style="max-height:380px;margin-bottom:16px"><table id="tLeadV"><thead><tr></tr></thead><tbody></tbody></table></div>
 <h3 class="lh">By part <span id="lpart"></span></h3>
@@ -237,7 +237,10 @@ try{(function(){
  // [label, column in the row, numeric?]
  const VC=[['VENDOR',0],['PARTS',6,1],['AVG DAYS',2,1],['MEDIAN',3,1],['FASTEST',4,1],['SLOWEST',5,1]];
  const PC=[['PART',0],['VENDOR',1],['AVG DAYS',3,1],['MEDIAN',4,1],['FASTEST',5,1],['SLOWEST',6,1],['LAST RECEIVED',7]];
- const st={v:{c:2,dir:-1},p:{c:3,dir:-1}};let vend=null,q='',multi=false;
+ const st={v:{c:2,dir:-1},p:{c:3,dir:-1}};let multi=false;
+ // vendor and part pickers (ADR-052): type to narrow the suggestion list, or pick a name; part text also matches partly
+ const LV=document.getElementById('lv'),LP=document.getElementById('lp');
+ const opts=a=>[...new Set(a)].sort((x,y)=>String(x).localeCompare(String(y))).map(x=>'<option value="'+String(x).replace(/"/g,'&quot;')+'">').join('');
  // a part bought from several vendors = one group; inside it the fastest vendor (lowest average) comes first
  const pk=x=>String(x).toUpperCase().replace(/[^A-Z0-9]+/g,'');
  const GROUPS=new Map();L.parts.forEach(r=>{const k=pk(r[0]);(GROUPS.get(k)||GROUPS.set(k,[]).get(k)).push(r)});
@@ -248,11 +251,12 @@ try{(function(){
  const sort=(rows,s)=>rows.slice().sort((x,y)=>{const u=x[s.c],v=y[s.c];return (typeof u==='number'?u-v:ymd(String(u)).localeCompare(ymd(String(v))))*s.dir;});
  const cell=(r,c)=>c[2]?'<td class="num'+(c[0]==='AVG DAYS'?tone(r[c[1]]):'')+'">'+(c[0]==='AVG DAYS'||c[0]==='MEDIAN'?d(r[c[1]]):r[c[1]])+'</td>':'<td>'+r[c[1]]+'</td>';
  function draw(){
-  const hit=s=>String(s).toLowerCase().includes(q);
-  const vs=sort(L.vendors.filter(r=>!q||hit(r[0])||L.parts.some(p=>p[1]===r[0]&&hit(p[0]))),st.v);
+  const vq=LV.value.trim().toLowerCase(),pq=LP.value.trim().toLowerCase(),vend=LV.value.trim();
+  const vOK=x=>!vq||String(x).toLowerCase().includes(vq),pOK=x=>!pq||String(x).toLowerCase().includes(pq);
+  const vs=sort(L.vendors.filter(r=>vOK(r[0])&&(!pq||L.parts.some(p=>p[1]===r[0]&&pOK(p[0])))),st.v);
   // one summary row per part: the fastest vendor's figures, latest receipt across its vendors
   const ps=sort([...GROUPS].map(([k,all])=>{
-    const rs=all.filter(r=>(!vend||r[1]===vend)&&(!q||hit(r[0])||hit(r[1])));
+    const rs=all.filter(r=>vOK(r[1])&&pOK(r[0]));
     if(!rs.length||(multi&&all.length<2))return null;
     const top=rs[0].slice();top[7]=rs.map(r=>r[7]).sort((x,y)=>ymd(x).localeCompare(ymd(y))).pop();
     top.k=k;top.rs=rs;top.n=all.length;return top;}).filter(Boolean),st.p);
@@ -265,19 +269,21 @@ try{(function(){
     return '<tr class="grp'+(open?' open':'')+'" data-k="'+r.k+'">'+PC.map((c,i)=>i===0?'<td>'+r[0]+'<span class="vtag">'+r.n+' vendors</span></td>':i===1?'<td><span style="color:var(--mut)">Fastest:</span> '+r[1]+'</td>':cell(r,c)).join('')+'</tr>'+
       (open?r.rs.map((v,j)=>'<tr class="sub'+(j?'':' best')+'">'+PC.map((c,i)=>i===0?'<td>'+(j?'':'fastest')+'</td>':cell(v,c)).join('')+'</tr>').join(''):'');
   }).join('')||'<tr><td colspan="7" style="color:var(--mut)">No part matches.</td></tr>';
-  document.getElementById('lpart').textContent=(vend?'· '+vend:'· all vendors')+' · '+ps.length.toLocaleString('en-IN')+' parts'+(ps.length>500?', showing the first 500':'')+' · click a part with several vendors to compare them';
+  document.getElementById('lpart').textContent=(vq?'· '+vend:'· all vendors')+' · '+ps.length.toLocaleString('en-IN')+' parts'+(ps.length>500?', showing the first 500':'')+' · click a part with several vendors to compare them';
   document.getElementById('lcnt').textContent=vs.length+' vendors';
-  document.getElementById('lclr').hidden=!vend;
+  document.getElementById('lclr').hidden=!vq&&!pq;
  }
  document.getElementById('tLeadV').addEventListener('click',e=>{
   const th=e.target.closest('th[data-s]');if(th){const c=VC[+th.dataset.s][1];st.v=st.v.c===c?{c,dir:-st.v.dir}:{c,dir:VC[+th.dataset.s][2]?-1:1};return draw();}
-  const tr=e.target.closest('tr[data-i]');if(tr){const v=L.vendors[+tr.dataset.i][0];vend=vend===v?null:v;draw();}});
+  const tr=e.target.closest('tr[data-i]');if(tr){const v=L.vendors[+tr.dataset.i][0];LV.value=LV.value===v?'':v;draw();}});
  document.getElementById('tLeadP').addEventListener('click',e=>{
   const th=e.target.closest('th[data-s]');if(th){const c=PC[+th.dataset.s][1];st.p=st.p.c===c?{c,dir:-st.p.dir}:{c,dir:PC[+th.dataset.s][2]?-1:1};return draw();}
   const g=e.target.closest('tr.grp');if(g){OPEN.has(g.dataset.k)?OPEN.delete(g.dataset.k):OPEN.add(g.dataset.k);draw();}});
  document.getElementById('lmulti').addEventListener('change',e=>{multi=e.target.checked;draw();});
- document.getElementById('lq').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw();});
- document.getElementById('lclr').addEventListener('click',()=>{vend=null;draw();});
+ LV.addEventListener('input',draw);LP.addEventListener('input',draw);
+ document.getElementById('lclr').addEventListener('click',()=>{LV.value='';LP.value='';draw();});
+ document.getElementById('lvList').innerHTML=opts(L.vendors.map(r=>r[0]));
+ document.getElementById('lpList').innerHTML=opts([...GROUPS.values()].map(a=>a[0][0]));
  draw();
 })();}catch(e){console.error('lead time section',e);} // a fault here must not stop the rest of the PO page
 // days on hold counted to today, the same as the Vehicle Hold page (the import counts to the ledger's last day)

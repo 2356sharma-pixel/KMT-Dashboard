@@ -214,3 +214,6 @@ The PO Register export now spans six months ("PO_Register [4618] last six month.
 
 ## ADR-051: Other vendors of the last 6 months on the PO order list (user, 2026-12-11)
 The order list's vendor is the last real supplier (KMT Non Bill receipts are not vendors). When a part had supplier inwards (Material MRN, Non Bill excluded) from 2+ vendors in the 183 days up to the ledger's last day, a "×N" pill (N = other vendors) follows the vendor name, like "HELD 2×". Clicking it opens a pop-up: the newest inward from the last vendor, then every inward from the other vendors (make, date, qty, price per unit = ledger Amount / Received Qty). Built in the PO import (po.json `vin`, by part key); the ledger import now keeps each line's Amount.
+
+## ADR-052: Vendor lead time: vendor and part pickers instead of one search box (user, 2026-12-12)
+Two search-dropdowns (native input + datalist, no library): Vendor (55 names) and Part (every part in the lead-time list). Typing narrows the suggestions and filters as you type (part text also matches partly); picking a name filters exactly. Clicking a vendor row fills the Vendor picker; "Clear" empties both.
