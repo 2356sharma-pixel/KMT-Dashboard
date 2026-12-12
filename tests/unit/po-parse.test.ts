@@ -94,3 +94,19 @@ describe("vendors of the last 6 months", () => {
     expect(vin([mrn("2026-04-01", "OLD VENDOR", 1, 100), mrn("2026-11-01", "A MOTORS", 1, 250)])).toBeUndefined();
   });
 });
+
+describe("vendor lead time by month (ADR-053)", () => {
+  it("adds the average of each of the last two full months, by receipt date", () => {
+    const lead = leadTimes([
+      ["ACME", "Pad", "2026-10-01", "2026-10-05"], // Oct: 4
+      ["ACME", "Pad", "2026-10-20", "2026-10-26"], // Oct: 6
+      ["ACME", "Pad", "2026-10-30", "2026-11-02"], // Nov: 3 (counts in the month it arrived)
+      ["ACME", "Pad", "2026-12-01", "2026-12-03"], // Dec: still running, left out
+      ["ZED", "Filter", "2026-11-01", "2026-11-09"], // Nov: 8; nothing in Oct
+    ], "2026-12-11")!;
+    expect(lead.months).toEqual(["2026-10", "2026-11"]);
+    expect(lead.monthly).toEqual([5, 2, 5.5, 2]);
+    expect(lead.vendors.find((v) => v[0] === "ACME")!.slice(7)).toEqual([5, 2, 3, 1]);
+    expect(lead.vendors.find((v) => v[0] === "ZED")!.slice(7)).toEqual(["", 0, 8, 1]);
+  });
+});

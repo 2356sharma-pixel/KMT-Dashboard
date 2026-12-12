@@ -144,6 +144,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .ms li label:hover{background:var(--card2)}.ms li input{accent-color:var(--accent);flex:none}
 .ms li small{display:block;color:var(--mut);font-size:11px}
 .ms .foot{padding:8px 8px 2px;font-size:11.5px;color:var(--mut)}
+.lt-up{color:var(--bad);font-weight:700}.lt-dn{color:#2f9e5b;font-weight:700}
 .lh{margin:4px 0 8px;font-size:13px;font-weight:600}.lh span{font-weight:400;color:var(--mut);font-size:12px}
 #tLeadV tbody tr{cursor:pointer}
 #tLeadP tr.grp{cursor:pointer}#tLeadP tr.grp td:first-child:before{content:'▸ ';color:var(--mut)}#tLeadP tr.grp.open td:first-child:before{content:'▾ '}
@@ -244,9 +245,13 @@ try{(function(){
  const d=x=>(+x).toLocaleString('en-IN',{maximumFractionDigits:1});
  const tone=x=>x>30?' neg':'';
  const a=L.all;
- document.getElementById('leadAll').innerHTML='<div class="facts">'+[['Average lead time',d(a[1])+' days'],['Median lead time',d(a[2])+' days'],['Fastest',a[3]+' days'],['Slowest',a[4]+' days'],['Vendors',L.vendors.length]].map(f=>'<div class="fact"><div class="l">'+f[0]+'</div><div class="v">'+f[1]+'</div></div>').join('')+'</div>';
+ // the last two full months, by the month the goods arrived (ADR-053); the arrow compares the later with the earlier
+ const MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],mon=m=>MN[+m.slice(5,7)-1];
+ const arrow=(now,before)=>now===''||before===''||now===before?'':now<before?' <span class="lt-dn" title="Faster than '+d(before)+' days">↓</span>':' <span class="lt-up" title="Slower than '+d(before)+' days">↑</span>';
+ const mf=L.months&&L.monthly?[[mon(L.months[0])+' average',L.monthly[0]===''?'—':d(L.monthly[0])+' days'],[mon(L.months[1])+' average',L.monthly[2]===''?'—':d(L.monthly[2])+' days'+arrow(L.monthly[2],L.monthly[0])]]:[];
+ document.getElementById('leadAll').innerHTML='<div class="facts">'+[['Average lead time (6 months)',d(a[1])+' days'],...mf,['Median lead time',d(a[2])+' days'],['Fastest',a[3]+' days'],['Slowest',a[4]+' days'],['Vendors',L.vendors.length]].map(f=>'<div class="fact"><div class="l">'+f[0]+'</div><div class="v">'+f[1]+'</div></div>').join('')+'</div>';
  // [label, column in the row, numeric?]
- const VC=[['VENDOR',0],['PARTS',6,1],['AVG DAYS',2,1],['MEDIAN',3,1],['FASTEST',4,1],['SLOWEST',5,1]];
+ const VC=[['VENDOR',0],['PARTS',6,1],['AVG DAYS',2,1],...(L.months?[[mon(L.months[0])+' AVG',7,1,'m'],[mon(L.months[1])+' AVG',9,1,'m2']]:[]),['MEDIAN',3,1],['FASTEST',4,1],['SLOWEST',5,1]];
  const PC=[['PART',0],['VENDOR',1],['AVG DAYS',3,1],['MEDIAN',4,1],['FASTEST',5,1],['SLOWEST',6,1],['LAST RECEIVED',7]];
  const st={v:{c:2,dir:-1},p:{c:3,dir:-1}};let multi=false;
  // vendor and part pickers (ADR-052), built like the Part Life MultiSelect: button → search box + tick list, several at once
@@ -271,8 +276,10 @@ try{(function(){
  const OPEN=new Set();
  const head=(id,cols,s)=>{document.querySelector('#'+id+' thead tr').innerHTML=cols.map((c,i)=>'<th data-s="'+i+'"'+(c[2]?' class="num"':'')+'>'+c[0]+(s.c===c[1]?(s.dir<0?' ↓':' ↑'):'')+'</th>').join('');};
  const ymd=t=>/^\d\d\/\d\d\/\d{4}$/.test(t)?t.slice(6)+t.slice(3,5)+t.slice(0,2):t; // dd/mm/yyyy sorts by date
- const sort=(rows,s)=>rows.slice().sort((x,y)=>{const u=x[s.c],v=y[s.c];return (typeof u==='number'?u-v:ymd(String(u)).localeCompare(ymd(String(v))))*s.dir;});
- const cell=(r,c)=>c[2]?'<td class="num'+(c[0]==='AVG DAYS'?tone(r[c[1]]):'')+'">'+(c[0]==='AVG DAYS'||c[0]==='MEDIAN'?d(r[c[1]]):r[c[1]])+'</td>':'<td>'+r[c[1]]+'</td>';
+ const sort=(rows,s)=>rows.slice().sort((x,y)=>{const u=x[s.c],v=y[s.c];
+  if(u===''||v==='')return (u==='')-(v===''); // a month with nothing received sorts last either way
+  return (typeof u==='number'?u-v:ymd(String(u)).localeCompare(ymd(String(v))))*s.dir;});
+ const cell=(r,c)=>c[3]?'<td class="num" title="'+(r[c[1]+1]||0)+' PO line'+(r[c[1]+1]===1?'':'s')+' received">'+(r[c[1]]===''?'<span style="color:var(--mut)">—</span>':d(r[c[1]])+(c[3]==='m2'?arrow(r[9],r[7]):''))+'</td>':c[2]?'<td class="num'+(c[0]==='AVG DAYS'?tone(r[c[1]]):'')+'">'+(c[0]==='AVG DAYS'||c[0]==='MEDIAN'?d(r[c[1]]):r[c[1]])+'</td>':'<td>'+r[c[1]]+'</td>';
  function draw(){
   const vOK=x=>!selV.size||selV.has(x),pOK=x=>!selP.size||selP.has(pk(x));
   const vs=sort(L.vendors.filter(r=>vOK(r[0])&&(!selP.size||L.parts.some(p=>p[1]===r[0]&&pOK(p[0])))),st.v);
@@ -283,7 +290,7 @@ try{(function(){
     const top=rs[0].slice();top[7]=rs.map(r=>r[7]).sort((x,y)=>ymd(x).localeCompare(ymd(y))).pop();
     top.k=k;top.rs=rs;top.n=all.length;return top;}).filter(Boolean),st.p);
   head('tLeadV',VC,st.v);head('tLeadP',PC,st.p);
-  document.querySelector('#tLeadV tbody').innerHTML=vs.map((r,i)=>'<tr data-i="'+L.vendors.indexOf(r)+'"'+(selV.has(r[0])?' class="on"':'')+'>'+VC.map(c=>cell(r,c)).join('')+'</tr>').join('')||'<tr><td colspan="6" style="color:var(--mut)">No vendor matches.</td></tr>';
+  document.querySelector('#tLeadV tbody').innerHTML=vs.map((r,i)=>'<tr data-i="'+L.vendors.indexOf(r)+'"'+(selV.has(r[0])?' class="on"':'')+'>'+VC.map(c=>cell(r,c)).join('')+'</tr>').join('')||'<tr><td colspan="'+VC.length+'" style="color:var(--mut)">No vendor matches.</td></tr>';
   document.querySelector('#tLeadP tbody').innerHTML=ps.slice(0,500).map(r=>{
     if(r.rs.length<2){ // one vendor shown: a plain row (the tag still says when other vendors also supply it)
       return '<tr>'+PC.map((c,i)=>i===0?'<td>'+r[0]+(r.n>1?'<span class="vtag">'+r.n+' vendors</span>':'')+'</td>':cell(r,c)).join('')+'</tr>';}

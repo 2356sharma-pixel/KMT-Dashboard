@@ -50,8 +50,13 @@ export interface PoData {
   /** vendor lead time = last MRN date - PO date, per PO line received (ADR-038). Missing until the PO import runs again. */
   lead?: {
     all: LeadStats;
-    /** [vendor, ...LeadStats, parts] slowest average first */
+    /** [vendor, ...LeadStats, parts, avg in months[0], lines in months[0], avg in months[1], lines in months[1]]
+     *  slowest average first; a month's avg is "" when nothing from that vendor arrived in it */
     vendors: (string | number)[][];
+    /** the last two full months before the register's end, "yyyy-mm" (ADR-053); months go by the receipt (last MRN) date */
+    months?: [string, string];
+    /** whole register in those two months: [avg, lines, avg, lines] */
+    monthly?: (string | number)[];
     /** [part, vendor, ...LeadStats, last received (MRN) date dd/mm/yyyy] */
     parts: (string | number)[][];
   };
@@ -169,8 +174,19 @@ const stats = (days: number[]): LeadStats => {
   return [n, r1(s.reduce((a, x) => a + x, 0) / n), r1(n % 2 ? s[m] : (s[m - 1] + s[m]) / 2), s[0], s[n - 1]];
 };
 /** Vendor lead time (days from PO date to last MRN date): overall, per vendor, and per part + vendor. */
-export function leadTimes(received: Receipt[]): PoData["lead"] {
+export function leadTimes(received: Receipt[], to = ""): PoData["lead"] {
   if (!received.length) return undefined;
+  // the two full months before the month the register ends in; a lead time counts in the month its goods arrived
+  const ym = (shift: number) => {
+    const d = new Date(Date.UTC(+to.slice(0, 4), +to.slice(5, 7) - 1 + shift, 1));
+    return d.toISOString().slice(0, 7);
+  };
+  const months: [string, string] | undefined = /^\d{4}-\d{2}/.test(to) ? [ym(-2), ym(-1)] : undefined;
+  const inMonths = (rs: Receipt[]) =>
+    (months ?? []).flatMap((m) => {
+      const d = rs.filter((r) => r[3].startsWith(m)).map((r) => daysBetween(r[2], r[3]));
+      return [d.length ? Math.round((d.reduce((a, x) => a + x, 0) / d.length) * 10) / 10 : "", d.length];
+    });
   const group = (k: (r: Receipt) => string) => {
     const m = new Map<string, Receipt[]>();
     for (const r of received) (m.get(k(r)) ?? m.set(k(r), []).get(k(r))!).push(r);
@@ -179,8 +195,10 @@ export function leadTimes(received: Receipt[]): PoData["lead"] {
   const days = (rs: Receipt[]) => rs.map((r) => daysBetween(r[2], r[3]));
   return {
     all: stats(days(received)),
+    months,
+    monthly: months && inMonths(received),
     vendors: group((r) => r[0])
-      .map((rs) => [rs[0][0], ...stats(days(rs)), new Set(rs.map((r) => key(r[1]))).size])
+      .map((rs) => [rs[0][0], ...stats(days(rs)), new Set(rs.map((r) => key(r[1]))).size, ...inMonths(rs)])
       .sort((a, b) => (b[2] as number) - (a[2] as number)),
     parts: group((r) => `${key(r[1])}|${r[0]}`)
       .map((rs) => [rs[0][1], rs[0][0], ...stats(days(rs)), dmy(rs.map((r) => r[3]).sort().pop()!)])
@@ -342,7 +360,7 @@ export function buildPoData(
     nat,
     led,
     aw: awLed,
-    lead: leadTimes(register.received),
+    lead: leadTimes(register.received, register.to),
     vin: vinOf,
     updatedAt: new Date().toISOString(),
     sources,
