@@ -144,7 +144,8 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .ms li label:hover{background:var(--card2)}.ms li input{accent-color:var(--accent);flex:none}
 .ms li small{display:block;color:var(--mut);font-size:11px}
 .ms .foot{padding:8px 8px 2px;font-size:11.5px;color:var(--mut)}
-.lt-up{color:var(--bad);font-weight:700}.lt-dn{color:#2f9e5b;font-weight:700}
+/* faster/slower arrows: big enough to read at a glance (user) */
+.lt-up,.lt-dn{display:inline-block;font-size:13px;line-height:1;margin-left:5px;vertical-align:0}.lt-up{color:#d6453d}.lt-dn{color:#1f9d55}
 .lh{margin:4px 0 8px;font-size:13px;font-weight:600}.lh span{font-weight:400;color:var(--mut);font-size:12px}
 #tLeadV tbody tr{cursor:pointer}
 #tLeadP tr.grp{cursor:pointer}#tLeadP tr.grp td:first-child:before{content:'▸ ';color:var(--mut)}#tLeadP tr.grp.open td:first-child:before{content:'▾ '}
@@ -247,7 +248,7 @@ try{(function(){
  const a=L.all;
  // the last two full months, by the month the goods arrived (ADR-053); the arrow compares the later with the earlier
  const MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],mon=m=>MN[+m.slice(5,7)-1];
- const arrow=(now,before)=>now===''||before===''||now===before?'':now<before?' <span class="lt-dn" title="Faster than '+d(before)+' days">↓</span>':' <span class="lt-up" title="Slower than '+d(before)+' days">↑</span>';
+ const arrow=(now,before)=>now===''||before===''||now===before?'':now<before?' <span class="lt-dn" title="Faster than '+d(before)+' days">▼</span>':' <span class="lt-up" title="Slower than '+d(before)+' days">▲</span>';
  const mf=L.months&&L.monthly?[[mon(L.months[0])+' average',L.monthly[0]===''?'—':d(L.monthly[0])+' days'],[mon(L.months[1])+' average',L.monthly[2]===''?'—':d(L.monthly[2])+' days'+arrow(L.monthly[2],L.monthly[0])]]:[];
  document.getElementById('leadAll').innerHTML='<div class="facts">'+[['Average lead time (6 months)',d(a[1])+' days'],...mf,['Median lead time',d(a[2])+' days'],['Fastest',a[3]+' days'],['Slowest',a[4]+' days'],['Vendors',L.vendors.length]].map(f=>'<div class="fact"><div class="l">'+f[0]+'</div><div class="v">'+f[1]+'</div></div>').join('')+'</div>';
  // [label, column in the row, numeric?]
