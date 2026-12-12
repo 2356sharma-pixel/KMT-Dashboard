@@ -407,8 +407,10 @@ const TCR=[
  {l:'VENDOR',    t:'set', g:p=>p[col.VEND]||'NO MRN IN THIS PERIOD'}
 ];
 let AGEB=null;
-function dnum(s){ if(!s) return null; const a=String(s).split('/'); if(a.length<3)return null;
- return +(a[2]+a[1].padStart(2,'0')+a[0].padStart(2,'0')); }
+// a date as yyyymmdd: dd/mm/yyyy from the data, yyyy-mm-dd from a date picker, or typed with / - . and a 2-digit year
+function dnum(s){ if(!s) return null; const a=String(s).trim().split(/[\/.\-]/); if(a.length<3)return null;
+ const [d,m,y]=a[0].length===4?[a[2],a[1],a[0]]:a; const yy=y.length===2?'20'+y:y;
+ const n=+(yy+m.padStart(2,'0')+d.padStart(2,'0')); return Number.isFinite(n)&&yy.length===4?n:null; }
 function fmtv(c,p){const v=c.g(p);
  if(c.t=='num')return F(Number(v));
  if(c.t=='date')return v||'(never ordered)';
@@ -455,9 +457,9 @@ function FX(ctx){
    '<div class="sortb"><button id="psa"'+((ctx.sort.c==i&&ctx.sort.dir>0)?' class="act"':'')+'>▲ '+SL[0]+'</button>'+
    '<button id="psd"'+((ctx.sort.c==i&&ctx.sort.dir<0)?' class="act"':'')+'>▼ '+SL[1]+'</button></div>';
   if(c.t=='num'||c.t=='date'){
-   const ph=c.t=='num'?['min','max']:['from dd/mm/yyyy','to dd/mm/yyyy'];
-   h+='<div class="two"><input type="text" id="pmin" placeholder="'+ph[0]+'" value="'+((f&&f.aS)||'')+'">'+
-      '<input type="text" id="pmax" placeholder="'+ph[1]+'" value="'+((f&&f.bS)||'')+'"></div>'+
+   const ph=c.t=='num'?['min','max']:['from','to'], ty=c.t=='date'?'date':'text'; // dates: a calendar, so the format cannot go wrong
+   h+='<div class="two"><input type="'+ty+'" id="pmin" placeholder="'+ph[0]+'" title="'+ph[0]+'" value="'+((f&&f.aS)||'')+'">'+
+      '<input type="'+ty+'" id="pmax" placeholder="'+ph[1]+'" title="'+ph[1]+'" value="'+((f&&f.bS)||'')+'"></div>'+
       '<div style="font-size:10.5px;color:var(--mut);margin:-2px 0 6px">or tick the values below</div>';}
   h+='<input type="text" id="pfind" placeholder="Search values">'+
      '<label style="font-size:12px;display:flex;gap:6px;align-items:center;margin-bottom:4px">'+
