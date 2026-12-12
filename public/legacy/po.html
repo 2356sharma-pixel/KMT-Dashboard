@@ -133,6 +133,17 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .sheet{background:var(--card);border-radius:24px;max-width:1120px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:var(--shadow)}
 .sheet h3{margin:0 0 3px;font-size:18px;font-weight:600}
 .sheet .sub{color:var(--mut);font-size:12.5px;margin-bottom:14px}
+.ms{position:relative;min-width:230px;flex:0 1 280px}
+.ms>button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.ms>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms .pane{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:min(22rem,calc(100vw - 2rem));padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 12px 32px rgba(13,27,62,.18)}
+.ms .pane[hidden]{display:none}
+.ms .pane input[type=search]{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);font:inherit;font-size:13px;box-sizing:border-box}
+.ms ul{list-style:none;margin:8px 0 0;padding:0;max-height:288px;overflow-y:auto}
+.ms li label{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 8px;border-radius:8px;font-size:13px;color:var(--ink);cursor:pointer;text-align:left}
+.ms li label:hover{background:var(--card2)}.ms li input{accent-color:var(--accent);flex:none}
+.ms li small{display:block;color:var(--mut);font-size:11px}
+.ms .foot{padding:8px 8px 2px;font-size:11.5px;color:var(--mut)}
 .lh{margin:4px 0 8px;font-size:13px;font-weight:600}.lh span{font-weight:400;color:var(--mut);font-size:12px}
 #tLeadV tbody tr{cursor:pointer}
 #tLeadP tr.grp{cursor:pointer}#tLeadP tr.grp td:first-child:before{content:'▸ ';color:var(--mut)}#tLeadP tr.grp.open td:first-child:before{content:'▾ '}
@@ -196,7 +207,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="scroll" style="max-height:max(560px,calc(100vh - 90px))"><table id="tPend"><thead><tr id="hdrP"></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="lead-c" data-page="3" hidden><h2>Vendor lead time — days from PO date to last MRN date</h2>
 <div id="leadAll"></div>
-<div class="ctl"><input type="search" id="lv" list="lvList" placeholder="Vendor: type or pick" autocomplete="off"><datalist id="lvList"></datalist><input type="search" id="lp" list="lpList" placeholder="Part: type or pick" autocomplete="off"><datalist id="lpList"></datalist><label><input type="checkbox" id="lmulti"> Only parts with 2+ vendors</label><button id="lclr">Clear</button><span id="lcnt" style="font-size:12px;color:var(--mut)"></span></div>
+<div class="ctl"><div class="ms" id="msV"></div><div class="ms" id="msP"></div><label><input type="checkbox" id="lmulti"> Only parts with 2+ vendors</label><button id="lclr">Clear</button><span id="lcnt" style="font-size:12px;color:var(--mut)"></span></div>
 <h3 class="lh">By vendor <span>· click a vendor to see its parts</span></h3>
 <div class="scroll" style="max-height:380px;margin-bottom:16px"><table id="tLeadV"><thead><tr></tr></thead><tbody></tbody></table></div>
 <h3 class="lh">By part <span id="lpart"></span></h3>
@@ -238,9 +249,21 @@ try{(function(){
  const VC=[['VENDOR',0],['PARTS',6,1],['AVG DAYS',2,1],['MEDIAN',3,1],['FASTEST',4,1],['SLOWEST',5,1]];
  const PC=[['PART',0],['VENDOR',1],['AVG DAYS',3,1],['MEDIAN',4,1],['FASTEST',5,1],['SLOWEST',6,1],['LAST RECEIVED',7]];
  const st={v:{c:2,dir:-1},p:{c:3,dir:-1}};let multi=false;
- // vendor and part pickers (ADR-052): type to narrow the suggestion list, or pick a name; part text also matches partly
- const LV=document.getElementById('lv'),LP=document.getElementById('lp');
- const opts=a=>[...new Set(a)].sort((x,y)=>String(x).localeCompare(String(y))).map(x=>'<option value="'+String(x).replace(/"/g,'&quot;')+'">').join('');
+ // vendor and part pickers (ADR-052), built like the Part Life MultiSelect: button → search box + tick list, several at once
+ const selV=new Set(),selP=new Set();
+ function picker(id,label,items,sel){ // items: [{v,t,h}] value, text, hint
+  const box=document.getElementById(id);
+  box.innerHTML='<button type="button" aria-haspopup="listbox" aria-expanded="false"><span></span><b aria-hidden="true">▾</b></button><div class="pane" hidden><input type="search" placeholder="Type '+label.toLowerCase()+' name"><ul role="listbox" aria-multiselectable="true" aria-label="'+label+'"></ul><div class="foot"></div></div>';
+  const btn=box.querySelector('button'),pane=box.querySelector('.pane'),q=pane.querySelector('input'),ul=pane.querySelector('ul'),foot=pane.querySelector('.foot');
+  const sum=()=>{btn.firstChild.textContent=!sel.size?'Choose '+label.toLowerCase()+'s':sel.size===1?items.find(i=>i.v===[...sel][0]).t:sel.size+' '+label.toLowerCase()+'s';};
+  const list=()=>{const t=q.value.trim().toLowerCase();const m=items.filter(i=>!t||i.t.toLowerCase().includes(t)||(i.h||'').toLowerCase().includes(t));
+   ul.innerHTML=m.slice(0,400).map(i=>'<li role="option" aria-selected="'+sel.has(i.v)+'"><label><input type="checkbox" value="'+i.v+'"'+(sel.has(i.v)?' checked':'')+'><span>'+i.t+(i.h?'<small>'+i.h+'</small>':'')+'</span></label></li>').join('');
+   foot.textContent=m.length?m.length.toLocaleString('en-IN')+' items'+(m.length>400?', type to narrow':''):'Nothing matches.';};
+  btn.onclick=()=>{const open=pane.hidden;document.querySelectorAll('.ms .pane').forEach(x=>x.hidden=true);pane.hidden=!open;btn.setAttribute('aria-expanded',open);if(open){list();q.focus();}};
+  q.oninput=list;
+  ul.onchange=e=>{const v=e.target.value;e.target.checked?sel.add(v):sel.delete(v);sum();draw();};
+  document.addEventListener('click',e=>{if(!box.contains(e.target))pane.hidden=true;});
+  sum();return {sum};}
  // a part bought from several vendors = one group; inside it the fastest vendor (lowest average) comes first
  const pk=x=>String(x).toUpperCase().replace(/[^A-Z0-9]+/g,'');
  const GROUPS=new Map();L.parts.forEach(r=>{const k=pk(r[0]);(GROUPS.get(k)||GROUPS.set(k,[]).get(k)).push(r)});
@@ -251,9 +274,8 @@ try{(function(){
  const sort=(rows,s)=>rows.slice().sort((x,y)=>{const u=x[s.c],v=y[s.c];return (typeof u==='number'?u-v:ymd(String(u)).localeCompare(ymd(String(v))))*s.dir;});
  const cell=(r,c)=>c[2]?'<td class="num'+(c[0]==='AVG DAYS'?tone(r[c[1]]):'')+'">'+(c[0]==='AVG DAYS'||c[0]==='MEDIAN'?d(r[c[1]]):r[c[1]])+'</td>':'<td>'+r[c[1]]+'</td>';
  function draw(){
-  const vq=LV.value.trim().toLowerCase(),pq=LP.value.trim().toLowerCase(),vend=LV.value.trim();
-  const vOK=x=>!vq||String(x).toLowerCase().includes(vq),pOK=x=>!pq||String(x).toLowerCase().includes(pq);
-  const vs=sort(L.vendors.filter(r=>vOK(r[0])&&(!pq||L.parts.some(p=>p[1]===r[0]&&pOK(p[0])))),st.v);
+  const vOK=x=>!selV.size||selV.has(x),pOK=x=>!selP.size||selP.has(pk(x));
+  const vs=sort(L.vendors.filter(r=>vOK(r[0])&&(!selP.size||L.parts.some(p=>p[1]===r[0]&&pOK(p[0])))),st.v);
   // one summary row per part: the fastest vendor's figures, latest receipt across its vendors
   const ps=sort([...GROUPS].map(([k,all])=>{
     const rs=all.filter(r=>vOK(r[1])&&pOK(r[0]));
@@ -261,7 +283,7 @@ try{(function(){
     const top=rs[0].slice();top[7]=rs.map(r=>r[7]).sort((x,y)=>ymd(x).localeCompare(ymd(y))).pop();
     top.k=k;top.rs=rs;top.n=all.length;return top;}).filter(Boolean),st.p);
   head('tLeadV',VC,st.v);head('tLeadP',PC,st.p);
-  document.querySelector('#tLeadV tbody').innerHTML=vs.map((r,i)=>'<tr data-i="'+L.vendors.indexOf(r)+'"'+(r[0]===vend?' class="on"':'')+'>'+VC.map(c=>cell(r,c)).join('')+'</tr>').join('')||'<tr><td colspan="6" style="color:var(--mut)">No vendor matches.</td></tr>';
+  document.querySelector('#tLeadV tbody').innerHTML=vs.map((r,i)=>'<tr data-i="'+L.vendors.indexOf(r)+'"'+(selV.has(r[0])?' class="on"':'')+'>'+VC.map(c=>cell(r,c)).join('')+'</tr>').join('')||'<tr><td colspan="6" style="color:var(--mut)">No vendor matches.</td></tr>';
   document.querySelector('#tLeadP tbody').innerHTML=ps.slice(0,500).map(r=>{
     if(r.rs.length<2){ // one vendor shown: a plain row (the tag still says when other vendors also supply it)
       return '<tr>'+PC.map((c,i)=>i===0?'<td>'+r[0]+(r.n>1?'<span class="vtag">'+r.n+' vendors</span>':'')+'</td>':cell(r,c)).join('')+'</tr>';}
@@ -269,21 +291,21 @@ try{(function(){
     return '<tr class="grp'+(open?' open':'')+'" data-k="'+r.k+'">'+PC.map((c,i)=>i===0?'<td>'+r[0]+'<span class="vtag">'+r.n+' vendors</span></td>':i===1?'<td><span style="color:var(--mut)">Fastest:</span> '+r[1]+'</td>':cell(r,c)).join('')+'</tr>'+
       (open?r.rs.map((v,j)=>'<tr class="sub'+(j?'':' best')+'">'+PC.map((c,i)=>i===0?'<td>'+(j?'':'fastest')+'</td>':cell(v,c)).join('')+'</tr>').join(''):'');
   }).join('')||'<tr><td colspan="7" style="color:var(--mut)">No part matches.</td></tr>';
-  document.getElementById('lpart').textContent=(vq?'· '+vend:'· all vendors')+' · '+ps.length.toLocaleString('en-IN')+' parts'+(ps.length>500?', showing the first 500':'')+' · click a part with several vendors to compare them';
+  document.getElementById('lpart').textContent=(selV.size===1?'· '+[...selV][0]:selV.size?'· '+selV.size+' vendors':'· all vendors')+' · '+ps.length.toLocaleString('en-IN')+' parts'+(ps.length>500?', showing the first 500':'')+' · click a part with several vendors to compare them';
   document.getElementById('lcnt').textContent=vs.length+' vendors';
-  document.getElementById('lclr').hidden=!vq&&!pq;
+  document.getElementById('lclr').hidden=!selV.size&&!selP.size;
  }
  document.getElementById('tLeadV').addEventListener('click',e=>{
   const th=e.target.closest('th[data-s]');if(th){const c=VC[+th.dataset.s][1];st.v=st.v.c===c?{c,dir:-st.v.dir}:{c,dir:VC[+th.dataset.s][2]?-1:1};return draw();}
-  const tr=e.target.closest('tr[data-i]');if(tr){const v=L.vendors[+tr.dataset.i][0];LV.value=LV.value===v?'':v;draw();}});
+  const tr=e.target.closest('tr[data-i]');if(tr){const v=L.vendors[+tr.dataset.i][0];const only=selV.size===1&&selV.has(v);selV.clear();if(!only)selV.add(v);PV.sum();draw();}});
  document.getElementById('tLeadP').addEventListener('click',e=>{
   const th=e.target.closest('th[data-s]');if(th){const c=PC[+th.dataset.s][1];st.p=st.p.c===c?{c,dir:-st.p.dir}:{c,dir:PC[+th.dataset.s][2]?-1:1};return draw();}
   const g=e.target.closest('tr.grp');if(g){OPEN.has(g.dataset.k)?OPEN.delete(g.dataset.k):OPEN.add(g.dataset.k);draw();}});
  document.getElementById('lmulti').addEventListener('change',e=>{multi=e.target.checked;draw();});
- LV.addEventListener('input',draw);LP.addEventListener('input',draw);
- document.getElementById('lclr').addEventListener('click',()=>{LV.value='';LP.value='';draw();});
- document.getElementById('lvList').innerHTML=opts(L.vendors.map(r=>r[0]));
- document.getElementById('lpList').innerHTML=opts([...GROUPS.values()].map(a=>a[0][0]));
+ const byName=(a,b)=>a.t.localeCompare(b.t);
+ const PV=picker('msV','Vendor',L.vendors.map(r=>({v:r[0],t:r[0],h:r[6]+' part'+(r[6]>1?'s':'')})).sort(byName),selV);
+ const PP=picker('msP','Part',[...GROUPS].map(([k,a])=>({v:k,t:a[0][0],h:a.length>1?a.length+' vendors':a[0][1]})).sort(byName),selP);
+ document.getElementById('lclr').addEventListener('click',()=>{selV.clear();selP.clear();PV.sum();PP.sum();draw();});
  draw();
 })();}catch(e){console.error('lead time section',e);} // a fault here must not stop the rest of the PO page
 // days on hold counted to today, the same as the Vehicle Hold page (the import counts to the ledger's last day)
