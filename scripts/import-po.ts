@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildPoData, KMT_PENDING_FROM, parseAwaiting, parseBackOrder, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
 import { savePoData } from "@/services/poStore";
-import { readRows, readSheets } from "@/utils/excel";
+import { readRows, readSheets, text } from "@/utils/excel";
 
 const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? process.cwd(), "PO DATA"));
 
@@ -27,14 +27,25 @@ async function main() {
     awaiting: pick("Part Awaiting workbook (.xlsx)", /\.xlsx$/i, holdDir),
   };
   // KML back order (optional): the "...BACK ORDER <date>.xlsx" export of pending KML orders (ADR-048)
-  const boFiles = readdirSync(dir).filter((f) => /back ?order.*\.xlsx$/i.test(f) && !f.startsWith("~$"));
-  if (boFiles.length > 1) throw new Error(`Expected at most one Back Order workbook in ${dir}, found ${boFiles.join(", ")}.`);
   const read = (f: string) => readFileSync(path.join(dir, f));
+  // found by its columns, not its name (it has come as "KMT BACK ORDER <date>" and "KM BO <date>"): any other workbook
+  // in the folder whose header has "Part No" and "Pending Qty"
+  const known = new Set(Object.values(files));
+  const boFiles: string[] = [];
+  const boRows = new Map<string, Awaited<ReturnType<typeof readRows>>>();
+  for (const f of readdirSync(dir).filter((x) => /\.xlsx$/i.test(x) && !x.startsWith("~$") && !known.has(x))) {
+    const rows = await readRows(read(f));
+    if (rows.some((r) => r.some((c) => text(c) === "Part No") && r.some((c) => text(c) === "Pending Qty"))) {
+      boFiles.push(f);
+      boRows.set(f, rows);
+    }
+  }
+  if (boFiles.length > 1) throw new Error(`Expected at most one KML back order workbook in ${dir}, found ${boFiles.join(", ")}. Keep only the latest.`);
   const ledger = parseLedger(await readRows(read(files.ledger)));
   const register = parsePoRegister(await readRows(read(files.register)));
   const orders = parseOrders(await readSheets(read(files.orders)));
   const awaiting = parseAwaiting(await readSheets(readFileSync(path.join(holdDir, files.awaiting))));
-  const backOrders = boFiles.length ? parseBackOrder(await readRows(read(boFiles[0]))) : [];
+  const backOrders = boFiles.length ? parseBackOrder(boRows.get(boFiles[0])!) : [];
   const data = buildPoData(ledger, register, orders, awaiting, [...Object.values(files), ...boFiles], backOrders);
   await savePoData(data);
 
