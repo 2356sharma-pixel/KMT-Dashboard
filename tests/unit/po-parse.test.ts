@@ -39,8 +39,8 @@ describe("vendor lead time", () => {
       ["ZED", "Filter", "2026-10-01", "2026-10-02"], // 1 day
     ])!;
     expect(lead.all).toEqual([3, 5, 4, 1, 10]); // count, average, median, fastest, slowest
-    expect(lead.vendors[0]).toEqual(["ACME", 2, 7, 7, 4, 10, 1]); // slowest average first; 1 part
-    expect(lead.parts.find((p) => p[1] === "ACME")).toEqual(["Brake Pad", "ACME", 2, 7, 7, 4, 10, "20/10/2026"]); // last received
+    expect(lead.vendors[0].slice(0, 7)).toEqual(["ACME", 2, 7, 7, 4, 10, 1]); // slowest average first; 1 part
+    expect(lead.parts.find((p) => p[1] === "ACME")!.slice(0, 8)).toEqual(["Brake Pad", "ACME", 2, 7, 7, 4, 10, "20/10/2026"]); // last received
   });
   it("is left out when nothing has been received", () => expect(leadTimes([])).toBeUndefined());
 });
@@ -95,18 +95,49 @@ describe("vendors of the last 6 months", () => {
   });
 });
 
-describe("vendor lead time by month (ADR-053)", () => {
-  it("adds the average of each of the last two full months, by receipt date", () => {
-    const lead = leadTimes([
-      ["ACME", "Pad", "2026-10-01", "2026-10-05"], // Oct: 4
-      ["ACME", "Pad", "2026-10-20", "2026-10-26"], // Oct: 6
-      ["ACME", "Pad", "2026-10-30", "2026-11-02"], // Nov: 3 (counts in the month it arrived)
-      ["ACME", "Pad", "2026-12-01", "2026-12-03"], // Dec: still running, left out
-      ["ZED", "Filter", "2026-11-01", "2026-11-09"], // Nov: 8; nothing in Oct
-    ], "2026-12-11")!;
-    expect(lead.months).toEqual(["2026-10", "2026-11"]);
-    expect(lead.monthly).toEqual([5, 2, 5.5, 2]);
-    expect(lead.vendors.find((v) => v[0] === "ACME")!.slice(7)).toEqual([5, 2, 3, 1]);
-    expect(lead.vendors.find((v) => v[0] === "ZED")!.slice(7)).toEqual(["", 0, 8, 1]);
+describe("vendor lead time analysis (ADR-053, 054)", () => {
+  // [supplier, item, PO date, last MRN date, rate, make, received value]
+  const lead = leadTimes(
+    [
+      ["ACME", "Pad", "2026-10-01", "2026-10-05", 100, "TATA", 200], // Oct: 4
+      ["ACME", "Pad", "2026-10-20", "2026-10-26", 120, "TATA", 120], // Oct: 6
+      ["ACME", "Pad", "2026-10-30", "2026-11-02", 110, "LUMAX", 110], // Nov: 3 (counts in the month it arrived)
+      ["ACME", "Pad", "2026-12-01", "2026-12-03", 0, "", 0], // Dec: still running, left out of the months
+      ["ZED", "Filter", "2026-11-01", "2026-11-09", 50, "", 50], // Nov: 8; nothing in Oct
+    ],
+    "2026-12-11",
+    [
+      { poNo: "P1", d: "2026-11-20", supplier: "ACME", item: "Pad", balance: 2 }, // open, waiting 21 days
+      { poNo: "P0", d: "2026-10-01", supplier: "ACME", item: "Pad", balance: 9 }, // before the pending window: not counted
+    ],
+  )!;
+  const acme = lead.vendors.find((v) => v[0] === "ACME")!, zed = lead.vendors.find((v) => v[0] === "ZED")!;
+  it("six full months, by receipt month, for the whole register and per vendor", () => {
+    expect(lead.months).toEqual(["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]);
+    expect(lead.monthly!.slice(4)).toEqual([[5, 2], [5.5, 2]]);
+    expect((acme[9] as unknown[]).slice(4)).toEqual([[5, 2], [3, 1]]);
+    expect((zed[9] as unknown[]).slice(4)).toEqual([["", 0], [8, 1]]);
+  });
+  it("90% within, received value and open orders per vendor", () => {
+    expect(acme[7]).toBe(6); // ACME lines took 2, 3, 4, 6 days
+    expect(acme[8]).toBe(430);
+    expect(acme[10]).toEqual([1, 21]);
+    expect(zed[10]).toEqual([0, 0]);
+  });
+  it("part rows carry the average PO rate and the latest make", () => {
+    expect(lead.parts.find((p) => p[1] === "ACME")!.slice(8)).toEqual([110, ""]); // rate of the 3 rated lines; latest receipt has no make
+    expect(lead.parts.find((p) => p[1] === "ZED")!.slice(8)).toEqual([50, ""]);
+  });
+});
+
+describe("fastest vendor for an order-list part (ADR-054)", () => {
+  it("names the vendor with the lowest average when 2+ vendors delivered the part", () => {
+    const l = ledger(0, [tx("2026-10-01", "Material Issue", 0, 90)]);
+    const received: Parameters<typeof leadTimes>[0] = [
+      ["SLOW CO", "PART A", "2026-10-01", "2026-10-11"],
+      ["QUICK CO", "part  a", "2026-10-01", "2026-10-03"],
+    ];
+    expect(buildPoData(l, { to: "2026-11-21", lines: [], received }, [], [], []).fast?.["0"]).toEqual(["QUICK CO", 2, 1]);
+    expect(buildPoData(l, { to: "2026-11-21", lines: [], received: received.slice(0, 1) }, [], [], []).fast?.["0"]).toBeUndefined();
   });
 });

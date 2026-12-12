@@ -220,3 +220,11 @@ Two pickers built like Part Life's MultiSelect (plain JS in po.html): a button (
 
 ## ADR-053: Vendor lead time by month: the last two full months (user, 2026-12-12)
 Besides the 6-month figures, the lead time is averaged per vendor (and overall) for the two full months before the PO Register's end month (now Oct and Nov 2026), counted in the month the goods arrived (last MRN date), so a late-month PO still waiting does not make the newer month look faster. The vendor table gets "<MON> AVG" columns (— when nothing arrived; hover shows the line count) and the overview two cards; the later month carries a solid ▼ (green, faster) or ▲ (red, slower) against the earlier one. The months move with the data. leadTimes(received, to) in src/features/po/parse.ts, tested.
+
+## ADR-054: Vendor lead time analysis (pending, consistency, trend, spend, score, critical lens, download)
+- The PO import now keeps, per vendor: lines received, avg, median, fastest, slowest, parts, 90th-percentile days ("90% within"), spend received (Rate × Received Qty), a 6-month series [avg, lines] and open KMT orders [lines, oldest days] (from 1 Nov 2026, as ADR-051). Per part+vendor it adds the average PO rate and the latest make.
+- Page: two month pickers compare any two of the six months (▲ red = slower, ▼ green = faster); a sparkline shows the 6 months; a part bought from 2+ vendors shows "Fastest" and, when different, "Cheapest".
+- Score (vendors with 3+ lines only): 100 = best; 50% average days, 30% "90% within", 20% oldest open order, each ranked among scored vendors. On-time % and fill rate were left out on purpose (user).
+- "Critical & held parts only" rebuilds the vendor figures from parts in the CRITICAL band or that held a vehicle (matched by name).
+- The order list shows the fastest vendor under the vendor when it is someone else (data.fast).
+- "Download Excel" saves both tables as they are shown, as a CSV Excel opens; hidden for guests.

@@ -23,7 +23,8 @@ interface PoLine {
   balance: number;
 }
 /** A PO line that has had a receipt: [supplier, item, PO date, last MRN date] (ISO dates) */
-export type Receipt = [supplier: string, item: string, po: string, mrn: string];
+/** A PO line that has had a receipt: [supplier, item, PO date, last MRN date (ISO), PO rate (₹/unit), make, received value (₹)] */
+export type Receipt = [supplier: string, item: string, po: string, mrn: string, rate?: number, make?: string, value?: number];
 /** [count, average, median, fastest, slowest] in days */
 type LeadStats = [number, number, number, number, number];
 interface Awaiting {
@@ -50,16 +51,18 @@ export interface PoData {
   /** vendor lead time = last MRN date - PO date, per PO line received (ADR-038). Missing until the PO import runs again. */
   lead?: {
     all: LeadStats;
-    /** [vendor, ...LeadStats, parts, avg in months[0], lines in months[0], avg in months[1], lines in months[1]]
-     *  slowest average first; a month's avg is "" when nothing from that vendor arrived in it */
-    vendors: (string | number)[][];
-    /** the last two full months before the register's end, "yyyy-mm" (ADR-053); months go by the receipt (last MRN) date */
-    months?: [string, string];
-    /** whole register in those two months: [avg, lines, avg, lines] */
-    monthly?: (string | number)[];
-    /** [part, vendor, ...LeadStats, last received (MRN) date dd/mm/yyyy] */
+    /** [vendor, ...LeadStats, parts, 90% arrived within (days), received value ₹, per month [avg | "", lines][],
+     *  open orders [lines, oldest waiting days]] slowest average first */
+    vendors: (string | number | (string | number)[] | (number | "")[][])[][];
+    /** the six full months before the register's end month, "yyyy-mm"; a lead time counts in its receipt (last MRN) month */
+    months?: string[];
+    /** whole register, per month: [avg | "", lines] */
+    monthly?: (number | "")[][];
+    /** [part, vendor, ...LeadStats, last received dd/mm/yyyy, average PO rate ₹ | "", make of the latest receipt] */
     parts: (string | number)[][];
   };
+  /** order list (ADR-054): part key → the fastest vendor for that part when 2+ vendors delivered it: [vendor, avg days, lines] */
+  fast?: Record<string, (string | number)[]>;
   /** parts bought from 2+ vendors in the last 6 months (ADR-051): part key → inward lines, newest first:
    *  [vendor, inward date dd/mm/yyyy, qty, price per unit (amount / qty), make] */
   vin?: Record<string, (string | number)[][]>;
@@ -109,7 +112,7 @@ export function parsePoRegister(rows: Cell[][]) {
   if (at < 0) throw new Error('PO Register: header row with "PO No" and "Item Name" not found.');
   const h = rows[at].map((c) => text(c));
   const c = (n: string) => h.findIndex((x) => x === n);
-  const [po, d, sup, item, bal, lastMrn] = ["PO No", "PO Date", "Supplier", "Item Name", "Balance MRN Qty", "Last MRN Date"].map(c);
+  const [po, d, sup, item, bal, lastMrn, rate, make, recQty] = ["PO No", "PO Date", "Supplier", "Item Name", "Balance MRN Qty", "Last MRN Date", "Rate", "Make", "Received Qty"].map(c);
   if ([po, d, item, bal].some((i) => i < 0)) throw new Error("PO Register: PO No, PO Date, Item Name or Balance MRN Qty column missing.");
   const to = firstDate(rows.slice(0, at).flat().map((x) => text(x)).join(" "))[1] ?? "";
   const lines: PoLine[] = [];
@@ -118,7 +121,10 @@ export function parsePoRegister(rows: Cell[][]) {
     if (!text(r[po])) continue;
     const pd = isoDate(r[d]), md = lastMrn < 0 ? "" : isoDate(r[lastMrn]);
     // a receipt dated before its PO is a typing error, not a lead time
-    if (pd && md && md >= pd) received.push([text(r[sup]) || "(no supplier)", text(r[item]), pd, md]);
+    if (pd && md && md >= pd) {
+      const rt = rate < 0 ? 0 : num(r[rate]);
+      received.push([text(r[sup]) || "(no supplier)", text(r[item]), pd, md, rt, make < 0 ? "" : text(r[make]), recQty < 0 ? 0 : rt * num(r[recQty])]);
+    }
     if (num(r[bal]) <= 0) continue;
     lines.push({ poNo: text(r[po]), d: isoDate(r[d]), supplier: text(r[sup]), item: text(r[item]), balance: num(r[bal]) });
   }
@@ -173,35 +179,50 @@ const stats = (days: number[]): LeadStats => {
   const r1 = (x: number) => Math.round(x * 10) / 10;
   return [n, r1(s.reduce((a, x) => a + x, 0) / n), r1(n % 2 ? s[m] : (s[m - 1] + s[m]) / 2), s[0], s[n - 1]];
 };
-/** Vendor lead time (days from PO date to last MRN date): overall, per vendor, and per part + vendor. */
-export function leadTimes(received: Receipt[], to = ""): PoData["lead"] {
+/** Vendor lead time (days from PO date to last MRN date): overall, per vendor, and per part + vendor (ADR-038, 053, 054). */
+export function leadTimes(received: Receipt[], to = "", open: PoLine[] = []): PoData["lead"] {
   if (!received.length) return undefined;
-  // the two full months before the month the register ends in; a lead time counts in the month its goods arrived
-  const ym = (shift: number) => {
-    const d = new Date(Date.UTC(+to.slice(0, 4), +to.slice(5, 7) - 1 + shift, 1));
-    return d.toISOString().slice(0, 7);
-  };
-  const months: [string, string] | undefined = /^\d{4}-\d{2}/.test(to) ? [ym(-2), ym(-1)] : undefined;
-  const inMonths = (rs: Receipt[]) =>
-    (months ?? []).flatMap((m) => {
-      const d = rs.filter((r) => r[3].startsWith(m)).map((r) => daysBetween(r[2], r[3]));
-      return [d.length ? Math.round((d.reduce((a, x) => a + x, 0) / d.length) * 10) / 10 : "", d.length];
-    });
   const group = (k: (r: Receipt) => string) => {
     const m = new Map<string, Receipt[]>();
     for (const r of received) (m.get(k(r)) ?? m.set(k(r), []).get(k(r))!).push(r);
     return [...m.values()];
   };
   const days = (rs: Receipt[]) => rs.map((r) => daysBetween(r[2], r[3]));
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  // the six full months before the month the register ends in; a lead time counts in the month its goods arrived
+  const ym = (shift: number) => new Date(Date.UTC(+to.slice(0, 4), +to.slice(5, 7) - 1 + shift, 1)).toISOString().slice(0, 7);
+  const months = /^\d{4}-\d{2}/.test(to) ? [-6, -5, -4, -3, -2, -1].map(ym) : [];
+  /** per month: [average days or "", lines] */
+  const byMonth = (rs: Receipt[]) =>
+    months.map((m) => {
+      const d = rs.filter((r) => r[3].startsWith(m)).map((r) => daysBetween(r[2], r[3]));
+      return [d.length ? r1(d.reduce((a, x) => a + x, 0) / d.length) : "", d.length] as [number | "", number];
+    });
+  // 90% of the vendor's lines arrived within this many days: how dependable it is, next to the average
+  const p90 = (d: number[]) => [...d].sort((a, b) => a - b)[Math.max(0, Math.ceil(d.length * 0.9) - 1)];
+  // open orders (KMT pending window) per vendor: [lines, days the oldest has been waiting]
+  const pending = new Map<string, [number, number]>();
+  for (const l of open) {
+    if (!(l.d >= KMT_PENDING_FROM) || !l.supplier) continue;
+    const p = pending.get(l.supplier) ?? [0, 0];
+    pending.set(l.supplier, [p[0] + 1, Math.max(p[1], to ? daysBetween(l.d, to) : 0)]);
+  }
+  const latest = (rs: Receipt[]) => [...rs].sort((a, b) => a[3].localeCompare(b[3])).pop()!;
   return {
     all: stats(days(received)),
     months,
-    monthly: months && inMonths(received),
+    monthly: byMonth(received),
     vendors: group((r) => r[0])
-      .map((rs) => [rs[0][0], ...stats(days(rs)), new Set(rs.map((r) => key(r[1]))).size, ...inMonths(rs)])
+      .map((rs) => [
+        rs[0][0], ...stats(days(rs)), new Set(rs.map((r) => key(r[1]))).size,
+        p90(days(rs)), Math.round(rs.reduce((a, r) => a + (r[6] ?? 0), 0)), byMonth(rs), pending.get(rs[0][0]) ?? [0, 0],
+      ])
       .sort((a, b) => (b[2] as number) - (a[2] as number)),
     parts: group((r) => `${key(r[1])}|${r[0]}`)
-      .map((rs) => [rs[0][1], rs[0][0], ...stats(days(rs)), dmy(rs.map((r) => r[3]).sort().pop()!)])
+      .map((rs) => {
+        const rated = rs.filter((r) => (r[4] ?? 0) > 0);
+        return [rs[0][1], rs[0][0], ...stats(days(rs)), dmy(latest(rs)[3]), rated.length ? Math.round((rated.reduce((a, r) => a + r[4]!, 0) / rated.length) * 100) / 100 : "", latest(rs)[5] ?? ""];
+      })
       .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
   };
 }
@@ -352,6 +373,18 @@ export function buildPoData(
       return [a.veh, a.part, a.no, dmy(a.d), Math.max(0, daysBetween(a.d, to)), i === undefined ? "" : String(i), history];
     });
 
+  const lead = leadTimes(register.received, register.to, register.lines);
+  // fastest vendor per order-list part, matched by name like the PO Register lines
+  const fast: Record<string, (string | number)[]> = {};
+  const lpByName = new Map<string, (string | number)[][]>();
+  for (const r of lead?.parts ?? []) (lpByName.get(key(r[0])) ?? lpByName.set(key(r[0]), []).get(key(r[0]))!).push(r);
+  parts.forEach((p, i) => {
+    const vs = lpByName.get(key(p.name));
+    if (!vs || vs.length < 2) return;
+    const best = [...vs].sort((a, b) => (a[3] as number) - (b[3] as number) || (b[2] as number) - (a[2] as number))[0];
+    fast[String(i)] = [best[1], best[3], best[2]];
+  });
+
   return {
     meta: { ps: dmy(from), pe: dmy(to), w0: dmy(w0), rp: dmy(register.to), aw: dmy(awaiting.map((a) => a.d).sort().pop() ?? ""), base, nparts: parts.length, nled },
     parts: rows,
@@ -360,7 +393,8 @@ export function buildPoData(
     nat,
     led,
     aw: awLed,
-    lead: leadTimes(register.received, register.to),
+    lead,
+    fast,
     vin: vinOf,
     updatedAt: new Date().toISOString(),
     sources,
