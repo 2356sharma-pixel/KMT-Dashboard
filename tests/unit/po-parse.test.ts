@@ -121,7 +121,8 @@ describe("vendor lead time analysis (ADR-053, 054)", () => {
   it("90% within, received value and open orders per vendor", () => {
     expect(acme[7]).toBe(6); // ACME lines took 2, 3, 4, 6 days
     expect(acme[8]).toBe(430);
-    expect(acme[10]).toEqual([1, 21]);
+    expect((acme[10] as unknown[]).slice(0, 2)).toEqual([1, 21]);
+    expect(((acme[10] as unknown[])[2] as unknown[][])[0][4]).toBe(21);
     expect(zed[10]).toEqual([0, 0]);
   });
   it("part rows carry the average PO rate and the latest make", () => {

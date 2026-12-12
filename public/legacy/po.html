@@ -100,7 +100,7 @@ tr.hist th{position:static}
 .tag.hold{background:var(--warn);color:var(--card);margin-left:4px;cursor:help}
 .tag.vin{background:transparent;color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent-text);margin-left:6px;cursor:pointer;border:0;font:inherit;font-size:11px;font-weight:600}
 .tag.vin:hover{background:var(--sel)}
-#vmodal .sheet{max-width:720px}#vTbl tr.cur td{font-weight:600}
+#vmodal .sheet{max-width:720px}#vTbl tr.cur td{font-weight:600}#vTbl th:first-child,#vTbl td:first-child{text-align:left}
 .tag.heldb{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);margin-left:4px;cursor:help}.neg{color:var(--bad);font-weight:600}
 input[type=search]{width:280px;max-width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card2);font-size:13px}
 .ctl{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
@@ -148,8 +148,8 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .lt-up,.lt-dn{display:inline-block;font-size:13px;line-height:1;margin-left:5px;vertical-align:0}.lt-up{color:#d6453d}.lt-dn{color:#1f9d55}
 .lh{margin:4px 0 8px;font-size:13px;font-weight:600}.lh span{font-weight:400;color:var(--mut);font-size:12px}
 #tLeadV tbody tr{cursor:pointer}
+.opn{font:inherit;color:var(--accent-text,#1d4ed8);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.opn.neg{color:#d6453d}
 .lmw{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}.lmw select{min-height:34px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);font:inherit;padding:0 8px}
-.spark{vertical-align:middle}.spark path{fill:none;stroke:var(--accent,#2563eb);stroke-width:1.6}.spark circle{fill:var(--accent,#2563eb)}
 .score{display:inline-block;min-width:34px;padding:1px 8px;border-radius:999px;font-weight:700;font-size:12px;text-align:center}.score.good{background:#1f9d5522;color:#1f9d55}.score.mid{background:#d9a40026;color:#b98a00}.score.low{background:#d6453d22;color:#d6453d}
 .fastv{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 #tLeadP tr.grp{cursor:pointer}#tLeadP tr.grp td:first-child:before{content:'▸ ';color:var(--mut)}#tLeadP tr.grp.open td:first-child:before{content:'▾ '}
@@ -268,11 +268,6 @@ setTimeout(function(){try{(function(){
  const ranked=V.filter(r=>r[1]>=3);
  const share=(key,v)=>ranked.length>1?ranked.filter(r=>r[key]<v).length/(ranked.length-1):0; // 0 = best
  V.forEach(r=>{r[11]=r[1]>=3?Math.round(100*(1-(0.5*share(2,r[2])+0.3*share(7,r[7])+0.2*share(14,r[14])))):'';});
- const spark=r=>{const v=(r[9]||[]).map(m=>m[0]);const ys=v.filter(x=>x!=='');if(ys.length<2)return '<span style="color:var(--mut)">—</span>';
-  const lo=Math.min(...ys),hi=Math.max(...ys),W=72,H=20,X=i=>3+i*(W-6)/(v.length-1),Y=y=>hi===lo?H/2:H-3-(y-lo)*(H-6)/(hi-lo);
-  let path='',pen=false;v.forEach((y,i)=>{if(y===''){pen=false;return;}path+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1);pen=true;});
-  const li=v.map((y,i)=>y===''?-1:i).filter(i=>i>=0).pop();
-  return '<svg class="spark" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+months.map((m,i)=>mon(m)+' '+(v[i]===''?'none':v[i]+' d')).join(', ')+'"><title>'+months.map((m,i)=>mon(m)+': '+(v[i]===''?'—':d(v[i])+' d')).join('  ')+'</title><path d="'+path+'"/><circle cx="'+X(li).toFixed(1)+'" cy="'+Y(v[li]).toFixed(1)+'" r="2.2"/></svg>';};
  const scorePill=s=>s===''?'<span style="color:var(--mut)" title="Fewer than 3 PO lines: too few to score">—</span>':'<span class="score '+(s>=70?'good':s>=40?'mid':'low')+'">'+s+'</span>';
 
  // ---- parts: a part bought from several vendors = one group; inside it the fastest vendor (lowest average) comes first
@@ -285,7 +280,7 @@ setTimeout(function(){try{(function(){
 
  // [label, column, numeric?, kind]
  const VC=()=>{const A=+selA.value,B=+selB.value;return [['VENDOR',0],['SCORE',11,1,'score'],['PARTS',6,1],['SPEND',8,1,'money'],['AVG DAYS',2,1,'avg'],['90% WITHIN',7,1,'days'],
-  ...(months.length?[[mon(months[A])+' AVG',12,1,'mA'],[mon(months[B])+' AVG',13,1,'mB']]:[]),['6-MONTH TREND',-1,0,'spark'],['OPEN ORDERS',14,1,'pend'],['MEDIAN',3,1],['FASTEST',4,1],['SLOWEST',5,1]];};
+  ...(months.length?[[mon(months[A])+' AVG',12,1,'mA'],[mon(months[B])+' AVG',13,1,'mB']]:[]),['OPEN ORDERS',14,1,'pend'],['MEDIAN',3,1],['FASTEST',4,1],['SLOWEST',5,1]];};
  const PC=[['PART',0],['VENDOR',1],['AVG DAYS',3,1,'avg'],['MEDIAN',4,1],['FASTEST',5,1],['SLOWEST',6,1],['PO RATE',8,1,'rate'],['MAKE',9],['LAST RECEIVED',7]];
  const st={v:{c:2,dir:-1},p:{c:3,dir:-1}};
  const head=(id,cols,s)=>{document.querySelector('#'+id+' thead tr').innerHTML=cols.map((c,i)=>'<th data-s="'+i+'"'+(c[2]?' class="num"':'')+(c[1]<0?' style="cursor:default"':'')+'>'+c[0]+(s.c===c[1]?(s.dir<0?' ↓':' ↑'):'')+'</th>').join('');};
@@ -295,12 +290,11 @@ setTimeout(function(){try{(function(){
   return (typeof u==='number'?u-v:ymd(String(u)).localeCompare(ymd(String(v))))*s.dir;});
  const dash='<span style="color:var(--mut)">—</span>';
  const cell=(r,c)=>{const v=r[c[1]];
-  if(c[3]==='spark')return '<td class="num">'+(crit?dash:spark(r))+'</td>';
   if(c[3]==='score')return '<td class="num">'+(crit?dash:scorePill(v))+'</td>';
   if(v===''||v==null)return '<td'+(c[2]?' class="num"':'')+'>'+dash+'</td>';
   if(c[3]==='mA'||c[3]==='mB'){const n=r[9]&&r[9][+(c[3]==='mA'?selA.value:selB.value)];
    return '<td class="num" title="'+(n?n[1]:0)+' PO line'+(n&&n[1]===1?'':'s')+' received">'+d(v)+(c[3]==='mB'?arrow(r[13],r[12]):'')+'</td>';}
-  if(c[3]==='pend')return '<td class="num">'+(r[10]&&r[10][0]?'<span'+(v>30?' class="neg"':'')+'>'+r[10][0]+' · '+v+' d</span>':dash)+'</td>';
+  if(c[3]==='pend')return '<td class="num">'+(r[10]&&r[10][0]?(r[10][2]?'<button type="button" class="opn'+(v>30?' neg':'')+'" data-v="'+r[0]+'" title="See the open PO lines">':'<span'+(v>30?' class="neg"':'')+'>')+r[10][0]+' · '+v+' d'+(r[10][2]?'</button>':'</span>'):dash)+'</td>';
   if(c[3]==='money')return '<td class="num">'+money(v)+'</td>';
   if(c[3]==='rate')return '<td class="num">₹'+F(v)+'</td>';
   if(c[3]==='avg')return '<td class="num'+tone(v)+'">'+d(v)+'</td>';
@@ -365,6 +359,7 @@ setTimeout(function(){try{(function(){
  document.getElementById('tLeadV').addEventListener('click',e=>{
   const cols=VC();
   const th=e.target.closest('th[data-s]');if(th){const c=cols[+th.dataset.s];if(c[1]<0)return;st.v=st.v.c===c[1]?{c:c[1],dir:-st.v.dir}:{c:c[1],dir:c[2]?-1:1};return draw();}
+  const ob=e.target.closest('button.opn');if(ob){openPend(ob.dataset.v);return;}
   const tr=e.target.closest('tr[data-v]');if(tr){const v=tr.dataset.v;const only=selV.size===1&&selV.has(v);selV.clear();if(!only)selV.add(v);PV.sum();draw();}});
  document.getElementById('tLeadP').addEventListener('click',e=>{
   const th=e.target.closest('th[data-s]');if(th){const c=PC[+th.dataset.s][1];st.p=st.p.c===c?{c,dir:-st.p.dir}:{c,dir:PC[+th.dataset.s][2]?-1:1};return draw();}
@@ -388,6 +383,13 @@ setTimeout(function(){try{(function(){
   shownP.forEach(g=>g.rs.forEach(r=>lines.push([r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[8],r[9],r[7]].map(q).join(','))));
   const url=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));
   const l=document.createElement('a');l.href=url;l.download='vendor-lead-time-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ // open orders of one vendor (ADR-054): every pending KMT PO line from 1 Nov, oldest first, in the vendor pop-up
+ function openPend(v){const r=L.vendors.find(x=>x[0]===v);if(!r||!r[10]||!r[10][2])return;const ls=r[10][2];
+  document.getElementById('vName').textContent=v;
+  document.getElementById('vSub').textContent=ls.length+' open PO line'+(ls.length>1?'s':'')+' (KMT, ordered from 1 Nov 2026), oldest first. Days are counted to the PO Register date.';
+  document.querySelector('#vTbl thead tr').innerHTML='<th>PART</th><th class="num">PO NO</th><th class="num">PO DATE</th><th class="num">QTY PENDING</th><th class="num">DAYS</th>';
+  document.querySelector('#vTbl tbody').innerHTML=ls.map(x=>'<tr><td>'+x[2]+'</td><td class="num">'+x[0]+'</td><td class="num">'+x[1]+'</td><td class="num">'+F(x[3],0)+'</td><td class="num'+(x[4]>30?' neg':'')+'">'+x[4]+'</td></tr>').join('');
+  document.getElementById('vmodal').classList.add('on');}
  draw();
 })();}catch(e){console.error('lead time section',e);}},0); // a fault here must not stop the rest of the PO page
 // days on hold counted to today, the same as the Vehicle Hold page (the import counts to the ledger's last day)
@@ -412,6 +414,7 @@ const VIN=D.vin||{};
 const vinTag=k=>{const v=VIN[k];if(!v)return '';const n=new Set(v.map(x=>x[0])).size-1;
  return ' <button type="button" class="tag vin" data-k="'+k+'" title="'+n+' other vendor'+(n>1?'s':'')+' in the last 6 months, click for details">×'+n+'</button>';};
 function openVin(k){const v=VIN[k],p=P[+k];if(!v)return;const last=v[0][0];
+ document.querySelector('#vTbl thead tr').innerHTML='<th>VENDOR</th><th class="num">MAKE</th><th class="num">INWARD DATE</th><th class="num">QTY</th><th class="num">PRICE / UNIT</th>';
  document.getElementById('vName').textContent=p[col.NAME]+(p[col.NUM]?' · '+p[col.NUM]:'');
  // the last vendor's newest inward for comparison, then every inward from the other vendors (newest first)
  const rows=[v[0],...v.filter(x=>x[0]!==last)];

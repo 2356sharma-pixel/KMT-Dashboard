@@ -53,7 +53,7 @@ export interface PoData {
     all: LeadStats;
     /** [vendor, ...LeadStats, parts, 90% arrived within (days), received value ₹, per month [avg | "", lines][],
      *  open orders [lines, oldest waiting days]] slowest average first */
-    vendors: (string | number | (string | number)[] | (number | "")[][])[][];
+    vendors: (string | number | (string | number)[] | (number | "")[][] | (number | (string | number)[][])[])[][];
     /** the six full months before the register's end month, "yyyy-mm"; a lead time counts in its receipt (last MRN) month */
     months?: string[];
     /** whole register, per month: [avg | "", lines] */
@@ -200,12 +200,14 @@ export function leadTimes(received: Receipt[], to = "", open: PoLine[] = []): Po
     });
   // 90% of the vendor's lines arrived within this many days: how dependable it is, next to the average
   const p90 = (d: number[]) => [...d].sort((a, b) => a - b)[Math.max(0, Math.ceil(d.length * 0.9) - 1)];
-  // open orders (KMT pending window) per vendor: [lines, days the oldest has been waiting]
-  const pending = new Map<string, [number, number]>();
+  // open orders (KMT pending window) per vendor: [lines, days the oldest has been waiting, [PO no, PO date, part, qty pending, days][]]
+  const pending = new Map<string, [number, number, (string | number)[][]]>();
   for (const l of open) {
     if (!(l.d >= KMT_PENDING_FROM) || !l.supplier) continue;
-    const p = pending.get(l.supplier) ?? [0, 0];
-    pending.set(l.supplier, [p[0] + 1, Math.max(p[1], to ? daysBetween(l.d, to) : 0)]);
+    const p = pending.get(l.supplier) ?? [0, 0, []];
+    const age = to ? daysBetween(l.d, to) : 0;
+    p[2].push([l.poNo, dmy(l.d), l.item, l.balance, age]);
+    pending.set(l.supplier, [p[0] + 1, Math.max(p[1], age), p[2].sort((a, b) => (b[4] as number) - (a[4] as number))]);
   }
   const latest = (rs: Receipt[]) => [...rs].sort((a, b) => a[3].localeCompare(b[3])).pop()!;
   return {
