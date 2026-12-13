@@ -142,3 +142,15 @@ describe("fastest vendor for an order-list part (ADR-054)", () => {
     expect(buildPoData(l, { to: "2026-11-21", lines: [], received: received.slice(0, 1) }, [], [], []).fast?.["0"]).toBeUndefined();
   });
 });
+
+describe("vendor falls back to the PO Register when the ledger has no supplier MRN", () => {
+  const l = ledger(0, [tx("2026-10-01", "Issue", 0, 2)]);
+  it("takes the latest PO Register receipt for the part", () => {
+    const r = buildPoData(l, { to: "2026-11-21", lines: [], received: [["OLD CO", "PART A", "2026-06-01", "2026-06-05"], ["NEWER CO", "part a", "2026-07-01", "2026-07-09"]] }, [], [], []).parts[0];
+    expect(r[10]).toBe("NEWER CO");
+  });
+  it("else whom it was last ordered from", () => {
+    const r = buildPoData(l, { to: "2026-11-21", lines: [{ poNo: "1", d: "2026-08-01", supplier: "ORDER CO", item: "PART A", balance: 2 }], received: [] }, [], [], []).parts[0];
+    expect(r[10]).toBe("ORDER CO");
+  });
+});

@@ -247,6 +247,8 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <script type="text/plain" id="app">
 const D=window.__PO;
 // fastest vendor for a part bought from 2+ vendors (ADR-054), shown under the order list vendor when it is someone else
+// no supplier receipt in the ledger or PO Register: say so instead of an empty cell
+const vendCell=p=>p[col.VEND]||'<span style="color:var(--mut)" title="No purchase of this part in the Stock Ledger or PO Register (from '+M.ps+')">No purchase since '+M.ps+'</span>';
 const fastTag=p=>{const f=D.fast&&D.fast[p[col.K]];return f&&f[0]!==p[col.VEND]?'<span class="fastv">Fastest: '+f[0]+' · '+(+f[1]).toLocaleString('en-IN',{maximumFractionDigits:1})+' d</span>':'';};
 const M=D.meta,P=D.parts,H=D.held,VEH=D.veh,NAT=D.nat,LED=D.led;
 /* Vendor lead time (ADR-038, 052, 053, 054): PO date to last MRN date. Figures come from the import; this filters,
@@ -498,7 +500,7 @@ const TC=[
  {l:'ORDER QTY', t:'num', g:p=>p[col.OQ],    n:1},
  {l:'TREND',     t:'set', g:p=>(p[col.TREND].startsWith('RISING')?'RISING':(p[col.TREND]||'—'))},
  {l:'ON ORDER',  t:'set', g:p=>(p[col.KMLQ]>0&&p[col.KMTQ]>0)?'KML + KMT':(p[col.KMLQ]>0?'KML':(p[col.KMTQ]>0?'KMT':'NOT ON ORDER'))},
- {l:'VENDOR',    t:'set', g:p=>p[col.VEND]||'NO MRN IN THIS PERIOD'},
+ {l:'VENDOR',    t:'set', g:p=>p[col.VEND]||'NO PURCHASE SINCE '+M.ps},
  {l:'LAST ORDER DATE', t:'date', g:p=>p[col.LORD]}
 ];
 const TCP=[
@@ -524,7 +526,7 @@ const TCR=[
  {l:'15 DAY',    t:'num', g:p=>p[col.D15], n:1},
  {l:'ORDER QTY', t:'num', g:p=>p[col.OQ],  n:1},
  {l:'ON ORDER',  t:'set', g:p=>(p[col.KMLQ]>0&&p[col.KMTQ]>0)?'KML + KMT':(p[col.KMLQ]>0?'KML':(p[col.KMTQ]>0?'KMT':'NOT ON ORDER'))},
- {l:'VENDOR',    t:'set', g:p=>p[col.VEND]||'NO MRN IN THIS PERIOD'}
+ {l:'VENDOR',    t:'set', g:p=>p[col.VEND]||'NO PURCHASE SINCE '+M.ps}
 ];
 let AGEB=null;
 // a date as yyyymmdd: dd/mm/yyyy from the data, yyyy-mm-dd from a date picker, or typed with / - . and a 2-digit year
@@ -664,7 +666,7 @@ function draw(){
   '<td class="num">'+F(p[col.D15])+'</td>'+
   '<td class="num"><b>'+(p[col.OQ]?I(p[col.OQ]):'<span style="color:var(--mut)">—</span>')+'</b></td>'+
   '<td>'+(p[col.TREND].startsWith('RISING')?'<span class="tag rise">RISING</span>':(p[col.TREND]=='FALLING'?'FALLING':''))+'</td>'+
-  '<td>'+onOrder(p)+'</td><td>'+p[col.VEND]+vinTag(p[col.K])+fastTag(p)+'</td>'+
+  '<td>'+onOrder(p)+'</td><td>'+vendCell(p)+vinTag(p[col.K])+fastTag(p)+'</td>'+
   '<td class="num">'+(p[col.LORD]||'<span style="color:var(--mut)">never ordered</span>')+'</td></tr>').join('');
  bindNames();
  let hr=H.slice().sort((a,b)=>b[4]-a[4]);
@@ -712,7 +714,7 @@ function draw(){
   '<td class="num">'+F(p[col.D15])+'</td>'+
   '<td class="num">'+(p[col.OQ]?I(p[col.OQ]):'<span style="color:var(--mut)">—</span>')+'</td>'+
   '<td>'+onOrder(p)+'</td>'+
-  '<td>'+p[col.VEND]+'</td></tr>').join('')
+  '<td>'+vendCell(p)+'</td></tr>').join('')
   :'<tr><td colspan="10" style="color:var(--mut)">No rising demand here.</td></tr>';
  bindNames();
 }

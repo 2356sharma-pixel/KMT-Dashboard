@@ -229,3 +229,7 @@ Besides the 6-month figures, the lead time is averaged per vendor (and overall) 
 - The order list shows the fastest vendor under the vendor when it is someone else (data.fast).
 - "Download Excel" saves both tables as they are shown, as a CSV Excel opens; hidden for guests.
 - Monthly heat map (user): one row per vendor, a cell per month with its average days (green ≤2, ≤4, yellow ≤7, orange ≤14, red over) and the vendor's rank that month (#1 = fastest); overall rank by 6-month average, vendors with under 3 lines not ranked.
+
+## ADR-055: Order list vendor falls back to the PO Register
+- Vendor = the ledger's last supplier MRN (ADR-049). When the ledger has none, it is the PO Register's latest receipt for the part (by name), else whom it was last ordered from.
+- If neither file has a purchase, the cell says "No purchase since <ledger start>" instead of staying blank. Older vendors need an older Stock Ledger or PO Register in PO DATA.

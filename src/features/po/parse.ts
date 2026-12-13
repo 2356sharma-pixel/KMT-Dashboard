@@ -289,6 +289,19 @@ export function buildPoData(
     const i = (byName.get(key(l.item)) ?? [])[0];
     if (i !== undefined) pending[i].push(l);
   }
+  // fallback vendor when the ledger has no supplier MRN: the PO Register's latest receipt, else its latest PO, by part name
+  const regVend: string[] = parts.map(() => "");
+  const regDate: string[] = parts.map(() => "");
+  for (const [sup, item, , mrn] of register.received) {
+    const i = (byName.get(key(item)) ?? [])[0];
+    if (i !== undefined && sup && mrn >= regDate[i]) [regVend[i], regDate[i]] = [sup, mrn];
+  }
+  const poDate: string[] = parts.map(() => "");
+  for (const l of register.lines) {
+    const i = (byName.get(key(l.item)) ?? [])[0];
+    if (i === undefined || regDate[i] || !l.supplier || l.d < poDate[i]) continue;
+    [regVend[i], poDate[i]] = [l.supplier, l.d]; // never received: whom it was last ordered from
+  }
   // KML back orders: by part number, else by name (as the ledger spells it)
   const kmlOf: BackOrder[][] = parts.map(() => []);
   for (const b of backOrders) {
@@ -321,7 +334,7 @@ export function buildPoData(
     const trend = v3 <= 0 ? "" : v3 < 3 ? "TOO FEW ISSUES TO JUDGE" : ratio >= 1.5 ? "RISING - 15 DAY QTY MAY BE LOW" : ratio <= 0.5 ? "FALLING" : "STEADY";
     // vendor = the last receipt from a real supplier; "KMT Non Bill" is an internal receipt without a bill, not a vendor
     const mrn = p.tx.filter((t) => t[2] === "Material MRN" && !/non\s*-?\s*bill/i.test(t[1]));
-    const vend = mrn.length ? mrn[mrn.length - 1][1].trim() : "";
+    const vend = mrn.length ? mrn[mrn.length - 1][1].trim() : regVend[i];
     // every supplier inward of the last 6 months, kept only when more than one vendor supplied the part
     const inward = mrn.filter((t) => t[0] >= w180 && t[3] > 0);
     if (new Set(inward.map((t) => t[1].trim())).size > 1)
