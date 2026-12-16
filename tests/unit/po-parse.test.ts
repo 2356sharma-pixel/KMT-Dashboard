@@ -51,6 +51,11 @@ describe("KML back order", () => {
     const rows = [header, ["KML", "BO/2", new Date("2026-11-24"), "New", 123456, "PART A", 3], ["KML", "BO/1", new Date("2026-11-20"), "New", "999", "part a", 2], ["KML", "BO/3", new Date("2026-11-25"), "Cancelled", "123456", "PART A", 9], ["KML", "BO/4", new Date("2026-11-25"), "New", "123456", "PART A", 0]];
     expect(parseBackOrder(rows).map((b) => [b.orderNo, b.qty])).toEqual([["BO/2", 3], ["BO/1", 2]]);
   });
+  it("reads the pending-only export, where the quantity column is Requested Qty", () => {
+    const h2 = ["Account Name", "Order Number", "Order Date", "Days Pending", "Part No", "Part Desc", "Part Type Indicator", "Requested Qty"];
+    const bo = parseBackOrder([h2, ["KML", "CPO/1", new Date("2026-11-24"), 22, "271526710127", "ASSY FIL", "Tata Motors Part", 2]]);
+    expect(bo.map((b) => [b.no, b.orderNo, b.qty])).toEqual([["271526710127", "CPO/1", 2]]);
+  });
   it("joins to the part by number, else by name; oldest order shown; reduces the net order qty", () => {
     const l = ledger(0, [tx("2026-10-01", "Material Issue", 0, 90)]);
     const bo = parseBackOrder([header, ["KML", "BO/2", new Date("2026-11-24"), "New", 123456, "X", 3], ["KML", "BO/1", new Date("2026-11-20"), "New", "999", "part  a", 2]]);

@@ -3,9 +3,9 @@
 // Usage: npm run import:po [-- <folder>]   (default: ./PO DATA)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { buildPoData, KMT_PENDING_FROM, parseAwaiting, parseBackOrder, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
+import { buildPoData, KMT_PENDING_FROM, parseAwaiting, isBackOrderHeader, parseBackOrder, parseLedger, parseOrders, parsePoRegister } from "@/features/po/parse";
 import { savePoData } from "@/services/poStore";
-import { readRows, readSheets, text } from "@/utils/excel";
+import { readRows, readSheets } from "@/utils/excel";
 
 const dir = path.resolve(process.argv[2] ?? path.join(process.env.DATA_FOLDERS_ROOT ?? process.cwd(), "PO DATA"));
 
@@ -29,13 +29,13 @@ async function main() {
   // KML back order (optional): the "...BACK ORDER <date>.xlsx" export of pending KML orders (ADR-048)
   const read = (f: string) => readFileSync(path.join(dir, f));
   // found by its columns, not its name (it has come as "KMT BACK ORDER <date>" and "KM BO <date>"): any other workbook
-  // in the folder whose header has "Part No" and "Pending Qty"
+  // in the folder whose header has "Part No" and "Pending Qty" (or "Requested Qty")
   const known = new Set(Object.values(files));
   const boFiles: string[] = [];
   const boRows = new Map<string, Awaited<ReturnType<typeof readRows>>>();
   for (const f of readdirSync(dir).filter((x) => /\.xlsx$/i.test(x) && !x.startsWith("~$") && !known.has(x))) {
     const rows = await readRows(read(f));
-    if (rows.some((r) => r.some((c) => text(c) === "Part No") && r.some((c) => text(c) === "Pending Qty"))) {
+    if (rows.some(isBackOrderHeader)) {
       boFiles.push(f);
       boRows.set(f, rows);
     }
