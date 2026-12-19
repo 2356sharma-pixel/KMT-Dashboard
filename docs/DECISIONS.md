@@ -233,3 +233,8 @@ Besides the 6-month figures, the lead time is averaged per vendor (and overall) 
 ## ADR-055: Order list vendor falls back to the PO Register
 - Vendor = the ledger's last supplier MRN (ADR-049). When the ledger has none, it is the PO Register's latest receipt for the part (by name), else whom it was last ordered from.
 - If neither file has a purchase, the cell says "No purchase since <ledger start>" instead of staying blank. Older vendors need an older Stock Ledger or PO Register in PO DATA.
+
+## ADR-056: Part Life part lists follow the model and year filters
+- The Part Life import stores every vehicle's model + year group once (index.modelYears) and, per part, the groups of the trucks it was changed on (PartSummary.my). About 110 KB more in index.json.
+- With a model and/or year chosen, the Part name and Part number lists show only parts changed on those trucks (user). An index without these fields lists every part, as before.
+- Not done: narrowing parts by a chosen vehicle number (per-part vehicle lists would add ~2.5 MB to the index).

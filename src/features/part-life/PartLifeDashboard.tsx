@@ -59,17 +59,22 @@ export function PartLifeDashboard() {
 
   const opts = useMemo(() => {
     if (!index) return null;
+    // with a model or year chosen, only parts fitted on those trucks (indexes from before modelYears list every part)
+    const groups = index.modelYears?.map((k) => k.split("\t"));
+    const fits = (p: PartSummary) =>
+      (!models.length && !years.length) || !groups || !p.my || p.my.some((g) => (!models.length || models.includes(groups[g][0])) && (!years.length || years.includes(groups[g][1])));
+    const list = index.parts.filter(fits);
     const namesByNo = new Map<string, string[]>();
-    for (const p of index.parts) for (const n of partNos(p)) (namesByNo.get(n) ?? namesByNo.set(n, []).get(n)!).push(p.name);
+    for (const p of list) for (const n of partNos(p)) (namesByNo.get(n) ?? namesByNo.set(n, []).get(n)!).push(p.name);
     return {
       // each name shows its part numbers and each number its part names, and both are searchable either way
-      names: index.parts
+      names: list
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((p) => ({ value: p.name, hint: p.partNo ? `Part no. ${p.partNo}` : "" })),
-      nos: uniq(index.parts.flatMap(partNos)).map((n) => ({ value: n, hint: namesByNo.get(n)?.join(" · ") })),
+      nos: uniq(list.flatMap(partNos)).map((n) => ({ value: n, hint: namesByNo.get(n)?.join(" · ") })),
     };
-  }, [index]);
+  }, [index, models, years]);
 
   // parts chosen by name or by part number
   const selected = useMemo(() => {
