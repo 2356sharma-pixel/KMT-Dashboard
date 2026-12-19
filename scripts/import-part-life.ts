@@ -210,14 +210,6 @@ async function main() {
     const m = iso(ev[E.day]).slice(0, 7);
     changesByMonth[m] = (changesByMonth[m] ?? 0) + 1;
   }
-  // model + year group of each truck, so the page can list only parts fitted on the chosen models / years
-  const modelYears: string[] = [];
-  const myOf = new Map<string, number>();
-  const vehMy = vehicles.map((v) => {
-    const k = `${v.model}\t${v.year}`;
-    if (!myOf.has(k)) myOf.set(k, modelYears.push(k) - 1);
-    return myOf.get(k)!;
-  });
   const index: PartLifeIndex = {
     updatedAt: new Date().toISOString(),
     sources: [...reports, ...[...registerFiles, listingFile, ...stockFiles].map((f) => path.join("FILE", path.basename(f)))],
@@ -240,11 +232,9 @@ async function main() {
         avgFirst: s.avgFirst,
         avgAfter: s.avgAfter,
         costPerKm: s.costPerKm,
-        my: [...new Set(p.events.map((ev) => vehMy[ev[E.veh]]))].sort((a, b) => a - b),
       };
     }),
     changesByMonth,
-    modelYears,
     agreedTests,
   };
   await savePartLife(index, parts.filter((p) => p.events.length));
