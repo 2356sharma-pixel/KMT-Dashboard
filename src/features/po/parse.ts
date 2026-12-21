@@ -3,7 +3,7 @@ import { stripGroup } from "@/features/part-life/stock";
 import { type Cell, text } from "@/utils/excel";
 
 /** Ledger transaction: [ISO date, particulars, nature, in, out, balance, amount (₹ of the line), make] */
-type Tx = [string, string, string, number, number, number, number?, string?];
+type Tx = [string, string, string, number, number, number, number?, string?, string?]; // ... amount, make, bill no
 interface LedgerPart {
   name: string;
   no: string;
@@ -45,7 +45,8 @@ export interface PoData {
   veh: string[];
   nat: string[];
   /** last 90 days of ledger lines per part key: [day offset from base, particulars index, nature index, in, out, balance] */
-  led: Record<string, number[][]>;
+  /** last 90 days per part: [day, particulars, nature, in, out, balance, bill no] */
+  led: Record<string, (number | string)[][]>;
   /** every Part Awaiting entry per part key, newest first: [awaited on, vehicle, fulfilled on, days taken] */
   aw: Record<string, (string | number)[][]>;
   /** vendor lead time = last MRN date - PO date, per PO line received (ADR-038). Missing until the PO import runs again. */
@@ -99,7 +100,7 @@ export function parseLedger(rows: Cell[][]) {
     } else if (!cur) continue;
     else if (a === "Closing Balance") cur.close = num(r[12]);
     else if (a !== "Opening Balance" && text(r[4]) && !/^Alias/i.test(text(r[4]))) {
-      cur.tx.push([isoDate(r[2]), text(r[3]), text(r[4]), num(r[9]), num(r[11]), num(r[12]), num(r[13]), text(r[5])]);
+      cur.tx.push([isoDate(r[2]), text(r[3]), text(r[4]), num(r[9]), num(r[11]), num(r[12]), num(r[13]), text(r[5]), text(a)]);
     }
   }
   if (!parts.length) throw new Error("Stock Ledger: no item blocks found.");
@@ -368,7 +369,7 @@ export function buildPoData(
         if (!vehIdx.has(t[1])) vehIdx.set(t[1], veh.push(t[1]) - 1);
         let n = nat.indexOf(t[2]);
         if (n < 0) n = nat.push(t[2]) - 1;
-        return [daysBetween(base, t[0]), vehIdx.get(t[1])!, n, t[3], t[4], t[5]];
+        return [daysBetween(base, t[0]), vehIdx.get(t[1])!, n, t[3], t[4], t[5], t[8] ?? ""];
       });
       nled += recent.length;
     }
