@@ -526,7 +526,8 @@ const TCR=[
  {l:'15 DAY',    t:'num', g:p=>p[col.D15], n:1},
  {l:'ORDER QTY', t:'num', g:p=>p[col.OQ],  n:1},
  {l:'ON ORDER',  t:'set', g:p=>(p[col.KMLQ]>0&&p[col.KMTQ]>0)?'KML + KMT':(p[col.KMLQ]>0?'KML':(p[col.KMTQ]>0?'KMT':'NOT ON ORDER'))},
- {l:'VENDOR',    t:'set', g:p=>p[col.VEND]||'NO PURCHASE SINCE '+M.ps}
+ {l:'VENDOR',    t:'set', g:p=>p[col.VEND]||'NO PURCHASE SINCE '+M.ps},
+ {l:'LAST ORDER DATE', t:'date', g:p=>p[col.LORD]}
 ];
 let AGEB=null;
 // a date as yyyymmdd: dd/mm/yyyy from the data, yyyy-mm-dd from a date picker, or typed with / - . and a 2-digit year
@@ -714,8 +715,9 @@ function draw(){
   '<td class="num">'+F(p[col.D15])+'</td>'+
   '<td class="num">'+(p[col.OQ]?I(p[col.OQ]):'<span style="color:var(--mut)">—</span>')+'</td>'+
   '<td>'+onOrder(p)+'</td>'+
-  '<td>'+vendCell(p)+'</td></tr>').join('')
-  :'<tr><td colspan="10" style="color:var(--mut)">No rising demand here.</td></tr>';
+  '<td>'+vendCell(p)+'</td>'+
+  '<td class="num">'+(p[col.LORD]||'<span style="color:var(--mut)">never ordered</span>')+'</td></tr>').join('')
+  :'<tr><td colspan="11" style="color:var(--mut)">No rising demand here.</td></tr>';
  bindNames();
 }
 function bindNames(){document.querySelectorAll('.pn').forEach(e=>e.onclick=()=>open_(e.dataset.k));}
