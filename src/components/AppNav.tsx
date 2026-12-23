@@ -33,6 +33,8 @@ export function AppNav() {
   useTheme(); // the bar follows the dark/light choice made inside any dashboard (shared key + storage event)
   // guest session (display hint cookie set at guest sign-in): no Supervisor link; the server refuses it anyway (ADR-049)
   const guest = useSyncExternalStore(noSubscribe, () => document.cookie.includes("kmt_guest=1"), () => false);
+  // an account limited to some dashboards (display hint cookie "po.part-life"; the proxy enforces it)
+  const only = useSyncExternalStore(noSubscribe, () => document.cookie.match(/(?:^|; )kmt_pages=([^;]*)/)?.[1] ?? "", () => "");
   if (path === "/login") return null; // the sign-in screen is full-screen
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 bg-[linear-gradient(90deg,var(--hero2),var(--hero1))] px-3 text-white sm:gap-4 sm:px-5">
@@ -42,7 +44,7 @@ export function AppNav() {
       </Link>
       <nav aria-label="Dashboards" className="mx-auto min-w-0 overflow-x-auto [scrollbar-width:none]">
         <ul className="flex gap-1 rounded-full bg-white/[0.07] p-1 ring-1 ring-white/10">
-          {LINKS.filter((l) => !(guest && l.href === "/supervisor")).map((l) => {
+          {LINKS.filter((l) => !(guest && l.href === "/supervisor") && (!only || only.split(".").includes(l.href === "/#overview" ? "overview" : l.href.slice(1)))).map((l) => {
             const on = l.href === "/#overview" ? path === "/" : path.startsWith(l.href);
             return (
               <li key={l.href}>

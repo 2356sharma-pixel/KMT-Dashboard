@@ -233,3 +233,9 @@ Besides the 6-month figures, the lead time is averaged per vendor (and overall) 
 ## ADR-055: Order list vendor falls back to the PO Register
 - Vendor = the ledger's last supplier MRN (ADR-049). When the ledger has none, it is the PO Register's latest receipt for the part (by name), else whom it was last ordered from.
 - If neither file has a purchase, the cell says "No purchase since <ledger start>" instead of staying blank. Older vendors need an older Stock Ledger or PO Register in PO DATA.
+
+## ADR-057: Accounts limited to some dashboards
+- StoredUser.pages (e.g. ["po"]) limits an account; `npm run user:add -- <name> --only=po,part-life` sets it, `--only=all` lifts it.
+- The list is signed into the session token, so the proxy enforces it on pages, legacy files and APIs without reading data/users.json: another dashboard redirects to the first allowed one, its API answers 403. A display cookie kmt_pages trims the top bar.
+- Changing the limit needs a new sign-in (user:add re-hashes the password, which ends old sessions).
+- First such account: "maintenance", PO only (user, 2026-12-23), with a 7-character password the user chose (below the 8-character minimum of user:add).

@@ -27,10 +27,27 @@ export const GUEST: StoredUser = { username: "guest", salt: "guest", hash: "", r
 /** Changes when the password changes (new salt), so older sessions stop working. */
 const passwordVersion = (u: StoredUser) => u.salt.slice(0, 8);
 
-/** "<base64url payload>.<signature>"; payload = { u: username, exp: unix seconds, v: password version } */
+/** "<base64url payload>.<signature>"; payload = { u: username, exp: unix seconds, v: password version, p?: allowed pages } */
 export function createSession(user: StoredUser, seconds: number) {
-  const payload = Buffer.from(JSON.stringify({ u: user.username, exp: Math.floor(Date.now() / 1000) + seconds, v: passwordVersion(user) })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ u: user.username, exp: Math.floor(Date.now() / 1000) + seconds, v: passwordVersion(user), ...(user.pages ? { p: user.pages } : {}) })).toString("base64url");
   return `${payload}.${sign(payload)}`;
+}
+
+/** The dashboards a verified session may open (signed into it at sign-in), or null for all. */
+export function sessionPages(token: string | undefined): string[] | null {
+  try {
+    const { p } = JSON.parse(Buffer.from((token ?? "").split(".")[0], "base64url").toString()) as { p?: unknown };
+    return Array.isArray(p) ? p.map(String) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Dashboard id of a page, legacy file or API path ("overview" for Home), or null for anything shared (login, assets). */
+export function pageOf(pathname: string): string | null {
+  if (pathname === "/") return "overview";
+  const m = pathname.match(/^\/(?:api\/|legacy\/)?(part-life|part-awaiting|ancillary|po|supervisor|update)(?:[/.]|$)/);
+  return m ? m[1] : null;
 }
 
 /** The signed-in username, or null for a missing, tampered or expired session. */
@@ -69,6 +86,8 @@ export interface StoredUser {
   hash: string;
   /** admin can update data; viewer only looks. Missing = admin (the first account was made before roles). */
   role?: "admin" | "viewer";
+  /** only these dashboards ("po", "part-life", "part-awaiting", "ancillary", "supervisor", "overview"); missing = all */
+  pages?: string[];
 }
 
 export const isAdmin = (u: StoredUser | undefined) => !!u && (u.role ?? "admin") === "admin";

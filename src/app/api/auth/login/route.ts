@@ -53,5 +53,7 @@ export async function POST(req: NextRequest) {
   ].join("; ");
   res.headers.append("Set-Cookie", cookie);
   res.headers.append("Set-Cookie", "kmt_guest=; Path=/; SameSite=Lax; Max-Age=0"); // a guest who signs in properly
+  // display hint for the top bar (the proxy enforces the limit from the signed session)
+  res.headers.append("Set-Cookie", user.pages ? `kmt_pages=${user.pages.join(".")}; Path=/; SameSite=Lax` : "kmt_pages=; Path=/; SameSite=Lax; Max-Age=0");
   return res;
 }

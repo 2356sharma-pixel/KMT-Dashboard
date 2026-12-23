@@ -1,5 +1,6 @@
 // Adds a sign-in account, or sets a new password for an existing one (ADR-023).
-// Usage: npm run user:add -- <username> [--admin | --viewer]   (asks for the password; or set NEW_PASSWORD for scripts)
+// Usage: npm run user:add -- <username> [--admin | --viewer] [--only=po,part-life]   (asks for the password; or set NEW_PASSWORD)
+// --only limits the account to those dashboards (po, part-life, part-awaiting, ancillary, supervisor, overview); --only=all lifts it.
 // New accounts are viewers unless --admin; an existing account keeps its role unless one is given.
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
@@ -29,6 +30,10 @@ async function main() {
   const args = process.argv.slice(2);
   const flag = args.includes("--admin") ? "admin" : args.includes("--viewer") ? "viewer" : undefined;
   const username = (args.find((a) => !a.startsWith("--")) ?? "").trim().toLowerCase();
+  const onlyArg = args.find((a) => a.startsWith("--only="))?.slice(7);
+  const PAGES = ["po", "part-life", "part-awaiting", "ancillary", "supervisor", "overview"];
+  const only = onlyArg === undefined || onlyArg === "all" ? undefined : onlyArg.split(",").map((s) => s.trim()).filter(Boolean);
+  if (only && (!only.length || only.some((p) => !PAGES.includes(p)))) throw new Error(`--only takes ${PAGES.join(", ")} (comma-separated) or all.`);
   if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new Error("Give a username of 3–40 letters, numbers, dots, dashes or underscores: npm run user:add -- <username>");
 
   let password = process.env.NEW_PASSWORD ?? "";
@@ -43,9 +48,11 @@ async function main() {
   const old = all.find((u) => u.username === username);
   const role = flag ?? (old ? (old.role ?? "admin") : "viewer");
   const users = all.filter((u) => u.username !== username);
-  users.push({ username, ...hashPassword(password), role });
+  // a new password keeps the old limit unless --only is given
+  const pages = onlyArg === undefined ? old?.pages : only;
+  users.push({ username, ...hashPassword(password), role, ...(pages ? { pages } : {}) });
   await saveUsers(users);
-  console.log(`${old ? "Updated" : "Added"} ${username} (${role}). Accounts: ${users.map((u) => `${u.username} (${u.role ?? "admin"})`).join(", ")}.`);
+  console.log(`${old ? "Updated" : "Added"} ${username} (${role}). Accounts: ${users.map((u) => `${u.username} (${u.role ?? "admin"}${u.pages ? `: ${u.pages.join(", ")}` : ""})`).join(", ")}.`);
 }
 
 main().catch((e: Error) => {

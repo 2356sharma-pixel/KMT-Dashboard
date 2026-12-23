@@ -8,5 +8,6 @@ export async function POST() {
   res.headers.append("Set-Cookie", `${SESSION_COOKIE}=${createSession(GUEST, SHORT_SESSION_S)}; Path=/; HttpOnly; SameSite=Lax${secure}`);
   // display hint only (the server checks every admin-only request itself): the top bar hides the admin-only link
   res.headers.append("Set-Cookie", `kmt_guest=1; Path=/; SameSite=Lax${secure}`);
+  res.headers.append("Set-Cookie", "kmt_pages=; Path=/; SameSite=Lax; Max-Age=0");
   return res;
 }

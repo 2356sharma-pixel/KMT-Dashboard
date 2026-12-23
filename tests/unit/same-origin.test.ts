@@ -19,3 +19,11 @@ describe("sameOrigin (admin changes must come from this site's own pages)", () =
     expect(sameOrigin(req("maintenance1:3000"))).toBe(true);
   });
 });
+
+import { pageOf } from "@/lib/auth";
+describe("pageOf: which dashboard a path belongs to (account limits)", () => {
+  it("maps pages, legacy files and APIs", () => {
+    expect(["/", "/po", "/legacy/po.html", "/api/po", "/part-life", "/api/part-life/12", "/legacy/part-awaiting.html", "/update", "/login", "/landing/kmt-emblem.png", "/poster"].map(pageOf))
+      .toEqual(["overview", "po", "po", "po", "part-life", "part-life", "part-awaiting", "update", null, null, null]);
+  });
+});
