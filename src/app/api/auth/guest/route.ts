@@ -2,6 +2,8 @@ import { createSession, GUEST, isSetUp, SESSION_COOKIE, SHORT_SESSION_S } from "
 
 /** "Sign in as guest" (ADR-049): a 12-hour viewer session without a password. Admin-only parts stay closed. */
 export async function POST() {
+  // closed (user, 2026-12-23): the guest now has an ID and password like any account (ADR-058)
+  if (process.env.ALLOW_PASSWORDLESS_GUEST !== "1") return Response.json({ error: "Sign in with the guest ID and password." }, { status: 403 });
   if (!isSetUp()) return Response.json({ error: "Sign-in is not set up yet." }, { status: 503 });
   const res = Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   const secure = process.env.NODE_ENV === "production" && process.env.ALLOW_HTTP_LOGIN !== "1" ? "; Secure" : "";

@@ -239,3 +239,9 @@ Besides the 6-month figures, the lead time is averaged per vendor (and overall) 
 - The list is signed into the session token, so the proxy enforces it on pages, legacy files and APIs without reading data/users.json: another dashboard redirects to the first allowed one, its API answers 403. A display cookie kmt_pages trims the top bar.
 - Changing the limit needs a new sign-in (user:add re-hashes the password, which ends old sessions).
 - First such account: "maintenance", PO only (user, 2026-12-23), with a 7-character password the user chose (below the 8-character minimum of user:add).
+
+## ADR-058: Guest gets an ID and password; passwordless guest closed
+- User, 2026-12-23: the guest signs in as "guest" with a password, same access as before (Overview, Part Life, Vehicle Hold, Ancillary, PO; no Supervisor, no Update data). Stored in data/users.json as a viewer limited by pages (ADR-057).
+- "Sign in as guest" is gone from the login screen and /api/auth/guest answers 403 (ALLOW_PASSWORDLESS_GUEST=1 reopens it).
+- currentUser prefers a stored account over the built-in GUEST of the same name.
+- "maintenance" re-created, Part Life only. Both passwords are the user's choice; KMT@123 is under the 8-character minimum.

@@ -389,7 +389,7 @@ setTimeout(function(){try{(function(){
 
  // Excel download (ADR-054): what is on screen, both tables, as a CSV Excel opens; not offered to the guest
  const xl=document.getElementById('lxl');
- if(document.cookie.includes('kmt_guest=1'))xl.hidden=true;
+ if(/kmt_guest=1|(^|; )kmt_pages=[^;]/.test(document.cookie))xl.hidden=true; // guest or a limited account
  xl.onclick=()=>{const A=+selA.value,B=+selB.value,q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const lines=[['Vendor lead time',D.updatedAt?'data of '+new Date(D.updatedAt).toLocaleDateString('en-IN'):''].map(q).join(','),'',
    ['Vendor','Score','Parts','Spend (Rs)','PO lines','Avg days','90% within (days)',months.length?mon(months[A])+' avg':'',months.length?mon(months[B])+' avg':'','Open orders','Oldest open (days)','Median','Fastest','Slowest'].map(q).join(',')];

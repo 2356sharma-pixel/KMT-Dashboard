@@ -241,15 +241,6 @@ function SignInCard({ onBack }: { onBack: () => void }) {
       >
         {busy ? "Signing in…" : "Sign in ↗"}
       </button>
-      {/* view-only access without an account: no Supervisor dashboard, no Update data (ADR-049) */}
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => signIn("/api/auth/guest")}
-        className="mt-2.5 flex h-11 w-full items-center justify-center rounded-full border border-[rgba(13,27,62,0.15)] bg-white text-[14px] font-semibold text-[#0d1b3e] hover:bg-[#f2f5fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a5e] disabled:opacity-60"
-      >
-        Sign in as guest
-      </button>
 
       <p className="mt-4 text-center text-[12px] text-[#56627f]">Repair Store Gidhani · authorised staff only</p>
       <button type="button" onClick={onBack} className="mx-auto mt-1 block rounded-md px-2 py-1 text-[12.5px] text-[#2450c8] underline underline-offset-2 hover:text-[#0d1b3e]">

@@ -75,7 +75,8 @@ export async function currentUser() {
   const name = verifySession(token);
   if (!name) return null;
   const { loadUsers } = await import("@/services/userStore"); // file access stays out of the proxy
-  const user = name === GUEST.username ? GUEST : (await loadUsers()).find((u) => u.username === name);
+  // a stored "guest" account (with a password, ADR-058) wins over the old built-in passwordless guest
+  const user = (await loadUsers()).find((u) => u.username === name) ?? (name === GUEST.username ? GUEST : undefined);
   const { v } = JSON.parse(Buffer.from(token!.split(".")[0], "base64url").toString()) as { v?: unknown };
   return user && v === passwordVersion(user) ? name : null;
 }
