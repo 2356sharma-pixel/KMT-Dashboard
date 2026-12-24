@@ -75,8 +75,8 @@ const centre = (p, sel) => p.$eval(sel, (e) => { const r = e.getBoundingClientRe
     const f1 = await p.evaluate(() => document.activeElement.id);
     check("Keyboard", "Enter opens the card, cursor in Username", f1 === "username", `focused: ${f1}`);
     const order = [];
-    for (let i = 0; i < 6; i++) { await p.keyboard.press("Tab"); order.push(await p.evaluate(() => { const a = document.activeElement; const s = getComputedStyle(a); const vis = (s.outlineStyle !== "none" && s.outlineWidth !== "0px") || s.boxShadow !== "none"; return (a.id || a.getAttribute("aria-label") || a.name || a.textContent.trim()) + (vis ? "" : " (NO FOCUS RING)"); })); }
-    check("Keyboard", "Tab order through the form", order.join(" → ") === "password → Show password → remember → Sign in ↗ → Sign in as guest → ← Back to intro", order.join(" → "));
+    for (let i = 0; i < 5; i++) { await p.keyboard.press("Tab"); order.push(await p.evaluate(() => { const a = document.activeElement; const s = getComputedStyle(a); const vis = (s.outlineStyle !== "none" && s.outlineWidth !== "0px") || s.boxShadow !== "none"; return (a.id || a.getAttribute("aria-label") || a.name || a.textContent.trim()) + (vis ? "" : " (NO FOCUS RING)"); })); }
+    check("Keyboard", "Tab order through the form", order.join(" → ") === "password → Show password → remember → Sign in ↗ → ← Back to intro", order.join(" → "));
     await p.keyboard.press("Escape"); await p.waitForTimeout(400);
     const back = await p.getByRole("button", { name: "Login" }).isVisible();
     const f2 = await p.evaluate(() => document.activeElement.textContent.trim() || document.activeElement.tagName);

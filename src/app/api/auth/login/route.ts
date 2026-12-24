@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { checkPassword, createSession, hashPassword, isSetUp, LONG_SESSION_S, SESSION_COOKIE, SHORT_SESSION_S } from "@/lib/auth";
+import { sameOrigin } from "@/lib/admin";
 import { loadUsers } from "@/services/userStore";
 
 // shortcut: attempt counts live in this server's memory (reset on restart); fine for one local server. Must move to the
@@ -18,6 +19,7 @@ const TOO_MANY = "Too many wrong attempts. Try again in a few minutes.";
 const deny = (error: string, status: number) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return deny("Sign in from this site's own page.", 403); // another website cannot sign a visitor in
   if (!isSetUp()) return deny("Sign-in is not set up yet. On the dashboard PC run: npm run user:add -- <username>, then restart the server.", 503);
   const ip = `ip:${req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local"}`;
   if (locked(ip)) return deny(TOO_MANY, 429);
