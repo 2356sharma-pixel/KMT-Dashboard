@@ -662,7 +662,9 @@ document.getElementById('clr').onclick=()=>{O.flt={};O.hdr();draw();};
 document.getElementById('pclr2').onclick=()=>{PND.flt={};PND.hdr();draw();};
 document.getElementById('rclr').onclick=()=>{RIS.flt={};RIS.hdr();draw();};
 document.getElementById('pxl').onclick=()=>dlCsv('pending-with-suppliers','Pending with suppliers — ageing',TCP,PR);
-document.getElementById('rxl').onclick=()=>dlCsv('rising-demand','Rising demand — last 30 days ahead of the 90 day rate',TCR,RS);
+// ON ORDER becomes KML and KMT columns, each with its own qty and since-date (a part can be pending in both)
+const RXC=TCR.flatMap(c=>c.l!=='ON ORDER'?[c]:[{l:'KML PENDING',g:p=>p[col.KMLQ]||''},{l:'KML SINCE',g:p=>p[col.KMLQ]>0?p[col.KMLD]:''},{l:'KMT PENDING',g:p=>p[col.KMTQ]||''},{l:'KMT SINCE',g:p=>p[col.KMTQ]>0?p[col.KMTD]:''}]);
+document.getElementById('rxl').onclick=()=>dlCsv('rising-demand','Rising demand — last 30 days ahead of the 90 day rate',RXC,RS);
 if(/kmt_guest=1|(^|; )kmt_pages=[^;]/.test(document.cookie))document.querySelectorAll('.xlb').forEach(b=>b.hidden=true); // like the lead time download: not for guest or limited accounts
 function draw(){
  let rows=heldFirst(O.sortRows(O.apply(baseOrder(),-1)),p=>p[col.K]);
