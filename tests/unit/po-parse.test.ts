@@ -63,6 +63,11 @@ describe("KML back order", () => {
     // order qty 15, KML pending 5 (3 by number + 2 by name) → net 10; KML since the oldest order, its number kept
     expect([r[7], r[8], r[14], r[15], r[19]]).toEqual([15, 10, 5, "20/11/2026", "BO/1"]);
   });
+  it("finds the part when the KML number carries a variant suffix (268081100139J1)", () => {
+    const l = { ...ledger(0, []), parts: [{ name: "ASSY FRESH AIR GRILL INNER", no: "268081100139", close: 0, tx: [] }] };
+    const bo = parseBackOrder([header, ["KML", "BO/9", new Date("2026-12-01"), "New", "268081100139J1", "FRESH AIR GRILL ASSY INNER BS6-PH2", 1]]);
+    expect(buildPoData(l, { to: "2026-11-21", lines: [], received: [] }, [], [], [], bo).parts[0][14]).toBe(1);
+  });
 });
 
 describe("KMT pending window", () => {
