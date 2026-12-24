@@ -211,7 +211,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="scroll" style="max-height:max(560px,calc(100vh - 90px))"><table id="tOrder"><thead><tr id="hdr"></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="pend-c" data-page="2" hidden><h2>Pending with suppliers — ageing</h2>
 <div id="age"></div>
-<div class="ctl" style="margin-top:12px"><input type="search" id="pq" placeholder="Search part, supplier or PO number">
+<div class="ctl" style="margin-top:12px"><input type="search" id="pq" placeholder="Search part, supplier or PO number"><button id="pxl" class="xlb">Download Excel</button>
 <label><input type="checkbox" id="ponlyHold"> Only parts that held vehicles</label><button id="pclrf">Show all</button><button id="pclr2">Clear column filters</button><span id="pcnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll" style="max-height:max(560px,calc(100vh - 90px))"><table id="tPend"><thead><tr id="hdrP"></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="lead-c" data-page="3" hidden><h2>Vendor lead time — days from PO date to last MRN date</h2>
@@ -224,7 +224,7 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <h3 class="lh">By part <span id="lpart"></span></h3>
 <div class="scroll" style="max-height:max(460px,calc(100vh - 160px))"><table id="tLeadP"><thead><tr></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="rise-c" data-page="2" hidden><h2>Rising demand — last 30 days running ahead of the 90 day rate</h2>
-<div class="ctl"><input type="search" id="rq" placeholder="Search part name, number or vendor"><button id="rclr">Clear column filters</button>
+<div class="ctl"><input type="search" id="rq" placeholder="Search part name, number or vendor"><button id="rclr">Clear column filters</button><button id="rxl" class="xlb">Download Excel</button>
 <span id="rcnt" style="font-size:12px;color:var(--mut)"></span></div>
 <div class="scroll" style="max-height:max(560px,calc(100vh - 90px))"><table id="tRise"><thead><tr id="hdrR"></tr></thead><tbody></tbody></table></div></div>
 <div class="foot" id="foot"></div>
@@ -531,6 +531,13 @@ const TCR=[
  {l:'LAST ORDER DATE', t:'date', g:p=>p[col.LORD]}
 ];
 let AGEB=null;
+// Excel download of what the table shows (search, filters, sort; every row, not only the first 300-400 drawn), as a CSV Excel opens
+let PR=[],RS=[];
+function dlCsv(file,title,cols,rows){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const lines=[[title,D.updatedAt?'data of '+new Date(D.updatedAt).toLocaleDateString('en-IN'):''].map(q).join(','),'',cols.map(c=>q(c.l)).join(',')];
+ rows.forEach(r=>lines.push(cols.map(c=>q(c.g(r))).join(',')));
+ const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
+ const a=document.createElement('a');a.href=url;a.download=file+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 // a date as yyyymmdd: dd/mm/yyyy from the data, yyyy-mm-dd from a date picker, or typed with / - . and a 2-digit year
 function dnum(s){ if(!s) return null; const a=String(s).trim().split(/[\/.\-]/); if(a.length<3)return null;
  const [d,m,y]=a[0].length===4?[a[2],a[1],a[0]]:a; const yy=y.length===2?'20'+y:y;
@@ -654,6 +661,9 @@ document.addEventListener('click',e=>{const p=document.getElementById('pop');
 document.getElementById('clr').onclick=()=>{O.flt={};O.hdr();draw();};
 document.getElementById('pclr2').onclick=()=>{PND.flt={};PND.hdr();draw();};
 document.getElementById('rclr').onclick=()=>{RIS.flt={};RIS.hdr();draw();};
+document.getElementById('pxl').onclick=()=>dlCsv('pending-with-suppliers','Pending with suppliers — ageing',TCP,PR);
+document.getElementById('rxl').onclick=()=>dlCsv('rising-demand','Rising demand — last 30 days ahead of the 90 day rate',TCR,RS);
+if(/kmt_guest=1|(^|; )kmt_pages=[^;]/.test(document.cookie))document.querySelectorAll('.xlb').forEach(b=>b.hidden=true); // like the lead time download: not for guest or limited accounts
 function draw(){
  let rows=heldFirst(O.sortRows(O.apply(baseOrder(),-1)),p=>p[col.K]);
  const onlyNet=document.getElementById('onlyNet').checked;
@@ -689,7 +699,7 @@ function draw(){
     ' parts · '+I(arr.reduce((a,x)=>a+x[2],0))+' pcs</div></div>';}).join('')+'</div>';
  document.querySelectorAll('#age .fact').forEach(e=>e.onclick=()=>{
    const i=+e.dataset.i; AGEB=(AGEB===i)?null:i; draw();});
- let pr=heldFirst(PND.sortRows(PND.apply(basePend(),-1)),x=>x[0][col.K]);
+ let pr=heldFirst(PND.sortRows(PND.apply(basePend(),-1)),x=>x[0][col.K]);PR=pr;
  document.getElementById('pcnt').innerHTML=I(pr.length)+' lines · '+
    I(new Set(pr.map(x=>x[0][col.K])).size)+' parts · '+F(pr.reduce((a,x)=>a+x[2],0),0)+' pcs'+
    (AGEB!==null?'  ·  '+BK[AGEB][0]:'')+
@@ -705,7 +715,7 @@ function draw(){
   '<td>'+(x[5]||'')+'</td><td style="font-size:11.5px">'+(x[4]||'')+'</td></tr>').join('')
   :'<tr><td colspan="11" style="color:var(--mut)">Nothing pending here.</td></tr>';
  bindNames();
- let rs=RIS.sortRows(RIS.apply(baseRise(),-1));
+ let rs=RIS.sortRows(RIS.apply(baseRise(),-1));RS=rs;
  document.getElementById('rcnt').innerHTML=I(rs.length)+' parts'+
    (Object.keys(RIS.flt).length?' · '+Object.keys(RIS.flt).length+' column filter(s) on':'');
  document.querySelector('#tRise tbody').innerHTML=rs.length?rs.slice(0,300).map(p=>
