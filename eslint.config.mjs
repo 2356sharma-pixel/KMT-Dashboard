@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/legacy/*.min.js", // vendored library (d3), not our code
   ]),
   // browser test scripts are plain Node CommonJS
   { files: ["tests/browser/**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
