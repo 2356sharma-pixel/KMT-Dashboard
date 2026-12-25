@@ -296,6 +296,13 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 :root{--heat:#2457d6}[data-theme="dark"]{--heat:#3d7bf2}
 .pd-heat td.hot,.pd-heat td.hot .c,.pd-mmt td.hot{color:#fff!important}
 .pd-heat td.cur{outline-color:var(--ink)}
+/* darker green / red for the ▲/▼ change on blue heat cells */
+:is(.pd-heat,.pd-table) td .c.up{color:#0b5d24;font-weight:700}
+:is(.pd-heat,.pd-table) td .c.dn{color:#9e1a1a;font-weight:700}
+[data-theme="dark"] :is(.pd-heat,.pd-table) td .c.up{color:#8ff0ad}
+[data-theme="dark"] :is(.pd-heat,.pd-table) td .c.dn{color:#ffb4a6}
+.pd-heat td.hot .c.up,.pd-mmt td.hot .c.up{color:#9dffb9!important}
+.pd-heat td.hot .c.dn,.pd-mmt td.hot .c.dn{color:#ffd0c6!important}
 </style></head><body>
 <div class="pd">
   <header class="pd-head pd-hero" id="top">
