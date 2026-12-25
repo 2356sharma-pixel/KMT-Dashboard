@@ -279,6 +279,17 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 .pd-dk .l{font-size:11.5px;text-transform:none;letter-spacing:0}
 .pd input::placeholder{font-size:13px}
 .pd-code{font-family:var(--font);font-size:12.5px}
+/* popup like PO's sheet: card, 24px radius, 22/24 padding, plain × close, soft tinted boxes */
+.pd-modal-bg{background:rgba(10,12,10,.55)}
+.pd-modal-card{padding:22px 24px;max-height:88vh;border:0;font-family:var(--font)}
+.pd-modal-card .pd-x{position:absolute;top:14px;right:16px;font-size:26px!important;line-height:1;color:var(--mut);background:0;border:0;padding:0 4px}
+.pd-modal-card .pd-x:hover{color:var(--ink)}
+#detail h3,#detail h2{font-size:18px;font-weight:600;margin:0 0 3px;font-family:var(--font)}
+.pd-dk div{background:var(--card2);border:0;border-radius:14px;padding:10px 12px}
+.pd-dk .v{font-size:20px;letter-spacing:-.3px}
+.pd-heat th,.pd-heat th.rl,.pd-heat td.rl{font-size:11.5px;font-weight:500;color:var(--mut)}
+.pd-heat td{border-radius:10px}
+[data-theme="dark"] .pd-modal-card{border:1px solid color-mix(in srgb,var(--page-hue) 35%,rgba(255,255,255,.14))}
 </style></head><body>
 <div class="pd">
   <header class="pd-head pd-hero" id="top">
@@ -378,7 +389,7 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
   <div class="pd-modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Part detail">
     <div class="pd-modal-bg" id="modal-bg"></div>
     <div class="pd-modal-card">
-      <button class="pd-x" id="modal-x" type="button" aria-label="Close">✕</button>
+      <button class="pd-x" id="modal-x" type="button" aria-label="Close">&times;</button>
       <div id="detail" data-draw="detail" data-source="stats">—</div>
     </div>
   </div>
