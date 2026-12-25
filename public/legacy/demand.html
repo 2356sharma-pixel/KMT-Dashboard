@@ -267,6 +267,18 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 [data-theme="dark"] .pd-kpis>*:nth-child(5n+5){--hue:var(--hue5)}
 [data-theme="dark"] .pd-kpis>*:not(:nth-child(2)){background:linear-gradient(160deg,color-mix(in srgb,var(--hue) 26%,#172033),#172033 62%);border-color:color-mix(in srgb,var(--hue) 45%,transparent)}
 [data-theme="dark"] :is(.pd-card,.pd-filters,.pd-tablewrap,.pd-vinfo){border-color:color-mix(in srgb,var(--page-hue) 35%,rgba(255,255,255,.14))}
+/* same type as PO: Inter, 12.5px labels in sentence case, 27px semibold figures, 11.5px table heads */
+.pd-kpi .l{font-size:12.5px;text-transform:none;letter-spacing:0}
+.pd-kpi .v{font-family:var(--font);font-size:27px;font-weight:600;letter-spacing:-.6px;line-height:1.15;margin-top:8px}
+.pd-kpi .n,.pd-mv-sub,.pd-note,.pd-sub{font-size:12px}
+.pd-table th{font-size:11.5px}
+.pd-table td{font-size:13px}
+.pd-card h2,.pd h2{font-family:var(--font);font-weight:600;letter-spacing:-.2px}
+.pd-filters span,.pd-filters label{font-size:12px}
+.pd input,.pd select,.pd button{font-family:var(--font);font-size:13px}
+.pd-dk .l{font-size:11.5px;text-transform:none;letter-spacing:0}
+.pd input::placeholder{font-size:13px}
+.pd-code{font-family:var(--font);font-size:12.5px}
 </style></head><body>
 <div class="pd">
   <header class="pd-head pd-hero" id="top">
