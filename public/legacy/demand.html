@@ -86,7 +86,7 @@ body{--dash-gutter:0;--pd-up:var(--color-ok,#2e7d32);--pd-dn:var(--color-bad,#c6
 .pd-heat .c{display:block;font-size:10.5px;font-weight:600;margin-top:1px}
 .pd-heat tr.tot td{font-weight:700}
 .pd-legend{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--color-fg-muted);margin:6px 0 0;flex-wrap:wrap}
-.pd-legend i{display:inline-block;width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--heat) 6%,var(--color-panel)),var(--heat))}
+.pd-legend i{display:inline-block;width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--heat) 6%,var(--color-panel)),color-mix(in srgb,var(--heat) 50%,var(--color-panel)))}
 .pd-trend{margin-top:14px}
 .pd-trend h3{font-size:13px;margin:0 0 4px}
 @media(max-width:620px){.pd-sticky{min-width:150px}.pd-filters{position:static}}
@@ -453,8 +453,8 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 
 </script>
 <script type="text/plain" id="app">
-/* blue heat: very pale for few units to full blue for the most; strong cells get white text */
-function heatCell(td,t){t=Math.max(0,Math.min(1,t||0));td.style.background='color-mix(in srgb,var(--heat) '+Math.round(6+t*86)+'%,var(--color-panel))';if(t>.45)td.classList.add('hot')}
+/* blue heat, same scale as the main table: pale for few units, mid blue for the most, so dark text and green/red stay readable */
+function heatCell(td,t){t=Math.max(0,Math.min(1,t||0));td.style.background='color-mix(in srgb,var(--heat) '+Math.round(6+t*44)+'%,var(--color-panel))'}
 
 (function(){
 const pad=(i)=>String(i+1).padStart(2,'0');
