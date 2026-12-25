@@ -16,6 +16,7 @@ import { currentAdmin } from "@/lib/admin";
 import { CLOUD } from "@/services/cloudUpdate";
 import { currentUser } from "@/lib/auth";
 import { loadAncillaryData } from "@/services/ancillaryStore";
+import { loadDemandData } from "@/services/demandStore";
 import { loadHoldData } from "@/services/partAwaitingStore";
 import { loadPartLifeIndex } from "@/services/partLifeStore";
 import { loadPoData } from "@/services/poStore";
@@ -57,7 +58,7 @@ interface Board {
   hue: string; // the dashboard's own colour on Home (icon tile, card tint, links)
 }
 // one colour per dashboard; mid-tone so they read on both the light and the dark card
-const HUE = { life: "#2f6fe4", hold: "#d9822b", anc: "#0f9b8e", po: "#d64561", sup: "#5b5bd6" };
+const HUE = { life: "#2f6fe4", hold: "#d9822b", anc: "#0f9b8e", po: "#d64561", demand: "#0891b2", sup: "#5b5bd6" };
 const tint = (pct: number) => `color-mix(in srgb, var(--hue) calc(${pct}% * var(--tb, 1)), var(--card))`; // --tb: stronger on dark
 
 /** How old each dashboard's data is: green up to a week, amber up to a month, red after that. */
@@ -180,7 +181,7 @@ function DashboardStack({ boards }: { boards: Board[] }) {
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.045)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]" />
       </div>
       <h2 className="mb-6 px-1 text-center text-[28px] font-semibold tracking-[-0.6px] text-white sm:text-[40px]">
-        {["", "One", "Two", "Three", "Four", "Five"][boards.length]} dashboards. <span className="text-[#8fb0ff]">One place.</span>
+        {["", "One", "Two", "Three", "Four", "Five", "Six"][boards.length]} dashboards. <span className="text-[#8fb0ff]">One place.</span>
       </h2>
       {/* the spacer after the cards gives the last one room to settle before the pile scrolls away */}
       <StackMotion step={STACK_STEP} labels={boards.map((b) => b.title)} className="after:block after:h-[55cqh]">
@@ -264,7 +265,7 @@ async function Overview() {
   const now = new Date().getTime(); // after connection(): read per request, not at build time
   // the proxy checks the cookie; this also checks the account still exists (removed or re-passworded = signed out)
   if (!(await currentUser())) redirect("/login");
-  const [life, anc, hold, po, supAll, admin] = await Promise.all([loadPartLifeIndex(), loadAncillaryData(), loadHoldData(), loadPoData(), loadSupervisorData(), currentAdmin()]);
+  const [life, anc, hold, po, dem, supAll, admin] = await Promise.all([loadPartLifeIndex(), loadAncillaryData(), loadHoldData(), loadPoData(), loadDemandData(), loadSupervisorData(), currentAdmin()]);
   const sup = admin ? supAll : null; // Supervisor Performance is admin-only (ADR-049): guests see no supervisor figures
 
   const poParts = po?.parts ?? [];
@@ -308,6 +309,8 @@ async function Overview() {
         ]
       : [];
 
+  // issue value per month (only parts issued to vehicles), from the Demand dashboard's data
+  const demValue = (dem?.months ?? []).map((_, i) => (dem?.parts ?? []).reduce((s, p) => s + (Number(p[`v${String(i + 1).padStart(2, "0")}`]) || 0), 0));
   const many = (src?: string[]) => (!src?.length ? undefined : src.length > 1 ? `${src.length} source files` : src[0]);
   const lifeBoard: Board = {
     href: "/part-life", title: "Part Life", icon: ICONS.life, hue: HUE.life,
@@ -333,6 +336,12 @@ async function Overview() {
       about: "What to order, what is pending with suppliers, and parts holding vehicles.",
       updated: po?.updatedAt, source: many(po?.sources),
       stats: po && [["parts to order", n(toOrder)], ["critical parts", n(critical)], ["open PO lines", n(poParts.filter((p) => Number(p[16]) > 0).length)]],
+    },
+    {
+      href: "/demand", title: "Parts Demand", icon: ICONS.demand, hue: HUE.demand,
+      about: "Which parts vehicles are using more or less, month by month.",
+      updated: dem?.updatedAt, source: many(dem?.sources),
+      stats: dem && [["parts issued", n(dem.parts.length)], ["issue value", lakh(demValue.reduce((s, v) => s + v, 0))], ["vehicles", n(dem.vparts.length)]],
     },
     {
       href: "/supervisor", title: "Supervisor Performance", icon: ICONS.sup, hue: HUE.sup,
@@ -371,7 +380,8 @@ async function Overview() {
   const takenS = { months: takenMonths, values: takenMonths.map((m) => takenSum[m] / takenN[m]) };
   holdBoard.trend = { label: "Vehicles held per month", s: heldS };
   boards[0].trend = { label: "Billed per month", s: billedS };
-  boards[2].trend = { label: "Jobsheets per month", s: jobsS };
+  boards.find((b) => b.href === "/supervisor")!.trend = { label: "Jobsheets per month", s: jobsS };
+  if (dem) boards.find((b) => b.href === "/demand")!.trend = { label: "Issue value per month", s: fullMonths(Object.fromEntries(dem.months.map((m, i) => [m, demValue[i]])), dem.from, dem.to) };
   // what this account may open: everything for admins, everything but Supervisor Performance for the guest (ADR-049)
   const mine = (b: Board) => admin || b.href !== "/supervisor";
   const shown = [lifeBoard, holdBoard, ...boards].filter(mine);
