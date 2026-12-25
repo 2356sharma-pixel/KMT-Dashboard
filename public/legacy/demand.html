@@ -86,7 +86,7 @@ body{--dash-gutter:0;--pd-up:var(--color-ok,#2e7d32);--pd-dn:var(--color-bad,#c6
 .pd-heat .c{display:block;font-size:10.5px;font-weight:600;margin-top:1px}
 .pd-heat tr.tot td{font-weight:700}
 .pd-legend{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--color-fg-muted);margin:6px 0 0;flex-wrap:wrap}
-.pd-legend i{display:inline-block;width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--pd-heat))}
+.pd-legend i{display:inline-block;width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--heat) 6%,var(--color-panel)),var(--heat))}
 .pd-trend{margin-top:14px}
 .pd-trend h3{font-size:13px;margin:0 0 4px}
 @media(max-width:620px){.pd-sticky{min-width:150px}.pd-filters{position:static}}
@@ -293,6 +293,9 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 /* bar colours as on the Vehicle Hold dashboard: navy for the month in focus, soft blue for the rest */
 :root{--bar:#1b2a5e;--bar-soft:rgba(36,80,200,.35)}
 [data-theme="dark"]{--bar:#9fb6e3;--bar-soft:rgba(159,182,227,.3)}
+:root{--heat:#2457d6}[data-theme="dark"]{--heat:#3d7bf2}
+.pd-heat td.hot,.pd-heat td.hot .c,.pd-mmt td.hot{color:#fff!important}
+.pd-heat td.cur{outline-color:var(--ink)}
 </style></head><body>
 <div class="pd">
   <header class="pd-head pd-hero" id="top">
@@ -443,6 +446,9 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 
 </script>
 <script type="text/plain" id="app">
+/* blue heat: very pale for few units to full blue for the most; strong cells get white text */
+function heatCell(td,t){t=Math.max(0,Math.min(1,t||0));td.style.background='color-mix(in srgb,var(--heat) '+Math.round(6+t*86)+'%,var(--color-panel))';if(t>.45)td.classList.add('hot')}
+
 (function(){
 const pad=(i)=>String(i+1).padStart(2,'0');
 // months come from the data (ADR-059): the reference had Jan–Nov 2026 written in; here the latest month is the current one
@@ -937,7 +943,7 @@ dash.draw('tbody',{
         const q=r['q'+pad(i)];const td=el('td','m');
         td.append(el('span','q',q?qf(q):'–'));
         if(i>0){const c=chg(q,r['q'+pad(i-1)]);if(c.t!=='–')td.append(el('span','c '+c.c,c.t)); }
-        {const q0=r['q'+pad(i)];if(q0>0)td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(q0/rmax*26)+'%,transparent)';if(i===CUR)td.classList.add('nov')}
+        {const q0=r['q'+pad(i)];if(q0>0)td.style.background='color-mix(in srgb,var(--heat) '+Math.round(5+q0/rmax*40)+'%,transparent)';if(i===CUR)td.classList.add('nov')}
         tr.append(td);
       }
       tr.append(el('td','num',nf(r.vtot)),el('td','num',r.l3?qf(Math.round(r.l3*10)/10):'–'));
@@ -1008,7 +1014,7 @@ function modelSection(r){
   list.forEach(x=>{
     const tr=document.createElement('tr');
     tr.append(el('td','rl',x.name),el('td','num',nf(x.veh)));
-    x.m.forEach(c=>{const val=pv?c/x.veh:c;const td=el('td','m',f(val));if(val>0)td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(val/mx*70)+'%,var(--color-panel))';tr.append(td)});
+    x.m.forEach(c=>{const val=pv?c/x.veh:c;const td=el('td','m',f(val));if(val>0)heatCell(td,val/mx);tr.append(td)});
     tr.append(el('td','num',qf(x.tot)),el('td','num',nf(x.tot/grand*100)+'%'),el('td','num',f(x.pv)||'0'));
     body.append(tr);
   });
@@ -1072,7 +1078,7 @@ dash.draw('detail',(box)=>{
       if(idx<0){const f=+qks[qi].slice(5)*3+k;tr.append(el('td','pend',qi===last&&k>=qin(qi).length?MS[f]+' — not yet':'–'));continue}
       const td=el('td',qi===last?'cur':'');
       const val=q(idx);
-      td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(val/mx*70)+'%,var(--color-panel))';
+      heatCell(td,val/mx);
       td.append(el('span','q',val?qf(val):'0'),el('span','c',MN[idx]));
       if(idx>0){const c=chg(val,q(idx-1));if(c.t!=='–'){const s=el('span','c '+c.c,c.t);td.append(s)}}
       tr.append(td);
@@ -1084,7 +1090,7 @@ dash.draw('detail',(box)=>{
   const tmx=Math.max(1,...qt);
   qt.forEach((val,qi)=>{
     const td=el('td',qi===last?'cur':'');
-    td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(val/tmx*55)+'%,var(--color-panel))';
+    heatCell(td,val/tmx);
     td.append(el('span','q',qf(val)));
     if(qi>0){const c=part(qi)?chg(val/qn[qi],qt[qi-1]/qn[qi-1]):chg(val,qt[qi-1]);td.append(el('span','c '+c.c,c.t+(part(qi)?'  (per month)':'  vs prev qtr')))}
     tr.append(td);
