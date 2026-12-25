@@ -223,13 +223,53 @@ body{--dash-gutter:0;--pd-up:var(--color-ok,#2e7d32);--pd-dn:var(--color-bad,#c6
 .pd-mmt .rl{text-align:left;position:sticky;left:0;background:var(--color-panel);min-width:230px;white-space:normal}
 .pd-mmt .num{text-align:right;font-variant-numeric:tabular-nums}
 
-:root[data-theme="dark"]{--color-bg:#0f1522;--color-panel:#172033;--color-border-line:rgba(255,255,255,.14);--color-fg:#f3f3f3;--color-fg-muted:#a4acbd;--color-ok:#5fbf74;--color-bad:#ef7a6a;--cds-surface-popover:#212b40}
-:root[data-theme="dark"] body{--pd-heat:#6d97ea}
+:root{
+  --bg:#eef2f8;--card:#ffffff;--card2:#f2f5fb;--ink:#0d1b3e;--mut:#56627f;--line:rgba(13,27,62,.08);
+  --accent:#1b2a5e;--accent-text:#2450c8;--good:#3f7a52;--bad:#b34532;
+  --hero1:#22356f;--hero2:#0a1430;--hero-ink:#ffffff;--hero-sub:rgba(255,255,255,.82);
+  --shadow:0 1px 2px rgba(13,27,62,.04),0 12px 32px rgba(13,27,62,.06);
+  --font:"Inter","Geist","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+:root[data-theme="dark"]{--bg:#070a11;--card:#172033;--card2:#212b40;--ink:#f3f3f3;--mut:#a4acbd;--line:rgba(255,255,255,.14);--accent:#9fb6e3;--accent-text:#9fb6e3;--good:#7fc493;--bad:#f29a86;--hero2:#121d40;--shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.5);color-scheme:dark}
+/* the shared dashboard theme (same tokens as PO, Ancillary...) on top of the reference's own colour names */
+:root{--color-bg:var(--card);--color-panel:var(--card2);--color-border-line:var(--line);--color-fg:var(--ink);--color-fg-muted:var(--mut);--color-ok:var(--good);--color-bad:var(--bad);--cds-surface-popover:var(--card);--font-anthropic-sans:var(--font);--font-anthropic-serif:var(--font)}
+body{background:var(--bg);font:14px/1.45 var(--font);font-variant-numeric:tabular-nums;--pd-heat:var(--accent-text);--pd-up:var(--good);--pd-dn:var(--bad)}
+.pd{max-width:1760px;padding:18px 18px 40px}
+.pd h1{font-family:var(--font);font-weight:600;font-size:26px;letter-spacing:-.4px;line-height:1.15}
+.pd-hero{background:none;border:0;padding:4px 6px 0}
+.pd-hero::after{display:none}
+.pd-hero h1{font-size:26px;letter-spacing:-.4px}
+.pd-sub{color:var(--mut);font-size:13px}
+.pd-filters,.pd-card,.pd-kpi,.pd-tablewrap,.pd-vinfo{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.pd-filters{border-radius:24px;padding:14px 16px;top:0}
+.pd-card,.pd-tablewrap,.pd-vinfo{border-radius:24px}
+.pd-card{padding:20px}
+.pd-kpi{border-radius:22px;padding:16px}
+.pd-kpis>.pd-kpi:nth-child(2){background:linear-gradient(135deg,var(--hero1),var(--hero2));border-color:transparent;color:var(--hero-ink)}
+.pd-kpis>.pd-kpi:nth-child(2) .l,.pd-kpis>.pd-kpi:nth-child(2) .n{color:var(--hero-sub)}
+.pd-kpis>.pd-kpi:nth-child(2) .pd-spark polyline{stroke:#fff}.pd-kpis>.pd-kpi:nth-child(2) .pd-spark circle{fill:#fff}
+.pd-f input,.pd-f select,.dash-select{background-color:var(--card2);border:1px solid var(--line);border-radius:999px;height:38px;padding:0 14px;color:var(--ink)}
+.pd-btn{background:var(--card2);border:1px solid var(--line);border-radius:999px;height:38px;padding:0 16px;color:var(--ink)}
+.pd-btn:hover{background:var(--card);border-color:var(--accent-text)}
+.pd-dd{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.pd-table th{background:var(--card2);color:var(--mut);font-weight:500}
+.pd-modal-card{background:var(--card);border-color:var(--line);border-radius:24px;box-shadow:var(--shadow)}
 .pd-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pd-theme{flex:none}
+</style><link rel="stylesheet" href="/legacy/kmt-brand.css"><style>:root{--page-hue:#0f9b8e}
+/* demand on the shared navy banner: lede and theme button readable on navy */
+header#top{display:flex;flex-direction:column;gap:6px}
+header#top .pd-take{color:#fff}
+header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+[data-theme="dark"] .pd-kpis>*:nth-child(5n+1){--hue:var(--hue1)}
+[data-theme="dark"] .pd-kpis>*:nth-child(5n+3){--hue:var(--hue3)}
+[data-theme="dark"] .pd-kpis>*:nth-child(5n+4){--hue:var(--hue4)}
+[data-theme="dark"] .pd-kpis>*:nth-child(5n+5){--hue:var(--hue5)}
+[data-theme="dark"] .pd-kpis>*:not(:nth-child(2)){background:linear-gradient(160deg,color-mix(in srgb,var(--hue) 26%,#172033),#172033 62%);border-color:color-mix(in srgb,var(--hue) 45%,transparent)}
+[data-theme="dark"] :is(.pd-card,.pd-filters,.pd-tablewrap,.pd-vinfo){border-color:color-mix(in srgb,var(--page-hue) 35%,rgba(255,255,255,.14))}
 </style></head><body>
 <div class="pd">
-  <header class="pd-head pd-hero" id="head">
+  <header class="pd-head pd-hero" id="top">
     <div class="pd-top"><h1>Parts demand analysis</h1><button type="button" class="pd-btn pd-theme" id="theme" aria-label="Switch between light and dark mode">Dark mode</button></div>
     <p class="pd-sub">Outward Register 4199 · Repair Store Gidhani · Jan–Nov 2026 · Current month: November · Only parts issued to vehicles are counted (stock transfers, workshop expenses and party sales are excluded)</p>
     <p class="pd-sub" id="loadState">Loading the demand data…</p>
@@ -396,13 +436,13 @@ const l3of=(r,p)=>L3.length?L3.reduce((a,i)=>a+(Number(r[p+pad(i)])||0),0)/L3.le
 (function(){
   const yr=YRS?'':' '+yr_(CUR);
   const fix=(t)=>t.replace('Jan–Nov 2026',ALLT+yr).replace(/Aug–Oct/g,L3T).replace(/Jan–Nov/g,ALLT).replace(/November/g,CF).replace(/\bNov\b/g,CS);
-  document.querySelectorAll('#head .pd-sub,#filters span,#filters option,.pd-charts h2,.pd-charts .pd-note,#list .pd-note').forEach(e=>{
+  document.querySelectorAll('#top .pd-sub,#filters span,#filters option,.pd-charts h2,.pd-charts .pd-note,#list .pd-note').forEach(e=>{
     const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))n.nodeValue=fix(n.nodeValue)});
   const mark=document.querySelector('#ptable thead tr');
   const at=[...mark.childNodes].find(n=>n.nodeType===8&&n.nodeValue==='months');
   MN.forEach((m,i)=>{const th=el('th','m',m);if(i===CUR)th.setAttribute('data-sort','nov');mark.insertBefore(th,at)});
   at.remove();
-  const sub=document.querySelector('#head .pd-sub');
+  const sub=document.querySelector('#top .pd-sub');
   if(sub&&D0.updatedAt)sub.append(' · Data updated '+new Date(D0.updatedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}));
 })();
 const BANDS=[[0,100],[100,500],[500,2000],[2000,10000],[10000,Infinity]];
