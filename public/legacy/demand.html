@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parts demand analysis</title>
+<script>/* theme before first paint: shared with the other pages */(function(){var t=null;try{t=localStorage.getItem("supDashTheme")}catch(_){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();</script>
+<style>
+:root{--color-bg:#ffffff;--color-panel:#f6f7f9;--color-border-line:#d9dde3;--color-fg:#1c2330;--color-fg-muted:#667085;--color-ok:#2e7d32;--color-bad:#c62828;--cds-text-secondary:#555d6b;--cds-surface-popover:#fff;--cds-shadow-popover:0 8px 28px rgba(0,0,0,.22);--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.dash-select{font:inherit;padding:7px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:inherit;width:100%}
+.pd input[type=text]{font:inherit}
+body{--dash-gutter:0;--pd-up:var(--color-ok,#2e7d32);--pd-dn:var(--color-bad,#c62828);--pd-heat:#3b6fd4}
+.pd{font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1500px;margin:0 auto;padding:16px 16px 40px}
+.pd h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title,26px);margin:0 0 4px}
+.pd h2{font-size:var(--cds-font-size-heading,16px);font-weight:var(--cds-font-weight-medium,600);margin:0 0 2px}
+.pd-sub{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption,12px)}
+.pd-take{margin:10px 0 0;font-size:var(--cds-font-size-body,14px);line-height:1.45;max-width:980px}
+.pd-note{margin:2px 0 8px;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption,12px);line-height:1.4}
+.pd-filters{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:14px 0;padding:12px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius,10px)}
+.pd-f{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--color-fg-muted);min-width:150px;flex:0 1 190px}
+.pd-f-search{flex:1 1 280px}
+.pd-f input,.pd-f select{font:inherit;font-size:13px;color:var(--color-fg);padding:7px 10px;border:1px solid var(--color-border-line);border-radius:8px;background-color:var(--color-bg);width:100%;box-sizing:border-box}
+.pd-btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.pd-btn:hover{border-color:var(--pd-heat)}
+.pd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;min-height:96px}
+.pd-kpi{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius,10px);padding:12px 14px}
+.pd-kpi .l{font-size:11px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em}
+.pd-kpi .v{font-family:var(--font-anthropic-serif);font-size:26px;line-height:1.2;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.pd-kpi .d{font-size:12px;font-weight:600}
+.pd-kpi .n{font-size:11px;color:var(--color-fg-muted);margin-top:2px}
+.up{color:var(--pd-up)}.dn{color:var(--pd-dn)}.eq{color:var(--color-fg-muted)}
+.pd-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:18px}
+.pd-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius,10px);padding:14px;min-width:0;position:relative}
+.pd-chart{min-height:230px;position:relative}
+.pd-chart svg{display:block;width:100%;height:auto}
+.pd-chart text{fill:var(--cds-text-secondary,#666);font-size:11px;font-family:inherit}
+.pd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover,#fff);border:1px solid var(--cds-border,#ccc);box-shadow:var(--cds-shadow-popover,0 2px 8px rgba(0,0,0,.15));border-radius:6px;padding:6px 8px;font-size:11px;line-height:1.35;z-index:3;white-space:nowrap}
+.pd-mixrow{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.pd-mixrow .sw{width:10px;height:10px;border-radius:2px;flex:none}
+.pd-mixrow .nm{flex:1}
+.pd-mixrow .ct{font-variant-numeric:tabular-nums;font-weight:600}
+.pd-mixbar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0 10px;background:var(--color-border-line)}
+.pd-mixbar div{min-width:2px}
+.pd-listsec h2{margin-top:6px}
+.pd-tablewrap{overflow:auto;max-height:78vh;border:1px solid var(--color-border-line);border-radius:var(--cds-radius,10px);background:var(--color-bg)}
+.pd-table{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%;font-variant-numeric:tabular-nums}
+.pd-table th{position:sticky;top:0;z-index:2;background:var(--color-panel);text-align:left;padding:8px 8px;border-bottom:1px solid var(--color-border-line);white-space:normal;vertical-align:bottom;font-weight:600;font-size:11px}
+.pd-table th[data-sort]{cursor:pointer}
+.pd-table th[data-sort]:hover{color:var(--pd-heat)}
+.pd-table th.sorted-asc::after{content:" ↑"}.pd-table th.sorted-desc::after{content:" ↓"}
+.pd-table td{padding:5px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:middle}
+.pd-table .num{text-align:right}
+.pd-table .m{text-align:center;min-width:58px}
+.pd-table td.m .q{display:block;font-weight:600}
+.pd-table td.m .c{display:block;font-size:10px;line-height:1.2}
+.pd-sticky{position:sticky;left:0;z-index:3;background:var(--color-panel);min-width:230px;max-width:260px}
+.pd-table td.pd-sticky{background:var(--color-bg);z-index:1;white-space:normal}
+.pd-table tbody tr:hover td{background:color-mix(in srgb,var(--pd-heat) 6%,var(--color-bg))}
+.pd-link{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--pd-heat);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:transparent}
+.pd-link:hover,.pd-link:focus-visible{text-decoration-color:currentColor}
+.pd-ratio{font-weight:700}
+.pd-pager{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--color-fg-muted);flex-wrap:wrap}
+.pd-pager button{font:inherit;font-size:12px;padding:5px 10px;border-radius:6px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.pd-pager button:disabled{opacity:.4;cursor:default}
+.pd-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.pd-modal[hidden]{display:none}
+.pd-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45)}
+.pd-modal-card{position:relative;background:var(--color-bg);color:var(--color-fg);border:1px solid var(--color-border-line);border-radius:14px;width:min(860px,100%);padding:20px 20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.pd-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:18px;color:var(--color-fg-muted);cursor:pointer}
+.pd-dt{margin:0 28px 2px 0;font-family:var(--font-anthropic-serif);font-weight:400;font-size:22px;line-height:1.25}
+.pd-meta{color:var(--color-fg-muted);font-size:12px;margin-bottom:12px}
+.pd-dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.pd-dk div{border:1px solid var(--color-border-line);background:var(--color-panel);border-radius:8px;padding:8px 10px}
+.pd-dk .l{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--color-fg-muted)}
+.pd-dk .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.pd-dk .s{font-size:11px;font-weight:600}
+.pd-cq{border:1px solid var(--color-border-line);border-left:4px solid var(--pd-heat);background:var(--color-panel);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;line-height:1.5}
+.pd-cq b{font-weight:700}
+.pd-heat{border-collapse:separate;border-spacing:3px;width:100%;font-size:12px;font-variant-numeric:tabular-nums;margin-top:6px}
+.pd-heat th{font-size:11px;font-weight:600;padding:6px;text-align:center;color:var(--color-fg-muted)}
+.pd-heat th.rl,.pd-heat td.rl{text-align:left;color:var(--color-fg-muted);font-size:11px;font-weight:600;width:24%}
+.pd-heat th.cur{color:var(--pd-heat);border-bottom:2px solid var(--pd-heat)}
+.pd-heat td{text-align:center;padding:9px 4px;border-radius:6px;background:var(--color-panel)}
+.pd-heat td.rl{background:none;padding-left:0}
+.pd-heat td.cur{outline:2px solid var(--pd-heat);outline-offset:-2px}
+.pd-heat td.pend{color:var(--color-fg-muted);font-size:11px}
+.pd-heat .q{display:block;font-weight:700;font-size:14px}
+.pd-heat .c{display:block;font-size:10.5px;font-weight:600;margin-top:1px}
+.pd-heat tr.tot td{font-weight:700}
+.pd-legend{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--color-fg-muted);margin:6px 0 0;flex-wrap:wrap}
+.pd-legend i{display:inline-block;width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--pd-heat))}
+.pd-trend{margin-top:14px}
+.pd-trend h3{font-size:13px;margin:0 0 4px}
+@media(max-width:620px){.pd-sticky{min-width:150px}.pd-filters{position:static}}
+@media print{.pd-filters{position:static}.pd-tablewrap{max-height:none;overflow:visible}.pd-modal{display:none}}
+
+.pd-combo{position:relative}
+.pd-dd{display:none;position:absolute;top:100%;left:0;right:0;margin-top:3px;max-height:280px;overflow:auto;background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:20;text-transform:none;color:var(--color-fg)}
+.pd-dd.open{display:block}
+.pd-opt{padding:7px 10px;font-size:12px;cursor:pointer;line-height:1.3}
+.pd-opt:hover{background:color-mix(in srgb,var(--pd-heat) 12%,var(--color-bg))}
+.pd-opt-all{color:var(--color-fg-muted);border-bottom:1px solid var(--color-border-line)}
+.pd-opt-note{padding:7px 10px;font-size:11px;color:var(--color-fg-muted)}
+
+.pd-trend svg{display:block;width:100%;height:auto;overflow:visible}
+.pd-trend text{fill:var(--cds-text-secondary,#666);font-size:11px;font-family:inherit}
+
+#chart-jg{max-height:340px;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+
+/* ---- v2 polish ---- */
+.pd-hero{padding:20px 22px 18px;border-radius:16px;border:1px solid var(--color-border-line);background:linear-gradient(135deg,color-mix(in srgb,var(--pd-heat) 16%,var(--color-panel)),var(--color-panel) 62%);position:relative;overflow:hidden}
+.pd-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pd-heat) 22%,transparent),transparent 70%);pointer-events:none}
+.pd-hero h1{font-size:30px;letter-spacing:-.01em}
+.pd-take{position:relative;z-index:1;font-size:14.5px}
+.pd-filters{border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.pd-chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px;min-height:0}
+.pd-chips.empty{display:none}
+.pd-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:color-mix(in srgb,var(--pd-heat) 12%,var(--color-bg));border:1px solid color-mix(in srgb,var(--pd-heat) 35%,var(--color-border-line));font-size:12px;max-width:100%}
+.pd-chip button{border:0;background:rgba(0,0,0,.08);color:inherit;width:18px;height:18px;border-radius:50%;font-size:10px;cursor:pointer;line-height:18px;padding:0}
+.pd-chip button:hover{background:var(--pd-dn);color:#fff}
+.pd-kpi{position:relative;overflow:hidden;border-radius:14px;transition:transform .15s,box-shadow .15s}
+.pd-kpi:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.pd-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pd-heat)}
+.pd-kpis .pd-kpi:nth-child(4)::before{background:var(--pd-up)}
+.pd-kpis .pd-kpi:nth-child(5)::before{background:var(--pd-dn)}
+.pd-spark{display:block;width:100%;max-width:140px;height:28px;margin-top:6px}
+.pd-card{border-radius:14px}
+.pd-card h2{display:flex;gap:6px;align-items:center}
+.pd-movers{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
+.pd-mv{display:grid;grid-template-columns:1fr auto;grid-template-areas:"top val" "sub val" "bar bar";gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--color-border-line)}
+.pd-mv:last-child{border-bottom:0}
+.pd-mv-top{grid-area:top;display:flex;gap:8px;align-items:baseline;min-width:0}
+.pd-mv-top .pd-link{font-size:12.5px;overflow-wrap:anywhere}
+.pd-rank{font-size:11px;color:var(--color-fg-muted);font-weight:700;min-width:14px}
+.pd-mv-sub{grid-area:sub;font-size:11px;color:var(--color-fg-muted);padding-left:22px}
+.pd-mv-val{grid-area:val;font-weight:700;font-size:14px;align-self:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pd-mv-bar{grid-area:bar;height:4px;border-radius:2px;background:var(--color-border-line);margin-top:4px;overflow:hidden}
+.pd-mv-bar i{display:block;height:100%;border-radius:2px}
+.pd-mv-bar i.up{background:var(--pd-up)}.pd-mv-bar i.dn{background:var(--pd-dn)}
+.pd-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.pd-badge.up{background:color-mix(in srgb,var(--pd-up) 14%,var(--color-bg));color:var(--pd-up);border-color:color-mix(in srgb,var(--pd-up) 30%,transparent)}
+.pd-badge.dn{background:color-mix(in srgb,var(--pd-dn) 12%,var(--color-bg));color:var(--pd-dn);border-color:color-mix(in srgb,var(--pd-dn) 30%,transparent)}
+.pd-badge.eq{background:var(--color-panel);color:var(--color-fg-muted);border-color:var(--color-border-line)}
+.pd-badge.b-surge{background:var(--pd-up);color:#fff}
+.pd-badge.b-sharp,.pd-badge.b-none{background:var(--pd-dn);color:#fff}
+.pd-code{color:var(--color-fg-muted);font-size:11px;font-family:ui-monospace,Menlo,monospace}
+.pd-table tbody tr:nth-child(even) td.pd-sticky,.pd-table tbody tr:nth-child(even) td:not(.m){background:color-mix(in srgb,var(--color-panel) 55%,var(--color-bg))}
+.pd-table td.m.nov{border-left:2px solid var(--pd-heat);border-right:2px solid var(--pd-heat)}
+.pd-table th.m:nth-child(16){color:var(--pd-heat)}
+.pd-table .c.up{color:var(--pd-up)}.pd-table .c.dn{color:var(--pd-dn)}
+.pd-tablewrap{border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.pd-modal-card{border-radius:18px}
+.pd-heat td{transition:transform .12s}.pd-heat td:hover{transform:scale(1.04)}
+
+/* popup anchored in the page (no fixed positioning) */
+.pd{position:relative}
+.pd-modal{position:absolute;inset:0;display:block;padding:0;overflow:visible;z-index:50}
+.pd-modal[hidden]{display:none}
+.pd-modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.pd-modal-card{position:absolute;left:0;right:0;margin:0 auto;top:8px;width:min(860px,calc(100% - 24px))}
+
+.pd-modal-card{max-height:520px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pd-x{position:sticky;top:0;float:right;margin:-6px -6px 0 0;z-index:2;background:var(--color-bg);border-radius:50%;width:28px;height:28px}
+@media(max-width:620px){.pd-modal-card{max-height:440px}}
+
+/* true on-screen modal: fixed, page behind locked, card scrolls itself */
+.pd-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden;z-index:1000}
+.pd-modal[hidden]{display:none}
+.pd-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5)}
+.pd-modal-card{position:relative;left:auto;right:auto;top:auto;margin:0;width:min(860px,100%);max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+
+/* full-page detail view: everything else is hidden while a part is open */
+.pd-modal{position:static;display:block;padding:0;overflow:visible;z-index:auto}
+.pd-modal[hidden]{display:none}
+.pd-modal-bg{display:none}
+.pd-modal-card{position:static;width:100%;max-width:1100px;margin:0 auto;max-height:none;overflow:visible}
+.pd-x{position:static;float:none;display:inline-block;width:auto;height:auto;padding:6px 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);font-size:13px;color:var(--color-fg);margin:0 0 10px;cursor:pointer}
+.pd-x:hover{border-color:var(--pd-heat)}
+.pd-dt{margin-right:0}
+.pd-dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+.pd-dgrid .pd-cq{margin:8px 0}
+.pd-heat td{padding:6px 4px}
+.pd-heat .q{font-size:13px}
+
+/* popup look restored (single column card), still shown on its own */
+.pd-modal-card{position:relative;max-width:860px;margin:8px auto;padding:20px 20px 22px;background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.pd-x{position:absolute;top:10px;right:12px;float:none;display:block;width:auto;height:auto;padding:0;margin:0;border:0;background:none;font-size:18px;color:var(--color-fg-muted);cursor:pointer}
+.pd-x:hover{color:var(--color-fg);border:0}
+.pd-dt{margin:0 28px 2px 0}
+.pd-dgrid{display:block}
+.pd-dgrid .pd-cq{margin:12px 0}
+.pd-heat td{padding:9px 4px}
+.pd-heat .q{font-size:14px}
+
+/* popup sized and placed like the reference: centred card ~840px wide, ~500px tall, scrolls inside, dimmed surround */
+.pd-modal-card{max-width:840px;width:100%;max-height:500px;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;padding:18px 22px 20px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pd-dt{font-family:var(--font-anthropic-sans);font-size:16px;font-weight:700;letter-spacing:0}
+.pd-meta{margin-bottom:10px}
+.pd-x{top:12px;right:16px;font-size:17px}
+
+/* blurred dashboard stays visible behind the popup; page height is limited so nothing scrolls */
+.pd.pd-mode-detail{height:710px;overflow:hidden;position:relative;border-radius:12px}
+.pd.pd-mode-detail>*:not(.pd-modal){filter:blur(4px);pointer-events:none;user-select:none}
+.pd.pd-mode-detail>#list{display:none}
+.pd.pd-mode-detail>.pd-modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px 12px;background:rgba(10,12,20,.38);z-index:60}
+.pd.pd-mode-detail>.pd-modal[hidden]{display:none}
+.pd.pd-mode-detail .pd-modal-card{margin:0;max-height:100%}
+
+.pd-vinfo{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0 14px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,rgba(79,70,229,.10),rgba(79,70,229,.03));border:1px solid rgba(79,70,229,.25)}
+.pd-vinfo[hidden]{display:none}
+.pd-vi-t{font-size:18px;font-weight:800;letter-spacing:.5px;margin-right:6px}
+.pd-vi-i{display:flex;flex-direction:column;font-size:11px;opacity:.9}
+.pd-vi-i b{font-size:14px;font-weight:700}
+
+.pd-mm{margin-top:18px;padding-top:12px;border-top:1px solid var(--color-border-line)}
+.pd-mm-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pd-mm-h h3{margin:0}
+.pd-mm-tg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:8px;overflow:hidden}
+.pd-mm-b{font:inherit;font-size:12px;padding:5px 12px;border:0;background:transparent;color:inherit;cursor:pointer}
+.pd-mm-b.on{background:var(--pd-heat);color:#fff}
+.pd-mm-w{overflow-x:auto;max-height:320px;overflow-y:auto;margin-top:8px}
+.pd-mmt{border-collapse:collapse;font-size:11.5px;width:100%;min-width:760px}
+.pd-mmt th,.pd-mmt td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.pd-mmt th{position:sticky;top:0;background:var(--color-panel);font-weight:600}
+.pd-mmt .rl{text-align:left;position:sticky;left:0;background:var(--color-panel);min-width:230px;white-space:normal}
+.pd-mmt .num{text-align:right;font-variant-numeric:tabular-nums}
+
+:root[data-theme="dark"]{--color-bg:#0f1522;--color-panel:#172033;--color-border-line:rgba(255,255,255,.14);--color-fg:#f3f3f3;--color-fg-muted:#a4acbd;--color-ok:#5fbf74;--color-bad:#ef7a6a;--cds-surface-popover:#212b40}
+:root[data-theme="dark"] body{--pd-heat:#6d97ea}
+.pd-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pd-theme{flex:none}
+</style></head><body>
+<div class="pd">
+  <header class="pd-head pd-hero" id="head">
+    <div class="pd-top"><h1>Parts demand analysis</h1><button type="button" class="pd-btn pd-theme" id="theme" aria-label="Switch between light and dark mode">Dark mode</button></div>
+    <p class="pd-sub">Outward Register 4199 · Repair Store Gidhani · Jan–Nov 2026 · Current month: November · Only parts issued to vehicles are counted (stock transfers, workshop expenses and party sales are excluded)</p>
+    <p class="pd-sub" id="loadState">Loading the demand data…</p>
+    <p class="pd-take" id="takeaway" data-draw="headline" data-source="view">—</p>
+  </header>
+
+  <section class="pd-filters" id="filters" aria-label="Filters">
+    <div class="pd-f pd-f-search pd-combo pd-f-veh"><span>Vehicle no. (type or select)</span>
+      <input id="f-veh" type="text" placeholder="All vehicles" autocomplete="off" aria-label="Vehicle number">
+      <div class="pd-dd" id="dd-veh" data-draw="vehopts" data-source="vparts"></div></div>
+    <div class="pd-f pd-f-search pd-combo"><span>Part name (type or select)</span>
+      <input id="f-name" type="text" placeholder="All part names" autocomplete="off" aria-label="Part name">
+      <div class="pd-dd" id="dd-name" data-draw="nameopts" data-source="parts"></div></div>
+    <div class="pd-f pd-f-search pd-combo"><span>Part no. (type or select)</span>
+      <input id="f-code" type="text" placeholder="All part numbers" autocomplete="off" aria-label="Part number">
+      <div class="pd-dd" id="dd-code" data-draw="codeopts" data-source="parts"></div></div>
+    <label class="pd-f"><span>Price band (average ₹ per unit)</span>
+      <select id="f-band" class="dash-select" aria-label="Price band">
+        <option value="">All price bands</option>
+        <option value="0">Under ₹100</option>
+        <option value="1">₹100 – ₹500</option>
+        <option value="2">₹500 – ₹2,000</option>
+        <option value="3">₹2,000 – ₹10,000</option>
+        <option value="4">Above ₹10,000</option>
+      </select></label>
+    <label class="pd-f"><span>Demand status (Nov vs Aug–Oct average)</span>
+      <select id="f-status" class="dash-select" aria-label="Demand status">
+        <option value="">All statuses</option>
+        <option value="surge">Surged (≥150% of avg)</option>
+        <option value="up">Up (110–150%)</option>
+        <option value="steady">Steady (90–110%)</option>
+        <option value="down">Down (50–90%)</option>
+        <option value="sharp">Sharp fall (&lt;50%)</option>
+        <option value="none">Not issued in Nov</option>
+        <option value="fresh">New in Nov</option>
+      </select></label>
+    <label class="pd-f"><span>Job group</span>
+      <select id="f-jg" class="dash-select" aria-label="Job group" data-draw="jgopts" data-source="parts"></select></label>
+    <button id="f-reset" class="pd-btn" type="button">Reset filters</button>
+  </section>
+
+  <div class="pd-chips" id="chips" data-draw="chips"></div>
+  <section class="pd-vinfo" id="vinfo" data-draw="vehinfo" data-source="stats" hidden></section>
+
+  <section class="pd-kpis" id="kpis" data-draw="kpis" data-source="view" data-embeddable>—</section>
+
+  <section class="pd-movers" aria-label="Top movers">
+    <div class="pd-card" id="card-risers" data-embeddable>
+      <div data-draw="risers" id="risers">—</div>
+    </div>
+    <div class="pd-card" id="card-fallers" data-embeddable>
+      <div data-draw="fallers" id="fallers">—</div>
+    </div>
+  </section>
+
+  <section class="pd-charts" aria-label="Charts">
+    <div class="pd-card" id="card-monthly" data-embeddable>
+      <h2>Issue value by month</h2>
+      <p class="pd-note">Value (₹) issued each month for the parts in view. The dashed line shows the Aug–Oct monthly average.</p>
+      <div class="pd-chart" id="chart-monthly" data-draw="chartMonthly" data-source="view">—</div>
+    </div>
+    <div class="pd-card" id="card-jg" data-embeddable>
+      <h2>November vs last three months, by job group</h2>
+      <p class="pd-note">Issue value: November (dark bar) compared with the Aug–Oct monthly average (light bar) for all job groups in view, largest first. Scroll to see more.</p>
+      <div class="pd-chart" id="chart-jg" data-draw="chartJg" data-source="view">—</div>
+    </div>
+    <div class="pd-card" id="card-mix" data-embeddable>
+      <div class="pd-chart" id="chart-mix" data-draw="chartMix" data-source="view">—</div>
+    </div>
+  </section>
+
+  <section class="pd-listsec" id="list">
+    <h2>Parts and month-wise consumption</h2>
+    <p class="pd-note"><b>▲</b> increase / <b>▼</b> decrease, with the % change against the previous month. The last two columns show the Aug–Oct monthly average and the November quantity as a % of that average. Click a part name for its quarter-wise heat map. Click a column heading to sort.</p>
+    <div class="pd-tablewrap">
+      <table class="pd-table" id="ptable" data-source="stats" data-row-key="part">
+        <thead><tr>
+          <th class="pd-sticky" data-sort="part" data-field="part">Part name</th>
+          <th>Part no.</th>
+          <th data-sort="jg" data-field="jg">Job group</th>
+          <th data-sort="status">Status</th>
+          <th data-sort="price" class="num">Avg price ₹</th>
+          <!--months-->
+          <th data-sort="vtot" class="num">Value ₹ Jan–Nov</th>
+          <th data-sort="l3" class="num">Aug–Oct avg / month</th>
+          <th data-sort="ratio" class="num">Nov as % of Aug–Oct avg</th>
+        </tr></thead>
+        <tbody data-draw="tbody"></tbody>
+      </table>
+    </div>
+    <div class="pd-pager" id="pager" data-draw="pager">—</div>
+  </section>
+
+  <div class="pd-modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Part detail">
+    <div class="pd-modal-bg" id="modal-bg"></div>
+    <div class="pd-modal-card">
+      <button class="pd-x" id="modal-x" type="button" aria-label="Close">✕</button>
+      <div id="detail" data-draw="detail" data-source="stats">—</div>
+    </div>
+  </div>
+</div>
+<script src="d3.v7.min.js"></script>
+<script>
+/* theme toggle; follows a theme picked on another page or tab */
+(function(){
+  var K="supDashTheme",r=document.documentElement,b=document.getElementById("theme");
+  function show(){b.textContent=r.dataset.theme==="dark"?"Light mode":"Dark mode"}
+  b.addEventListener("click",function(){r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(K,r.dataset.theme)}catch(_){}show();if(window.dash)dash.setParams({})});
+  addEventListener("storage",function(e){if(e.key===K&&(e.newValue==="dark"||e.newValue==="light")){r.dataset.theme=e.newValue;show()}});
+  show();
+})();
+</script>
+<script type="text/plain" id="runtime">
+/* the reference dashboard's small runtime (filters, calculations, drawing order) */
+(function(){
+  const D=window.__DEMAND; // loaded from /api/demand
+  const sets={parts:D.parts,vparts:D.vparts,pmodels:D.pmodels,models:D.models};
+  const calcs={},draws={},cache={},listeners=[];
+  let params={name:null,code:null,band:null,jg:null,status:null,veh:null};
+  const ok=(d)=>({status:'ok',data:d});
+  function data(n){
+    if(sets[n])return ok(sets[n]);
+    if(cache[n])return ok(cache[n].v);
+    const c=calcs[n];if(!c)return {status:'error',data:null};
+    const v=c.fn(...c.inputs.map(i=>data(i).data));cache[n]={v:v};return ok(v);
+  }
+  function run(n){const d=draws[n];if(!d)return;document.querySelectorAll('[data-draw="'+n+'"]').forEach(el=>{
+    if(d.mount&&!el.__m){el.__m=1;d.mount(el)}
+    if(d.update)d.update(el);else if(d.fn)d.fn(el)})}
+  const order=['jgopts','nameopts','codeopts','vehopts','headline','vehinfo','kpis','chips','risers','fallers','chartMonthly','chartJg','chartMix','tbody','pager','detail'];
+  function all(){Object.keys(draws).sort((a,b)=>{const x=order.indexOf(a),y=order.indexOf(b);return (x<0?99:x)-(y<0?99:y)}).forEach(run);listeners.slice().forEach(f=>f())}
+  let pend=0;
+  function changed(){for(const k in cache)delete cache[k];clearTimeout(pend);pend=setTimeout(all,0)}
+  window.dash={
+    data:data,
+    calc:(id,o)=>{calcs[id]=o},
+    draw:(n,o)=>{if(o===undefined){run(n);return}draws[n]=typeof o==='function'?{fn:o}:o},
+    params:()=>Object.assign({},params),
+    setParams:(o)=>{Object.assign(params,o);changed()},
+    resetParams:()=>{params={name:null,code:null,band:null,jg:null,status:null,veh:null};changed()},
+    onData:(f)=>{listeners.push(f)}
+  };
+  setTimeout(all,0); // runs after the data has loaded, so the page's load event is already over
+})();
+
+</script>
+<script type="text/plain" id="app">
+(function(){
+const pad=(i)=>String(i+1).padStart(2,'0');
+// months come from the data (ADR-059): the reference had Jan–Nov 2026 written in; here the latest month is the current one
+const D0=window.__DEMAND,N=D0.months.length,CUR=N-1;
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const mo_=(i)=>+D0.months[i].slice(5)-1,yr_=(i)=>D0.months[i].slice(0,4);
+const YRS=yr_(0)!==yr_(CUR);
+const MN=D0.months.map((m,i)=>MS[mo_(i)]+(YRS?' '+m.slice(2,4):''));
+const LBL=D0.months.map((m,i)=>MS[mo_(i)]+' '+yr_(i));
+const L3=[CUR-3,CUR-2,CUR-1].filter(i=>i>=0);
+const CS=MN[CUR],CF=MF[mo_(CUR)],PV=CUR>0?MN[CUR-1]:'';
+const L3T=L3.length?MN[L3[0]]+(L3.length>1?'–'+MN[L3[L3.length-1]]:''):'earlier months';
+const ALLT=MN[0]+'–'+MN[CUR],ALLF=MF[mo_(0)]+(YRS?' '+yr_(0):'')+' to '+MF[mo_(CUR)]+(YRS?' '+yr_(CUR):'');
+const l3of=(r,p)=>L3.length?L3.reduce((a,i)=>a+(Number(r[p+pad(i)])||0),0)/L3.length:0;
+// the page's fixed text names the months of the reference: put this data's months in
+(function(){
+  const yr=YRS?'':' '+yr_(CUR);
+  const fix=(t)=>t.replace('Jan–Nov 2026',ALLT+yr).replace(/Aug–Oct/g,L3T).replace(/Jan–Nov/g,ALLT).replace(/November/g,CF).replace(/\bNov\b/g,CS);
+  document.querySelectorAll('#head .pd-sub,#filters span,#filters option,.pd-charts h2,.pd-charts .pd-note,#list .pd-note').forEach(e=>{
+    const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))n.nodeValue=fix(n.nodeValue)});
+  const mark=document.querySelector('#ptable thead tr');
+  const at=[...mark.childNodes].find(n=>n.nodeType===8&&n.nodeValue==='months');
+  MN.forEach((m,i)=>{const th=el('th','m',m);if(i===CUR)th.setAttribute('data-sort','nov');mark.insertBefore(th,at)});
+  at.remove();
+  const sub=document.querySelector('#head .pd-sub');
+  if(sub&&D0.updatedAt)sub.append(' · Data updated '+new Date(D0.updatedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}));
+})();
+const BANDS=[[0,100],[100,500],[500,2000],[2000,10000],[10000,Infinity]];
+const nf=(x,d=0)=>Number(x).toLocaleString('en-IN',{maximumFractionDigits:d});
+const qf=(x)=>nf(x,Math.abs(x)<10&&x%1?2:(x%1?1:0));
+const pl=(n,w,ws)=>nf(n)+' '+(Number(n)===1?w:(ws||w+'s'));
+const rs=(x)=>'₹'+nf(x);
+function rsShort(x){const a=Math.abs(x);if(a>=1e7)return '₹'+(x/1e7).toFixed(2)+' Cr';if(a>=1e5)return '₹'+(x/1e5).toFixed(2)+' L';if(a>=1e3)return '₹'+(x/1e3).toFixed(1)+' K';return '₹'+nf(x)}
+function chg(cur,prev){
+  if(!prev&&!cur)return{t:'–',c:'eq'};
+  if(!prev)return{t:'▲ new',c:'up'};
+  const p=(cur-prev)/prev*100;
+  if(Math.abs(p)<0.5)return{t:'= 0%',c:'eq'};
+  return p>0?{t:'▲ +'+nf(p)+'%',c:'up'}:{t:'▼ '+nf(p)+'%',c:'dn'};
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const state={mm:'qty',sort:'vtot',dir:-1,page:0,sel:null,pkey:''};
+const PS=50;
+const STAT={surge:['Surged','up'],up:['Up','up'],steady:['Steady','eq'],down:['Down','dn'],sharp:['Sharp fall','dn'],none:['Not issued','dn'],fresh:['New','up'],idle:['Inactive','eq']};
+const BAND_L=['Under ₹100','₹100 – ₹500','₹500 – ₹2,000','₹2,000 – ₹10,000','Above ₹10,000'];
+const view={y:0};
+function openKey(key,ev){
+  const g=dash.data('stats');if(g.status!=='ok')return;
+  const r=g.data.find(x=>x.key===key);if(!r)return;
+  state.sel=r;
+  const m=document.getElementById('modal'),pd=document.querySelector('.pd');
+  try{view.y=(document.scrollingElement||document.documentElement).scrollTop}catch(e){view.y=0}
+  m.hidden=false;
+  if(pd)pd.classList.add('pd-mode-detail');
+  dash.draw('detail');
+  const top=()=>{try{window.scrollTo(0,0);if(pd)pd.scrollIntoView({block:'start'})}catch(e){}};
+  top();
+  setTimeout(()=>{dash.draw('detail');top()},60);
+}
+const norm=(s)=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+const hasAll=(hay,q)=>{const h=norm(hay);return norm(q).split(' ').filter(Boolean).every(t=>h.includes(t))};
+
+dash.calc('stats',{
+  title:'Parts in view with monthly changes',
+  description:'Each part with month quantities, the previous three months average, and the current month as % of that average, after the filters.',
+  inputs:['parts','vparts'],
+  fn:(parts,vparts)=>{
+    const norm=(s)=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+    const hasAll=(hay,q)=>{const h=norm(hay);return norm(q).split(' ').filter(Boolean).every(t=>h.includes(t))};
+    const p=dash.params()||{};
+    const qn=norm(p.name),qc=norm(p.code);
+    const band=(p.band===undefined||p.band===null||p.band==='')?-1:Number(p.band);
+    const jg=p.jg||'';
+    const st=p.status||'';
+    const out=[];
+    let src=parts;
+    if(p.veh){
+      const nk=(s)=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+      const want=nk(p.veh);
+      const vr=(vparts||[]).find(x=>nk(x.reg)===want||x.k===want);
+      src=[];
+      if(vr){
+        let its=vr.it;if(typeof its==='string'){try{its=JSON.parse(its)}catch(e){its=[]}}
+        for(const it of its){
+          const b0=parts[it[0]];if(!b0)continue;
+          const o={part:b0.part,code:b0.code,jg:b0.jg,price:b0.price};
+          for(let i=1;i<=N;i++){o['q'+pad(i-1)]=0;o['v'+pad(i-1)]=0}
+          for(let j=1;j<it.length;j+=3){const k=pad(it[j]-1);o['q'+k]+=it[j+1];o['v'+k]+=it[j+2]}
+          src.push(o);
+        }
+      }
+    }
+    for(const r of src){
+      const price=Number(r.price)||0;
+      const b=BANDS.findIndex(x=>price>=x[0]&&price<x[1]);
+      if(band>=0&&b!==band)continue;
+      if(jg&&r.jg!==jg)continue;
+      if(st){
+        const q11=(Number(r['q'+pad(CUR)])||0),l3=l3of(r,'q');
+        let s=null;
+        if(l3>0){const x=q11/l3*100;s=q11===0?'none':x>=150?'surge':x>=110?'up':x>=90?'steady':x>=50?'down':'sharp'}else if(q11>0)s='fresh';
+        if(s!==st)continue;
+      }
+      if(qn&&!hasAll(r.part,qn))continue;
+      if(qc&&!hasAll(r.code,qc))continue;
+      const o={key:r.part+'|'+r.code,part:r.part,code:r.code,jg:r.jg,price:price,band:b};
+      let vt=0,qt=0;
+      for(let i=1;i<=N;i++){const k=pad(i-1);o['q'+k]=Number(r['q'+k])||0;o['v'+k]=Number(r['v'+k])||0;vt+=o['v'+k];qt+=o['q'+k]}
+      o.vtot=vt;o.qtot=qt;
+      o.l3=l3of(o,'q');
+      o.l3v=l3of(o,'v');
+      o.nov=o['q'+pad(CUR)];o.vcur=o['v'+pad(CUR)];
+      o.ratio=o.l3>0?o.nov/o.l3*100:(o.nov>0?Infinity:null);
+      o.delta=(o.nov-o.l3)*o.price;
+      {const x=o.l3>0?o.nov/o.l3*100:0;o.status=o.l3>0?(o.nov===0?'none':x>=150?'surge':x>=110?'up':x>=90?'steady':x>=50?'down':'sharp'):(o.nov>0?'fresh':'idle')}
+      out.push(o);
+    }
+    return out;
+  }
+});
+
+dash.calc('view',{
+  title:'Summary of parts in view',
+  description:'Totals, monthly value, job-group comparison and current-month movement for the filtered parts.',
+  inputs:['stats'],
+  fn:(stats)=>{
+    const mv=Array(N).fill(0);
+    const jg={};
+    const mix={surge:0,up:0,steady:0,down:0,sharp:0,none:0,fresh:0};
+    let up=0,dn=0;
+    for(const r of stats){
+      for(let i=0;i<N;i++)mv[i]+=r['v'+pad(i)];
+      const g=jg[r.jg]||(jg[r.jg]={jg:r.jg,nov:0,l3:0,n:0});
+      g.nov+=r.vcur;g.l3+=r.l3v;g.n++;
+      if(r.l3>0){
+        const x=r.nov/r.l3*100;
+        if(r.nov===0)mix.none++;
+        else if(x>=150)mix.surge++;
+        else if(x>=110)mix.up++;
+        else if(x>=90)mix.steady++;
+        else if(x>=50)mix.down++;
+        else mix.sharp++;
+        if(x>=110)up++;else if(x<90)dn++;
+      }else if(r.nov>0){mix.fresh++;up++}
+    }
+    const l3avg=L3.length?L3.reduce((a,i)=>a+mv[i],0)/L3.length:0;
+    return {n:stats.length,total:mv.reduce((a,b)=>a+b,0),mv:mv,nov:mv[CUR],l3avg:l3avg,
+      novPct:l3avg>0?(mv[CUR]-l3avg)/l3avg*100:null,
+      jg:Object.values(jg).sort((a,b)=>(b.nov+b.l3)-(a.nov+a.l3)),mix:mix,up:up,dn:dn};
+  }
+});
+
+function V(){const d=dash.data('view');return d.status==='ok'?d.data:null}
+
+dash.onData(()=>{
+  const k=JSON.stringify(dash.params()||{});
+  if(k!==state.pkey){state.pkey=k;state.page=0}
+});
+
+/* ---------- filters ---------- */
+dash.draw('jgopts',(sel)=>{
+  const g=dash.data('parts');
+  const set=new Set(g.status==='ok'?g.data.map(r=>r.jg):[]);
+  const cur=(dash.params()||{}).jg||'';
+  sel.replaceChildren(new Option('All job groups',''),...[...set].sort().map(j=>new Option(j,j)));
+  sel.value=cur;
+  sel.onchange=()=>dash.setParams({jg:sel.value||null});
+});
+const fn=document.getElementById('f-name'),fc=document.getElementById('f-code'),fb=document.getElementById('f-band');
+let tm=null;
+if(fn)fn.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>dash.setParams({name:fn.value.trim()||null}),250)});
+let tm2=null;
+if(fc)fc.addEventListener('input',()=>{clearTimeout(tm2);tm2=setTimeout(()=>dash.setParams({code:fc.value.trim()||null}),250)});
+if(fb)fb.addEventListener('change',()=>dash.setParams({band:fb.value===''?null:fb.value}));
+const fs=document.getElementById('f-status');
+if(fs)fs.addEventListener('change',()=>dash.setParams({status:fs.value||null}));
+function syncControls(){
+  const p=dash.params()||{};
+  const set=(e,v)=>{if(e&&document.activeElement!==e)e.value=(v===null||v===undefined)?'':String(v)};
+  set(fn,p.name);set(fc,p.code);set(document.getElementById('f-veh'),p.veh);set(fb,p.band);set(fs,p.status);
+}
+dash.onData(syncControls);
+const fr=document.getElementById('f-reset');
+if(fr)fr.addEventListener('click',()=>{if(fn)fn.value='';if(fc)fc.value='';{const fv0=document.getElementById('f-veh');if(fv0)fv0.value=''}if(fb)fb.value='';if(fs)fs.value='';dash.resetParams();const j=document.getElementById('f-jg');if(j)j.value=''});
+
+function combo(name,inputId,key,param,srcName,labelFn){
+  const inp=document.getElementById(inputId);
+  dash.draw(name,{
+    mount(dd){
+      const open=()=>{dd.classList.add('open');dash.draw(name)};
+      const close=()=>dd.classList.remove('open');
+      if(inp){
+        inp.addEventListener('focus',open);
+        inp.addEventListener('click',open);
+        inp.addEventListener('input',open);
+        inp.addEventListener('blur',()=>setTimeout(close,150));
+        inp.addEventListener('keydown',(ev)=>{if(ev.key==='Escape')close();if(ev.key==='Enter'){const o={};o[param]=inp.value.trim()||null;dash.setParams(o);close()}});
+      }
+      dd.addEventListener('mousedown',(ev)=>{
+        const b=ev.target.closest('[data-val]');if(!b)return;
+        ev.preventDefault();
+        const v=b.getAttribute('data-val');
+        if(inp)inp.value=v;
+        const o={};o[param]=v||null;dash.setParams(o);
+        close();
+      });
+      return null;
+    },
+    update(dd){
+      const g=dash.data(srcName||'parts');
+      if(g.status!=='ok'){dd.replaceChildren();return}
+      const t=inp?inp.value:'';
+      const seen=new Set(),hits=[];
+      let more=0;
+      for(const r of g.data){
+        const v=String(r[key]);
+        if(seen.has(v))continue;seen.add(v);
+        const lab=labelFn?labelFn(r):v;
+        if(t&&!hasAll(lab,t))continue;
+        if(hits.length<80)hits.push([v,lab]);else more++;
+      }
+      hits.sort((x,y)=>x[0].localeCompare(y[0]));
+      const all=el('div','pd-opt pd-opt-all','All');all.setAttribute('data-val','');
+      const frag=[all];
+      if(!hits.length)frag.push(el('div','pd-opt-note','No match'));
+      hits.forEach(h=>{const o=el('div','pd-opt',h[1]);o.setAttribute('data-val',h[0]);frag.push(o)});
+      if(more)frag.push(el('div','pd-opt-note','+'+nf(more)+' more. Keep typing to narrow the list.'));
+      dd.replaceChildren(...frag);
+    }
+  });
+}
+combo('nameopts','f-name','part','name');
+combo('codeopts','f-code','code','code');
+combo('vehopts','f-veh','reg','veh','vparts',(r)=>r.reg+'  '+(r.model||'')+'  '+(r.office||''));
+dash.draw('vehinfo',(box)=>{
+  const p=dash.params()||{};
+  box.replaceChildren();box.hidden=!p.veh;
+  if(!p.veh)return;
+  const g=dash.data('vparts');if(g.status!=='ok')return;
+  const nk=(s)=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const vr=g.data.find(x=>nk(x.reg)===nk(p.veh));
+  if(!vr){box.append(el('div','pd-vi-t','Vehicle "'+p.veh+'" was not found. Select one from the Vehicle no. list.'));return}
+  let its=vr.it;if(typeof its==='string'){try{its=JSON.parse(its)}catch(e){its=[]}}
+  let q=0,v=0;its.forEach(it=>{for(let j=1;j<it.length;j+=3){q+=it[j+1];v+=it[j+2]}});
+  const s=dash.data('stats');const shown=s.status==='ok'?s.data.length:its.length;
+  const t=el('div','pd-vi-t',vr.reg);
+  const f=[['Office',vr.office],['Model',vr.model],['Year',vr.year],['Type',vr.vt],['Sold on',vr.sold],['Parts issued ('+ALLT+')',nf(its.length)+(shown!==its.length?' ('+nf(shown)+' in view)':'')],['Qty issued',nf(q)],['Issue value',rsShort(v)]].filter(x=>x[1]);
+  box.append(t,...f.map(x=>{const d=el('div','pd-vi-i');d.append(el('span',null,x[0]),el('b',null,x[1]));return d}));
+});
+
+/* ---------- headline + KPIs ---------- */
+dash.draw('headline',(e)=>{
+  const v=V();
+  if(!v){e.textContent='—';return}
+  if(!v.n){e.textContent='No parts match these filters. Change the search or click Reset filters.';return}
+  if((dash.params()||{}).veh){
+    const g=dash.data('stats');let q=0,rep=0,top=null;
+    if(g.status==='ok')g.data.forEach(r=>{q+=r.qtot;let m=0;for(let k=0;k<N;k++)if(r['q'+pad(k)]>0)m++;if(m>=2)rep++;if(!top||r.vtot>top.vtot)top=r});
+    e.textContent=(dash.params().veh)+': '+pl(v.n,'part')+' ('+pl(q,'unit')+') '+(v.n===1?'was':'were')+' issued from '+ALLF+', worth '+rsShort(v.total)+'. '+rep+' of them '+(rep===1?'was':'were')+' issued in 2 or more months.'+(top?' The costliest part is '+top.part+' ('+rsShort(top.vtot)+').':'');
+    return;
+  }
+  let s=pl(v.n,'part')+' in view. '+CF+' issue value is '+rsShort(v.nov);
+  if(v.novPct!==null)s+=', '+nf(Math.abs(v.novPct))+'% '+(v.novPct>=0?'above':'below')+' the '+L3T+' monthly average of '+rsShort(v.l3avg)+'. ';
+  else s+='. ';
+  s+=pl(v.up,'part')+' '+(v.up===1?'is':'are')+' running up and '+nf(v.dn)+' '+(v.dn===1?'is':'are')+' running down, compared with their own '+L3T+' average.';
+  e.textContent=s;
+});
+dash.draw('kpis',(e)=>{
+  const v=V();
+  if(!v){e.textContent='—';return}
+  const cards=[];
+  if((dash.params()||{}).veh){
+    const g=dash.data('stats');let q=0,rep=0;
+    if(g.status==='ok')g.data.forEach(r=>{q+=r.qtot;let m=0;for(let k=0;k<N;k++)if(r['q'+pad(k)]>0)m++;if(m>=2)rep++});
+    let last=-1;v.mv.forEach((x,i)=>{if(x>0)last=i});
+    cards.push(['Parts issued',nf(v.n),null,'different parts, '+ALLT]);
+    cards.push(['Issued value '+ALLT,rsShort(v.total),null,'total issue value for this vehicle']);
+    cards.push(['Units issued',nf(q),null,'total quantity, '+ALLT]);
+    cards.push(['Repeat parts',nf(rep),null,'issued in 2 or more months']);
+    cards.push(['Last issued',last>=0?MN[last]:'–',null,last>=0?rsShort(v.mv[last])+' issued in that month':'No issues this year']);
+  }else{
+  const gp=dash.data('parts');cards.push(['Parts in view',nf(v.n),null,'of '+nf(gp.status==='ok'?gp.data.length:0)+' issued to vehicles '+ALLT]);
+  cards.push(['Issued value '+ALLT,rsShort(v.total),null,'weighted average price × quantity']);
+  const c=v.novPct===null?{t:'–',c:'eq'}:(v.novPct>=0?{t:'▲ +'+nf(v.novPct)+'%',c:'up'}:{t:'▼ '+nf(v.novPct)+'%',c:'dn'});
+  cards.push([CF+' issue value',rsShort(v.nov),c,'vs '+L3T+' monthly average']);
+  cards.push(['Parts rising in '+CS,nf(v.up),{t:'▲',c:'up'},CS+' quantity is at least 110% of the '+L3T+' average, or new']);
+  cards.push(['Parts falling in '+CS,nf(v.dn),{t:'▼',c:'dn'},CS+' quantity is below 90% of the '+L3T+' average']);
+  }
+  e.replaceChildren(...cards.map(k=>{
+    const d=el('div','pd-kpi');d.append(el('div','l',k[0]),el('div','v',k[1]));
+    if(k[2])d.append(el('div','d '+k[2].c,k[2].t));
+    d.append(el('div','n',k[3]));
+    if(k[0]===CF+' issue value'||k[0]==='Issued value '+ALLT){const mv0=v.mv;
+      const mv=v.mv,mx=Math.max(1,...mv),w=120,h=26;
+      const pts=mv.map((x,i)=>(i*(w/Math.max(1,N-1))).toFixed(1)+','+(h-2-(x/mx)*(h-4)).toFixed(1)).join(' ');
+      const sv=d3.create('svg').attr('viewBox','0 0 '+w+' '+h).attr('class','pd-spark').attr('role','img').attr('aria-label','Monthly issue value trend');
+      sv.append('polyline').attr('points',pts).attr('fill','none').attr('stroke','var(--pd-heat)').attr('stroke-width',1.8).attr('stroke-linejoin','round');
+      sv.append('circle').attr('cx',w).attr('cy',h-2-(mv[CUR]/mx)*(h-4)).attr('r',2.6).attr('fill','var(--pd-heat)');
+      d.append(sv.node());
+    }
+    return d}));
+});
+
+/* ---------- active filter chips ---------- */
+dash.draw('chips',{
+  mount(box){
+    box.addEventListener('click',(ev)=>{
+      const b=ev.target.closest('button[data-clear]');if(!b)return;
+      const o={};o[b.getAttribute('data-clear')]=null;dash.setParams(o);
+    });
+    return null;
+  },
+  update(box){
+    const p=dash.params()||{};
+    const items=[];
+    if(p.veh)items.push(['veh','Vehicle: '+p.veh]);
+    if(p.name)items.push(['name','Part: '+p.name]);
+    if(p.code)items.push(['code','Part no.: '+p.code]);
+    if(p.band!==undefined&&p.band!==null&&p.band!=='')items.push(['band','Price: '+BAND_L[Number(p.band)]]);
+    if(p.status){const m=STAT[p.status];items.push(['status','Status: '+(m?m[0]:p.status)])}
+    if(p.jg)items.push(['jg','Job group: '+p.jg]);
+    box.replaceChildren(...items.map(it=>{const c=el('span','pd-chip',it[1]);const b=el('button',null,'✕');b.type='button';b.setAttribute('data-clear',it[0]);b.setAttribute('aria-label','Clear '+it[1]);c.append(b);return c}));
+    box.classList.toggle('empty',!items.length);
+  }
+});
+
+/* ---------- top movers ---------- */
+const isVeh=()=>!!((dash.params()||{}).veh);
+function heading(box,sym,cls,title,note){
+  const h=el('h2');if(sym){h.append(el('span',cls,sym),document.createTextNode(' '))}h.append(document.createTextNode(title));
+  box.append(h,el('p','pd-note',note));
+}
+function moversDraw(name,dir){
+  dash.draw(name,{
+    mount(box){
+      box.addEventListener('click',(ev)=>{const b=ev.target.closest('button[data-key]');if(b)openKey(b.getAttribute('data-key'),ev)});
+      return null;
+    },
+    update(box){
+      const g=dash.data('stats');
+      box.replaceChildren();
+      const veh=isVeh();
+      if(veh)heading(box,dir>0?'₹':'×','up',dir>0?'Costliest parts on this vehicle':'Most repeated parts on this vehicle',dir>0?'Parts with the highest issue value from '+ALLF+'. Click a name for its heat map.':'Parts worth ₹500 or more per piece on this vehicle, ranked by the number of months in which they were issued (at least 2). Repeats can point to a recurring fault. Click a name for its heat map.');
+      else heading(box,dir>0?'▲':'▼',dir>0?'up':'dn',dir>0?'Biggest risers in '+CF:'Biggest fallers in '+CF,dir>0?'Parts whose '+CF+' quantity (at average price) is furthest above their '+L3T+' monthly average. Click a name for its heat map.':'Parts whose '+CF+' quantity (at average price) is furthest below their '+L3T+' monthly average.');
+      if(g.status!=='ok'){box.append(el('div','pd-opt-note','—'));return}
+      let rows;
+      const mo=(r)=>{let c=0;for(let k=0;k<N;k++)if(r['q'+pad(k)]>0)c++;return c};
+      if(veh)rows=g.data.filter(r=>dir>0?r.vtot>0:(mo(r)>=2&&r.qtot>0&&r.vtot/r.qtot>=500)).sort((x,y)=>dir>0?(y.vtot-x.vtot):(mo(y)-mo(x)||y.qtot-x.qtot)).slice(0,6);
+      else rows=g.data.filter(r=>dir>0?r.delta>0:r.delta<0).sort((x,y)=>dir*(y.delta-x.delta)).slice(0,6);
+      if(!rows.length){box.append(el('div','pd-opt-note','Nothing in this view.'));return}
+      const m=(r)=>veh?(dir>0?r.vtot:mo(r)):Math.abs(r.delta);
+      const mx=Math.max(...rows.map(m))||1;
+      rows.forEach((r,i)=>{
+        const row=el('div','pd-mv');
+        const b=el('button','pd-link',r.part);b.type='button';b.setAttribute('data-key',r.key);
+        const top=el('div','pd-mv-top');top.append(el('span','pd-rank',String(i+1)),b);
+        let months=0;for(let k=0;k<N;k++)if(r['q'+pad(k)]>0)months++;
+        const subTxt=veh?(r.jg+'  ·  '+pl(r.qtot,'unit')+' in '+pl(months,'month')+'  ·  ₹'+nf(r.qtot>0?r.vtot/r.qtot:r.price,r.vtot/(r.qtot||1)<10?2:0)+' per piece'):(r.jg+'  ·  '+CS+' '+qf(r.nov)+' vs average '+qf(Math.round(r.l3*10)/10)+' per month');
+        const sub=el('div','pd-mv-sub',subTxt);
+        const bar=el('div','pd-mv-bar');const f=el('i');f.style.width=Math.max(3,m(r)/mx*100)+'%';f.className=(veh||dir>0)?'up':'dn';bar.append(f);
+        const vt=veh?(dir>0?rsShort(r.vtot):pl(mo(r),'month')):((dir>0?'▲ +':'▼ −')+rsShort(Math.abs(r.delta)));
+        const val=el('div','pd-mv-val '+((veh||dir>0)?'up':'dn'),vt);
+        row.append(top,sub,bar,val);box.append(row);
+      });
+    }
+  });
+}
+moversDraw('risers',1);moversDraw('fallers',-1);
+
+/* ---------- charts ---------- */
+function tipFor(host){
+  let t=host.querySelector('.pd-tip');
+  if(!t){t=el('div','pd-tip');t.hidden=true;host.append(t)}
+  return {show(ev,lines){t.replaceChildren(...lines.map(l=>el('div',null,l)));t.hidden=false;const r=host.getBoundingClientRect();let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12+host.scrollTop;t.style.left=Math.max(0,Math.min(x,r.width-t.offsetWidth-4))+'px';t.style.top=Math.max(0,y)+'px'},hide(){t.hidden=true}};
+}
+dash.draw('chartMonthly',(host)=>{
+  const v=V();
+  host.replaceChildren();
+  if(!v||!v.n){host.textContent='—';return}
+  const W=Math.max(280,host.clientWidth),H=240,m={t:12,r:8,b:26,l:46};
+  const svg=d3.create('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Monthly issue value in rupees, '+ALLF);
+  const x=d3.scaleBand().domain(d3.range(N)).range([m.l,W-m.r]).padding(.2);
+  const y=d3.scaleLinear().domain([0,d3.max(v.mv)*1.1||1]).nice().range([H-m.b,m.t]);
+  svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',d=>y(d)).attr('y2',d=>y(d)).attr('stroke','var(--color-border-line)');
+  svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x',m.l-6).attr('y',d=>y(d)+4).attr('text-anchor','end').text(d=>rsShort(d).replace('₹',''));
+  const tip=tipFor(host);
+  svg.append('g').selectAll('rect').data(v.mv).join('rect').attr('x',(d,i)=>x(i)).attr('width',x.bandwidth()).attr('y',d=>y(d)).attr('height',d=>y(0)-y(d)).attr('rx',3)
+    .attr('fill',(d,i)=>i===CUR?'var(--pd-heat)':'color-mix(in srgb,var(--pd-heat) 38%,var(--color-bg))')
+    .on('mousemove',(ev,d)=>{const i=v.mv.indexOf(d);tip.show(ev,[LBL[i],rs(d)])})
+    .on('mouseleave',()=>tip.hide());
+  svg.append('g').selectAll('text').data(MN).join('text').attr('x',(d,i)=>x(i)+x.bandwidth()/2).attr('y',H-8).attr('text-anchor','middle').text(d=>d);
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v.l3avg)).attr('y2',y(v.l3avg)).attr('stroke','var(--color-fg-muted)').attr('stroke-dasharray','4 3');
+  host.prepend(svg.node());
+});
+dash.draw('chartJg',(host)=>{
+  const v=V();
+  host.replaceChildren();
+  if(!v||!v.jg.length){host.textContent='—';return}
+  const rows=v.jg,rh=30,W=Math.max(280,host.clientWidth),m={t:6,r:92,b:6,l:120},H=m.t+m.b+rows.length*rh;
+  const svg=d3.create('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',CF+' versus '+L3T+' monthly average issue value by job group');
+  const mx=d3.max(rows,d=>Math.max(d.nov,d.l3))||1;
+  const x=d3.scaleLinear().domain([0,mx]).range([m.l,W-m.r]);
+  const tip=tipFor(host);
+  rows.forEach((d,i)=>{
+    const y0=m.t+i*rh;
+    svg.append('text').attr('x',m.l-6).attr('y',y0+rh/2+4).attr('text-anchor','end').text(d.jg);
+    svg.append('rect').attr('x',m.l).attr('y',y0+3).attr('height',9).attr('width',Math.max(1,x(d.l3)-m.l)).attr('rx',2).attr('fill','color-mix(in srgb,var(--pd-heat) 38%,var(--color-bg))');
+    svg.append('rect').attr('x',m.l).attr('y',y0+14).attr('height',9).attr('width',Math.max(1,x(d.nov)-m.l)).attr('rx',2).attr('fill','var(--pd-heat)');
+    const c=chg(d.nov,d.l3);
+    svg.append('text').attr('x',W-m.r+6).attr('y',y0+rh/2+4).attr('class',c.c).style('fill',c.c==='up'?'var(--pd-up)':c.c==='dn'?'var(--pd-dn)':null).style('font-weight',600).text(c.t.replace(' new','').replace('+',''));
+    svg.append('rect').attr('x',0).attr('y',y0).attr('width',W).attr('height',rh).attr('fill','transparent')
+      .on('mousemove',(ev)=>tip.show(ev,[d.jg+' ('+nf(d.n)+' parts)',CS+': '+rs(d.nov),L3T+' avg: '+rs(d.l3)])).on('mouseleave',()=>tip.hide());
+  });
+  host.prepend(svg.node());
+});
+dash.draw('chartMix',(host)=>{
+  const v=V();
+  host.replaceChildren();
+  if(isVeh()){
+    heading(host,null,'','Spend by job group','Share of this vehicle’s issue value ('+ALLF+') by job group.');
+    const g=dash.data('stats');
+    if(g.status!=='ok'||!g.data.length){host.append(el('div','pd-opt-note','Nothing in this view.'));return}
+    const by={};let tot=0;
+    g.data.forEach(r=>{by[r.jg]=(by[r.jg]||0)+r.vtot;tot+=r.vtot});
+    const list=Object.entries(by).sort((x,y)=>y[1]-x[1]);
+    if(!tot){host.append(el('div','pd-opt-note','No issue value in this view.'));return}
+    const box=el('div','pd-jgshare');box.style.maxHeight='260px';box.style.overflowY='auto';
+    list.forEach(([k,x])=>{
+      const r=el('div','pd-mixrow');r.style.display='grid';r.style.gridTemplateColumns='1fr auto';r.style.gap='2px 10px';
+      r.append(el('span','nm',k),el('span','ct',rsShort(x)+'  ('+nf(x/tot*100)+'%)'));
+      const bar=el('div','pd-mv-bar');bar.style.gridColumn='1 / -1';const f=el('i');f.className='up';f.style.width=Math.max(2,x/list[0][1]*100)+'%';bar.append(f);r.append(bar);box.append(r);
+    });
+    host.append(box);return;
+  }
+  heading(host,null,'','How parts moved in '+CF,'Part count by '+CF+' quantity as % of its '+L3T+' monthly average.');
+  if(!v||!v.n){host.append(el('div','pd-opt-note','—'));return}
+  const cats=[['surge','Surged  (≥150% of avg)','var(--color-ok,#2e7d32)'],['up','Up  (110–150%)','color-mix(in srgb,var(--color-ok,#2e7d32) 55%,var(--color-bg))'],['steady','Steady  (90–110%)','var(--color-border-line)'],['down','Down  (50–90%)','color-mix(in srgb,var(--color-bad,#c62828) 55%,var(--color-bg))'],['sharp','Sharp fall  (<50%)','var(--color-bad,#c62828)'],['none','Not issued in '+CS,'#7a1f1f'],['fresh','New in '+CS+' (no '+L3T+' issue)','var(--pd-heat)']];
+  const tot=cats.reduce((a,c)=>a+v.mix[c[0]],0);
+  if(!tot){host.append(el('div','pd-opt-note','No movement in these parts.'));return}
+  const bar=el('div','pd-mixbar');bar.setAttribute('role','img');bar.setAttribute('aria-label','Share of parts by '+CF+' movement');
+  cats.forEach(c=>{const n=v.mix[c[0]];if(!n)return;const d=el('div');d.style.width=(n/tot*100)+'%';d.style.background=c[2];d.title=c[1].replace(/\s+/g,' ')+': '+n;bar.append(d)});
+  host.append(bar);
+  cats.forEach(c=>{const n=v.mix[c[0]];const r=el('div','pd-mixrow');const s=el('span','sw');s.style.background=c[2];r.append(s,el('span','nm',c[1].replace(/\s+/g,' ')),el('span','ct',nf(n)+'  ('+nf(n/tot*100)+'%)'));host.append(r)});
+});
+
+/* ---------- table ---------- */
+function sorted(rows){
+  const k=state.sort,d=state.dir;
+  const val=(r)=>{const x=r[k];if(k==='ratio')return x===null?-1:(x===Infinity?1e12:x);return x};
+  return rows.slice().sort((a,b)=>{const x=val(a),y=val(b);if(typeof x==='string')return d*x.localeCompare(y);return d*(x-y)||a.part.localeCompare(b.part)});
+}
+function pageRows(){
+  const g=dash.data('stats');
+  if(g.status!=='ok')return null;
+  const all=sorted(g.data),pages=Math.max(1,Math.ceil(all.length/PS));
+  if(state.page>=pages)state.page=pages-1;
+  return {all:all,pages:pages,rows:all.slice(state.page*PS,state.page*PS+PS)};
+}
+function headMarks(){
+  document.querySelectorAll('#ptable th[data-sort]').forEach(th=>{
+    th.classList.remove('sorted-asc','sorted-desc');
+    if(th.getAttribute('data-sort')===state.sort)th.classList.add(state.dir>0?'sorted-asc':'sorted-desc');
+  });
+}
+dash.draw('tbody',{
+  mount(body){
+    body.addEventListener('click',(ev)=>{
+      const b=ev.target.closest('button[data-key]');if(!b)return;
+      openKey(b.getAttribute('data-key'),ev);
+    });
+    document.querySelectorAll('#ptable th[data-sort]').forEach(th=>th.addEventListener('click',()=>{
+      const k=th.getAttribute('data-sort');
+      if(state.sort===k)state.dir=-state.dir;else{state.sort=k;state.dir=(k==='part'||k==='jg')?1:-1}
+      state.page=0;dash.draw('tbody');dash.draw('pager');
+    }));
+    return null;
+  },
+  update(body){
+    headMarks();
+    const p=pageRows();
+    if(!p){body.replaceChildren();return}
+    const frag=document.createDocumentFragment();
+    if(!p.rows.length){const tr0=document.createElement('tr');const td0=el('td',null,'No parts match these filters. Change the search or click Reset filters.');td0.colSpan=8+N;td0.style.padding='18px';tr0.append(td0);frag.append(tr0)}
+    for(const r of p.rows){
+      const tr=document.createElement('tr');
+      const t1=el('td','pd-sticky');const b=el('button','pd-link',r.part);b.type='button';b.setAttribute('data-key',r.key);b.title='Click for quarter-wise heat map';t1.append(b);
+      const sm=STAT[r.status]||STAT.idle;const tds=el('td');tds.append(el('span','pd-badge '+sm[1]+' b-'+r.status,sm[0]));
+      tr.append(t1,el('td','pd-code',r.code),el('td',null,r.jg),tds,el('td','num',nf(r.price,r.price<10?2:0)));
+      let rmax=1;for(let i=0;i<N;i++)rmax=Math.max(rmax,r['q'+pad(i)]);
+      for(let i=0;i<N;i++){
+        const q=r['q'+pad(i)];const td=el('td','m');
+        td.append(el('span','q',q?qf(q):'–'));
+        if(i>0){const c=chg(q,r['q'+pad(i-1)]);if(c.t!=='–')td.append(el('span','c '+c.c,c.t)); }
+        {const q0=r['q'+pad(i)];if(q0>0)td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(q0/rmax*26)+'%,transparent)';if(i===CUR)td.classList.add('nov')}
+        tr.append(td);
+      }
+      tr.append(el('td','num',nf(r.vtot)),el('td','num',r.l3?qf(Math.round(r.l3*10)/10):'–'));
+      const rt=el('td','num pd-ratio');
+      if(r.ratio===null){rt.textContent='–';rt.classList.add('eq')}
+      else if(r.ratio===Infinity){rt.textContent='▲ NEW';rt.classList.add('up')}
+      else{const x=Math.round(r.ratio);rt.textContent=(x>=110?'▲ ':x<90?'▼ ':'')+x+'%';rt.classList.add(x>=110?'up':x<90?'dn':'eq')}
+      tr.append(rt);frag.append(tr);
+    }
+    body.replaceChildren(frag);
+  }
+});
+dash.draw('pager',(e)=>{
+  const p=pageRows();
+  e.replaceChildren();
+  if(!p){e.textContent='—';return}
+  const a=el('button',null,'‹ Prev');a.type='button';a.disabled=state.page<=0;
+  const b=el('button',null,'Next ›');b.type='button';b.disabled=state.page>=p.pages-1;
+  a.addEventListener('click',()=>{state.page--;dash.draw('tbody');dash.draw('pager')});
+  b.addEventListener('click',()=>{state.page++;dash.draw('tbody');dash.draw('pager')});
+  const from=p.all.length?state.page*PS+1:0,to=Math.min(p.all.length,(state.page+1)*PS);
+  e.append(a,el('span',null,'Showing '+nf(from)+'–'+nf(to)+' of '+nf(p.all.length)+' parts · page '+(state.page+1)+' of '+p.pages),b);
+});
+
+/* ---------- popup ---------- */
+function closeModal(){
+  const pd=document.querySelector('.pd');
+  document.getElementById('modal').hidden=true;
+  if(pd)pd.classList.remove('pd-mode-detail');
+  setTimeout(()=>{try{window.scrollTo(0,view.y)}catch(e){}},30);
+}
+const mx=document.getElementById('modal-x'),mbg=document.getElementById('modal-bg');
+if(mx)mx.addEventListener('click',closeModal);
+if(mbg)mbg.addEventListener('click',closeModal);
+document.addEventListener('keydown',(ev)=>{if(ev.key==='Escape')closeModal()});
+
+
+/* ---------- model-wise consumption (popup) ---------- */
+function modelSection(r){
+  const wrap=el('div','pd-mm');
+  const head=el('div','pd-mm-h');head.append(el('h3',null,'Model-wise consumption (all vehicles)'));
+  const tg=el('div','pd-mm-tg');
+  [['qty','Total qty'],['pv','Qty per vehicle']].forEach(([k,l])=>{const b=el('button','pd-mm-b'+(state.mm===k?' on':''),l);b.type='button';b.addEventListener('click',()=>{state.mm=k;dash.draw('detail')});tg.append(b)});
+  head.append(tg);wrap.append(head);
+  const pm=dash.data('pmodels'),md=dash.data('models');
+  if(pm.status!=='ok'||md.status!=='ok'){wrap.append(el('div','pd-opt-note','Loading model data…'));return wrap}
+  const row=pm.data.find(x=>x.k===r.key);
+  let its=row?row.d:'[]';if(typeof its==='string'){try{its=JSON.parse(its)}catch(e){its=[]}}
+  if(!its.length){wrap.append(el('div','pd-opt-note','No model-wise issues found for this part.'));return wrap}
+  const pv=state.mm==='pv';
+  const list=its.map(it=>{
+    const mdl=md.data[it[0]]||{name:'?',veh:1};
+    const m=Array(N).fill(0);for(let j=1;j<it.length;j+=2)m[it[j]-1]+=it[j+1];
+    const tot=m.reduce((s,x)=>s+x,0);
+    return {name:mdl.name,veh:mdl.veh||1,m:m,tot:tot,pv:tot/(mdl.veh||1)};
+  }).sort((x,y)=>pv?(y.pv-x.pv):(y.tot-x.tot));
+  const grand=list.reduce((s,x)=>s+x.tot,0);
+  const f=(x)=>pv?(x?(x<10?x.toFixed(2):x.toFixed(1)).replace(/\.?0+$/,''):''):(x?qf(x):'');
+  const mx=Math.max(1e-9,...list.map(x=>Math.max(...x.m.map(c=>pv?c/x.veh:c))));
+  const lead=list[0];
+  wrap.append(el('p','pd-note',(pv?'Highest per vehicle: ':'Highest total: ')+lead.name+' — '+(pv?f(lead.pv)+' '+(lead.pv===1?'unit':'units')+' per vehicle ('+pl(lead.tot,'unit')+' on '+pl(lead.veh,'vehicle')+')':pl(lead.tot,'unit')+' ('+nf(lead.tot/grand*100)+'% of all issues of this part)')+'. Models bought in different years are listed separately. Veh. is the number of vehicles of that model and buying year with any issue from '+ALLF+'.'));
+  const wr=el('div','pd-mm-w');
+  const tb=document.createElement('table');tb.className='pd-mmt';
+  const hr=document.createElement('tr');
+  ['Model','Veh.'].concat(MN).concat(['Total','Share','Per veh.']).forEach((h,i)=>hr.append(el('th',i===0?'rl':'',h)));
+  const th=document.createElement('thead');th.append(hr);tb.append(th);
+  const body=document.createElement('tbody');
+  list.forEach(x=>{
+    const tr=document.createElement('tr');
+    tr.append(el('td','rl',x.name),el('td','num',nf(x.veh)));
+    x.m.forEach(c=>{const val=pv?c/x.veh:c;const td=el('td','m',f(val));if(val>0)td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(val/mx*70)+'%,var(--color-panel))';tr.append(td)});
+    tr.append(el('td','num',qf(x.tot)),el('td','num',nf(x.tot/grand*100)+'%'),el('td','num',f(x.pv)||'0'));
+    body.append(tr);
+  });
+  tb.append(body);wr.append(tb);wrap.append(wr);
+  return wrap;
+}
+dash.onData(()=>{const m=document.getElementById('modal');if(state.sel&&m&&!m.hidden)dash.draw('detail')});
+
+dash.draw('detail',(box)=>{
+  const r=state.sel;
+  box.replaceChildren();
+  if(!r){box.textContent='—';return}
+  const q=(i)=>r['q'+pad(i)],v=(i)=>r['v'+pad(i)];
+  box.append(el('h3','pd-dt',r.part),el('div','pd-meta','Part no. '+r.code+'  ·  Job group: '+r.jg+'  ·  Avg issue price '+rs(r.price)+' per unit'));
+  const sum=(a)=>a.reduce((s,i)=>s+q(i),0),sumv=(a)=>a.reduce((s,i)=>s+v(i),0);
+  // calendar quarters present in the data, the last four; months before the data or not come yet are blank cells
+  const QK=D0.months.map((m,i)=>yr_(i)+'-'+Math.floor(mo_(i)/3));
+  const qks=[...new Set(QK)].slice(-4);
+  const Q=qks.map(k=>{const y=k.slice(0,4),f=+k.slice(5)*3;return [0,1,2].map(j=>D0.months.indexOf(y+'-'+String(f+j+1).padStart(2,'0')))});
+  const qin=(qi)=>Q[qi].filter(i=>i>=0);
+  const spanY=qks[0].slice(0,4)!==qks[qks.length-1].slice(0,4);
+  const short=(qi)=>'Q'+(+qks[qi].slice(5)+1)+(spanY?' '+qks[qi].slice(0,4):'');
+  const names=Q.map((_,qi)=>{const f=+qks[qi].slice(5)*3,i=qin(qi);return short(qi)+' ('+MS[f]+'–'+MS[f+2]+(i.length<3&&i[i.length-1]===CUR?', to date':'')+')'});
+  const qt=Q.map((_,qi)=>qin(qi).reduce((s,i)=>s+q(i),0)),qv=Q.map((_,qi)=>qin(qi).reduce((s,i)=>s+v(i),0)),qn=Q.map((_,qi)=>Math.max(1,qin(qi).length));
+  const last=Q.length-1,prev=last-1;
+  /* callout */
+  const co=el('div','pd-cq');
+  if(prev>=0){
+    const avgC=qt[last]/qn[last],avgP=qt[prev]/qn[prev];
+    const cAvg=chg(avgC,avgP),cTot=chg(qt[last],qt[prev]),cv=chg(qv[last]/qn[last],qv[prev]/qn[prev]);
+    const t1=document.createElement('div');t1.append(el('b',null,'Current quarter ('+short(last)+') vs last quarter ('+short(prev)+')'));
+    const t2=document.createElement('div');
+    t2.append('Monthly average: ',el('b',cAvg.c,cAvg.t),'  ('+qf(Math.round(avgC*10)/10)+' per month in '+short(last)+' vs '+qf(Math.round(avgP*10)/10)+' in '+short(prev)+').');
+    const t3=document.createElement('div');
+    t3.append('Quarter total so far: ',el('b',cTot.c,cTot.t),'  ('+qf(qt[last])+' vs '+qf(qt[prev])+' for all of '+short(prev)+(qn[last]<3?'; this quarter is not over yet, so the monthly average is the fair comparison':'')+').');
+    const t4=document.createElement('div');
+    t4.append('Value per month: ',el('b',cv.c,cv.t),'  ('+rs(Math.round(qv[last]/qn[last]))+' vs '+rs(Math.round(qv[prev]/qn[prev]))+').');
+    co.append(t1,t2,t3,t4);
+  }else co.append(el('div',null,'Only one quarter is in the data so far.'));
+  const gA=el('div','pd-dgrid');gA.append(co);box.append(gA);
+  /* facts */
+  const dk=el('div','pd-dk');
+  const l3=l3of(r,'q'),rt=l3>0?q(CUR)/l3*100:null;
+  [['Issued '+ALLT,qf(r.qtot)+' units','Value '+rs(r.vtot)],[CF,qf(q(CUR))+' units',CUR>0?chg(q(CUR),q(CUR-1)).t+' vs '+PV:''],[L3T+' avg / month',l3?qf(Math.round(l3*10)/10):'–',''],[CS+' as % of '+L3T+' avg',rt===null?(q(CUR)>0?'NEW':'–'):Math.round(rt)+'%',rt===null?'':(rt>=110?'▲':rt<90?'▼':'=')]].forEach(k=>{
+    const d=document.createElement('div');d.append(el('div','l',k[0]),el('div','v',k[1]));
+    const s=el('div','s '+(k[2].startsWith('▲')?'up':k[2].startsWith('▼')?'dn':'eq'),k[2]);d.append(s);dk.append(d)});
+  gA.append(dk);
+  /* heat map */
+  const gB=el('div','pd-dgrid');const hm=el('div');hm.append(el('h3',null,'Quarter-wise heat map (quantity issued)'));
+  const mx=Math.max(1,...Array.from({length:N},(_,i)=>q(i)));
+  const tb=document.createElement('table');tb.className='pd-heat';
+  const hr=document.createElement('tr');hr.append(el('th','rl',''));
+  names.forEach((n,i)=>hr.append(el('th',i===last?'cur':'',n)));
+  const th=document.createElement('thead');th.append(hr);tb.append(th);
+  const body=document.createElement('tbody');
+  const rowNames=['1st month','2nd month','3rd month'];
+  for(let k=0;k<3;k++){
+    const tr=document.createElement('tr');tr.append(el('td','rl',rowNames[k]));
+    for(let qi=0;qi<Q.length;qi++){
+      const idx=Q[qi][k];
+      if(idx<0){const f=+qks[qi].slice(5)*3+k;tr.append(el('td','pend',qi===last&&k>=qin(qi).length?MS[f]+' — not yet':'–'));continue}
+      const td=el('td',qi===last?'cur':'');
+      const val=q(idx);
+      td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(val/mx*70)+'%,var(--color-panel))';
+      td.append(el('span','q',val?qf(val):'0'),el('span','c',MN[idx]));
+      if(idx>0){const c=chg(val,q(idx-1));if(c.t!=='–'){const s=el('span','c '+c.c,c.t);td.append(s)}}
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  const part=(qi)=>qn[qi]<3||qn[qi-1]<3; // a quarter not wholly in the data compares monthly averages
+  const tr=document.createElement('tr');tr.className='tot';tr.append(el('td','rl','Quarter total'));
+  const tmx=Math.max(1,...qt);
+  qt.forEach((val,qi)=>{
+    const td=el('td',qi===last?'cur':'');
+    td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(val/tmx*55)+'%,var(--color-panel))';
+    td.append(el('span','q',qf(val)));
+    if(qi>0){const c=part(qi)?chg(val/qn[qi],qt[qi-1]/qn[qi-1]):chg(val,qt[qi-1]);td.append(el('span','c '+c.c,c.t+(part(qi)?'  (per month)':'  vs prev qtr')))}
+    tr.append(td);
+  });
+  body.append(tr);
+  const ta=document.createElement('tr');ta.append(el('td','rl','Monthly average'));
+  const avs=qt.map((x,qi)=>x/qn[qi]);
+  avs.forEach((val,qi)=>{
+    const td=el('td',qi===last?'cur':'');td.append(el('span','q',qf(Math.round(val*10)/10)));
+    if(qi>0){const c=chg(val,avs[qi-1]);td.append(el('span','c '+c.c,c.t))}
+    ta.append(td)});
+  body.append(ta);
+  const tv=document.createElement('tr');tv.append(el('td','rl','Value ₹'));
+  qv.forEach((val,qi)=>{
+    const td=el('td',qi===last?'cur':'');td.append(el('span','q',nf(val)));
+    if(qi>0){const c=part(qi)?chg(val/qn[qi],qv[qi-1]/qn[qi-1]):chg(val,qv[qi-1]);td.append(el('span','c '+c.c,c.t))}
+    tv.append(td)});
+  body.append(tv);
+  tb.append(body);hm.append(tb);
+  hm.append((()=>{const l=el('div','pd-legend');l.append('Darker cells mean more units.',el('i'),' ▲ is an increase (green) and ▼ is a decrease (red). Month cells compare with the previous month. A quarter that is not over yet compares its monthly average with the quarter before.');return l})());
+  /* mini trend */
+  const tr2=el('div','pd-trend');tr2.append(el('h3',null,'Monthly quantity'));
+  const W=Math.max(260,box.clientWidth-8),H=160,m={t:26,r:10,b:24,l:44};
+  const sh=(x)=>x>=10000?(x/1000).toFixed(0)+'k':x>=1000?(x/1000).toFixed(1).replace('.0','')+'k':qf(x);
+  const svg=d3.create('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Monthly quantity issued for this part');
+  const vals=Array.from({length:N},(_,i)=>q(i));
+  const x=d3.scaleBand().domain(d3.range(N)).range([m.l,W-m.r]).padding(.2),y=d3.scaleLinear().domain([0,Math.max(1,...vals)]).nice().range([H-m.b,m.t]);
+  svg.append('g').selectAll('text').data(y.ticks(3)).join('text').attr('x',m.l-6).attr('y',d=>y(d)+4).attr('text-anchor','end').text(d=>sh(d));
+  svg.append('g').selectAll('rect').data(vals).join('rect').attr('x',(d,i)=>x(i)).attr('width',x.bandwidth()).attr('y',d=>y(d)).attr('height',d=>y(0)-y(d)).attr('rx',2).attr('fill',(d,i)=>qin(last).includes(i)?'var(--pd-heat)':'color-mix(in srgb,var(--pd-heat) 38%,var(--color-bg))');
+  svg.append('g').selectAll('text').data(vals).join('text').attr('x',(d,i)=>x(i)+x.bandwidth()/2).attr('y',(d)=>y(d)-5).attr('text-anchor','middle').style('font-size','10px').text(d=>d?sh(d):'');
+  svg.append('g').selectAll('text').data(MN).join('text').attr('x',(d,i)=>x(i)+x.bandwidth()/2).attr('y',H-7).attr('text-anchor','middle').text(d=>d);
+  tr2.append(svg.node());gB.append(hm,tr2);box.append(gB);
+  box.append(modelSection(r));
+});
+})();
+
+</script>
+<script>
+/* data: loaded after sign-in from /api/demand, then the dashboard scripts run */
+(function(){
+  var box=document.getElementById("loadState");
+  fetch("/api/demand",{cache:"no-store"}).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(j){
+      if(!r.ok)throw new Error(j.error||"The server could not provide the demand data.");
+      return j;
+    });
+  }).then(function(data){
+    window.__DEMAND=data;
+    ["runtime","app"].forEach(function(id){var sc=document.createElement("script");sc.textContent=document.getElementById(id).textContent;document.body.appendChild(sc)});
+    box.remove();
+  }).catch(function(e){
+    box.style.color="var(--color-bad)";
+    box.textContent=(e&&e.message&&e.message!=="Failed to fetch")?e.message:"Could not load the demand data. Check your connection and refresh the page.";
+  });
+})();
+</script>
+</body></html>

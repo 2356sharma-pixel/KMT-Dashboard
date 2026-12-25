@@ -31,7 +31,7 @@ async function main() {
   const flag = args.includes("--admin") ? "admin" : args.includes("--viewer") ? "viewer" : undefined;
   const username = (args.find((a) => !a.startsWith("--")) ?? "").trim().toLowerCase();
   const onlyArg = args.find((a) => a.startsWith("--only="))?.slice(7);
-  const PAGES = ["po", "part-life", "part-awaiting", "ancillary", "supervisor", "overview"];
+  const PAGES = ["po", "demand", "part-life", "part-awaiting", "ancillary", "supervisor", "overview"];
   const only = onlyArg === undefined || onlyArg === "all" ? undefined : onlyArg.split(",").map((s) => s.trim()).filter(Boolean);
   if (only && (!only.length || only.some((p) => !PAGES.includes(p)))) throw new Error(`--only takes ${PAGES.join(", ")} (comma-separated) or all.`);
   if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new Error("Give a username of 3–40 letters, numbers, dots, dashes or underscores: npm run user:add -- <username>");

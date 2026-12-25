@@ -245,3 +245,12 @@ Besides the 6-month figures, the lead time is averaged per vendor (and overall) 
 - "Sign in as guest" is gone from the login screen and /api/auth/guest answers 403 (ALLOW_PASSWORDLESS_GUEST=1 reopens it).
 - currentUser prefers a stored account over the built-in GUEST of the same name.
 - "maintenance" re-created, Part Life only. Both passwords are the user's choice; KMT@123 is under the 8-character minimum.
+
+## ADR-059: Parts demand dashboard from the Demand Analysis folder (2026-12-25)
+The user's reference (Demand Analysis/Parts_Demand_Dashboard reference.html) is served as public/legacy/demand.html with its data
+from /api/demand. `npm run import:demand` builds data/demand.json from Outward Register [4199] and Vehicle Listing [4206]: only
+lines whose Particulars is a listed vehicle count (stock transfers, workshop expenses, party sales drop out); value = Total Amount,
+price = value ÷ qty; a model bought in another year is its own row. This reproduces the reference (2,731 vs 2,730 parts, same Rs
+11.78 Cr). The reference had Jan–Nov 2026 written in; the page now takes its months from the register period, so the latest month
+is the "current" one and the comparison is with the three before it. The Stock Ledger in that folder is not needed. The
+workflow imports it when the folder changes. Limited accounts open it only with the "demand" page.

@@ -19,6 +19,7 @@ const LINKS = [
   { href: "/part-awaiting", label: "Vehicle Hold", icon: ICONS.hold },
   { href: "/ancillary", label: "Ancillary", icon: ICONS.anc },
   { href: "/po", label: "PO", icon: ICONS.po },
+  { href: "/demand", label: "Demand", icon: ICONS.demand },
   { href: "/supervisor", label: "Supervisor", icon: ICONS.sup },
 ];
 const Icon = ({ children }: { children: React.ReactNode }) => (

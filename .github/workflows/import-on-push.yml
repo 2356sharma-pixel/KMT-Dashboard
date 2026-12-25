@@ -6,7 +6,7 @@ name: Import on push
 on:
   push:
     branches: [main]
-    paths: ["Part Life/**", "ANCILLARY/**", "Vehicle Hold For Parts/**", "PO DATA/**", "supervisor/**"]
+    paths: ["Part Life/**", "ANCILLARY/**", "Vehicle Hold For Parts/**", "PO DATA/**", "supervisor/**", "Demand Analysis/**"]
   # "Run workflow" on GitHub (Actions tab) rebuilds every dashboard from the workbooks in the repo
   workflow_dispatch:
 
@@ -28,7 +28,7 @@ jobs:
         env: { BEFORE: "${{ github.event.before }}", AFTER: "${{ github.sha }}" }
         run: |
           # a manual run, a first push or a force push has no usable "before": rebuild every dashboard
-          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then changed=$(git diff --name-only "$BEFORE" "$AFTER"); else changed=$(printf 'Part Life/\nANCILLARY/\nVehicle Hold For Parts/\nPO DATA/\nsupervisor/\n'); fi
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then changed=$(git diff --name-only "$BEFORE" "$AFTER"); else changed=$(printf 'Part Life/\nANCILLARY/\nVehicle Hold For Parts/\nPO DATA/\nsupervisor/\nDemand Analysis/\n'); fi
           echo "$changed"
           run() { echo "::group::$1"; npm run --silent "$1"; echo "::endgroup::"; }
           # Vehicle Hold also feeds PO: import:part-awaiting runs import:po after itself
@@ -37,6 +37,7 @@ jobs:
           grep -q '^ANCILLARY/' <<<"$changed" && run import:ancillary
           grep -q '^supervisor/' <<<"$changed" && run import:supervisor
           grep -q '^Part Life/' <<<"$changed" && run import:part-life
+          grep -q '^Demand Analysis/' <<<"$changed" && run import:demand
           true
 
       - name: Publish

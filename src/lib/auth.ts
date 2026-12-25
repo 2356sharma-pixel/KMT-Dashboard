@@ -46,7 +46,7 @@ export function sessionPages(token: string | undefined): string[] | null {
 /** Dashboard id of a page, legacy file or API path ("overview" for Home), or null for anything shared (login, assets). */
 export function pageOf(pathname: string): string | null {
   if (pathname === "/") return "overview";
-  const m = pathname.match(/^\/(?:api\/|legacy\/)?(part-life|part-awaiting|ancillary|po|supervisor|update)(?:[/.]|$)/);
+  const m = pathname.match(/^\/(?:api\/|legacy\/)?(part-life|part-awaiting|ancillary|po|demand|supervisor|update)(?:[/.]|$)/);
   return m ? m[1] : null;
 }
 
