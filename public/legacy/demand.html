@@ -294,10 +294,7 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 :root{--bar:#1b2a5e;--bar-soft:rgba(36,80,200,.35)}
 [data-theme="dark"]{--bar:#9fb6e3;--bar-soft:rgba(159,182,227,.3)}
 :root{--heat:#2457d6}[data-theme="dark"]{--heat:#3d7bf2}
-.pd-heat td.hot,.pd-mmt td.hot{color:#fff!important}
-/* ▲/▼ change on a blue cell: a small light pill keeps the green / red readable at any shade */
-:is(.pd-heat,.pd-table) td :is(.c.up,.c.dn,.c.eq){display:inline-block;margin-top:2px;padding:0 6px;border-radius:999px;background:var(--card);line-height:1.5}
-.pd-table td.m :is(.c.up,.c.dn,.c.eq){font-size:10px}
+.pd-heat td.hot,.pd-heat td.hot .c,.pd-mmt td.hot{color:#fff!important}
 .pd-heat td.cur{outline-color:var(--ink)}
 </style></head><body>
 <div class="pd">
