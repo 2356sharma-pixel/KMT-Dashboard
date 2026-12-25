@@ -291,7 +291,7 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 .pd-heat td{border-radius:10px}
 [data-theme="dark"] .pd-modal-card{border:1px solid color-mix(in srgb,var(--page-hue) 35%,rgba(255,255,255,.14))}
 /* on the green-yellow-red cells the ▲/▼ shape carries the direction; ink colour keeps it readable */
-.pd-heat td .c{color:var(--ink)!important;opacity:.85}
+.pd-heat td .c,.pd-table td.m :is(.up,.dn,.c){color:var(--ink)!important;opacity:.85}
 </style></head><body>
 <div class="pd">
   <header class="pd-head pd-hero" id="top">
@@ -353,12 +353,12 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
   <section class="pd-charts" aria-label="Charts">
     <div class="pd-card" id="card-monthly" data-embeddable>
       <h2>Issue value by month</h2>
-      <p class="pd-note">Value (₹) issued each month for the parts in view. The dashed line shows the Aug–Oct monthly average.</p>
+      <p class="pd-note">Value (₹) issued each month for the parts in view; bars go green (low) to red (high), November solid. The dashed line shows the Aug–Oct monthly average.</p>
       <div class="pd-chart" id="chart-monthly" data-draw="chartMonthly" data-source="view">—</div>
     </div>
     <div class="pd-card" id="card-jg" data-embeddable>
       <h2>November vs last three months, by job group</h2>
-      <p class="pd-note">Issue value: November (dark bar) compared with the Aug–Oct monthly average (light bar) for all job groups in view, largest first. Scroll to see more.</p>
+      <p class="pd-note">Issue value: November (lower, solid bar) compared with the Aug–Oct monthly average (upper, lighter bar); bars go green (small) to red (large) for all job groups in view, largest first. Scroll to see more.</p>
       <div class="pd-chart" id="chart-jg" data-draw="chartJg" data-source="view">—</div>
     </div>
     <div class="pd-card" id="card-mix" data-embeddable>
@@ -443,6 +443,7 @@ header#top .pd-theme{background:rgba(255,255,255,.1);color:#fff;border:1px solid
 </script>
 <script type="text/plain" id="app">
 /* heat colour: green (few) -> yellow -> red (most); t = share of the largest cell, 0..1 */
+function heatFill(t,cur){t=Math.max(0,Math.min(1,t||0));return 'color-mix(in srgb,hsl('+Math.round(120*(1-t))+' 70% 48%) '+(cur?100:70)+'%,var(--color-panel))'}
 function heatBg(t){if(!(t>0))return 'var(--color-panel)';t=Math.min(1,t);return 'color-mix(in srgb,hsl('+Math.round(120*(1-t))+' 75% 50%) '+Math.round(22+t*48)+'%,var(--color-panel))'}
 
 (function(){
@@ -833,7 +834,7 @@ dash.draw('chartMonthly',(host)=>{
   svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x',m.l-6).attr('y',d=>y(d)+4).attr('text-anchor','end').text(d=>rsShort(d).replace('₹',''));
   const tip=tipFor(host);
   svg.append('g').selectAll('rect').data(v.mv).join('rect').attr('x',(d,i)=>x(i)).attr('width',x.bandwidth()).attr('y',d=>y(d)).attr('height',d=>y(0)-y(d)).attr('rx',3)
-    .attr('fill',(d,i)=>i===CUR?'var(--pd-heat)':'color-mix(in srgb,var(--pd-heat) 38%,var(--color-bg))')
+    .attr('fill',(d,i)=>heatFill(d/(d3.max(v.mv)||1),i===CUR))
     .on('mousemove',(ev,d)=>{const i=v.mv.indexOf(d);tip.show(ev,[LBL[i],rs(d)])})
     .on('mouseleave',()=>tip.hide());
   svg.append('g').selectAll('text').data(MN).join('text').attr('x',(d,i)=>x(i)+x.bandwidth()/2).attr('y',H-8).attr('text-anchor','middle').text(d=>d);
@@ -852,8 +853,8 @@ dash.draw('chartJg',(host)=>{
   rows.forEach((d,i)=>{
     const y0=m.t+i*rh;
     svg.append('text').attr('x',m.l-6).attr('y',y0+rh/2+4).attr('text-anchor','end').text(d.jg);
-    svg.append('rect').attr('x',m.l).attr('y',y0+3).attr('height',9).attr('width',Math.max(1,x(d.l3)-m.l)).attr('rx',2).attr('fill','color-mix(in srgb,var(--pd-heat) 38%,var(--color-bg))');
-    svg.append('rect').attr('x',m.l).attr('y',y0+14).attr('height',9).attr('width',Math.max(1,x(d.nov)-m.l)).attr('rx',2).attr('fill','var(--pd-heat)');
+    svg.append('rect').attr('x',m.l).attr('y',y0+3).attr('height',9).attr('width',Math.max(1,x(d.l3)-m.l)).attr('rx',2).attr('fill',heatFill(d.l3/mx,false));
+    svg.append('rect').attr('x',m.l).attr('y',y0+14).attr('height',9).attr('width',Math.max(1,x(d.nov)-m.l)).attr('rx',2).attr('fill',heatFill(d.nov/mx,true));
     const c=chg(d.nov,d.l3);
     svg.append('text').attr('x',W-m.r+6).attr('y',y0+rh/2+4).attr('class',c.c).style('fill',c.c==='up'?'var(--pd-up)':c.c==='dn'?'var(--pd-dn)':null).style('font-weight',600).text(c.t.replace(' new','').replace('+',''));
     svg.append('rect').attr('x',0).attr('y',y0).attr('width',W).attr('height',rh).attr('fill','transparent')
@@ -939,7 +940,7 @@ dash.draw('tbody',{
         const q=r['q'+pad(i)];const td=el('td','m');
         td.append(el('span','q',q?qf(q):'–'));
         if(i>0){const c=chg(q,r['q'+pad(i-1)]);if(c.t!=='–')td.append(el('span','c '+c.c,c.t)); }
-        {const q0=r['q'+pad(i)];if(q0>0)td.style.background='color-mix(in srgb,var(--pd-heat) '+Math.round(q0/rmax*26)+'%,transparent)';if(i===CUR)td.classList.add('nov')}
+        {const q0=r['q'+pad(i)];if(q0>0)td.style.background='color-mix(in srgb,hsl('+Math.round(120*(1-q0/rmax))+' 75% 50%) '+Math.round(12+q0/rmax*30)+'%,transparent)';if(i===CUR)td.classList.add('nov')}
         tr.append(td);
       }
       tr.append(el('td','num',nf(r.vtot)),el('td','num',r.l3?qf(Math.round(r.l3*10)/10):'–'));
@@ -1115,7 +1116,7 @@ dash.draw('detail',(box)=>{
   const vals=Array.from({length:N},(_,i)=>q(i));
   const x=d3.scaleBand().domain(d3.range(N)).range([m.l,W-m.r]).padding(.2),y=d3.scaleLinear().domain([0,Math.max(1,...vals)]).nice().range([H-m.b,m.t]);
   svg.append('g').selectAll('text').data(y.ticks(3)).join('text').attr('x',m.l-6).attr('y',d=>y(d)+4).attr('text-anchor','end').text(d=>sh(d));
-  svg.append('g').selectAll('rect').data(vals).join('rect').attr('x',(d,i)=>x(i)).attr('width',x.bandwidth()).attr('y',d=>y(d)).attr('height',d=>y(0)-y(d)).attr('rx',2).attr('fill',(d,i)=>qin(last).includes(i)?'var(--pd-heat)':'color-mix(in srgb,var(--pd-heat) 38%,var(--color-bg))');
+  svg.append('g').selectAll('rect').data(vals).join('rect').attr('x',(d,i)=>x(i)).attr('width',x.bandwidth()).attr('y',d=>y(d)).attr('height',d=>y(0)-y(d)).attr('rx',2).attr('fill',(d,i)=>heatFill(d/Math.max(1,...vals),qin(last).includes(i)));
   svg.append('g').selectAll('text').data(vals).join('text').attr('x',(d,i)=>x(i)+x.bandwidth()/2).attr('y',(d)=>y(d)-5).attr('text-anchor','middle').style('font-size','10px').text(d=>d?sh(d):'');
   svg.append('g').selectAll('text').data(MN).join('text').attr('x',(d,i)=>x(i)+x.bandwidth()/2).attr('y',H-7).attr('text-anchor','middle').text(d=>d);
   tr2.append(svg.node());gB.append(hm,tr2);box.append(gB);
