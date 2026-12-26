@@ -903,44 +903,7 @@ dash.draw('chartMix',(host)=>{
 });
 
 /* ---------- table ---------- */
-function sorted(rows){
-  const k=state.sort,d=state.dir;
-  const val=(r)=>{const x=r[k];if(k==='ratio')return x===null?-1:(x===Infinity?1e12:x);return x};
-  return rows.slice().sort((a,b)=>{const x=val(a),y=val(b);if(typeof x==='string')return d*x.localeCompare(y);return d*(x-y)||a.part.localeCompare(b.part)});
-}
-function pageRows(){
-  const g=dash.data('stats');
-  if(g.status!=='ok')return null;
-  const all=sorted(g.data),pages=Math.max(1,Math.ceil(all.length/PS));
-  if(state.page>=pages)state.page=pages-1;
-  return {all:all,pages:pages,rows:all.slice(state.page*PS,state.page*PS+PS)};
-}
-function headMarks(){
-  document.querySelectorAll('#ptable th[data-sort]').forEach(th=>{
-    th.classList.remove('sorted-asc','sorted-desc');
-    if(th.getAttribute('data-sort')===state.sort)th.classList.add(state.dir>0?'sorted-asc':'sorted-desc');
-  });
-}
-dash.draw('tbody',{
-  mount(body){
-    body.addEventListener('click',(ev)=>{
-      const b=ev.target.closest('button[data-key]');if(!b)return;
-      openKey(b.getAttribute('data-key'),ev);
-    });
-    document.querySelectorAll('#ptable th[data-sort]').forEach(th=>th.addEventListener('click',()=>{
-      const k=th.getAttribute('data-sort');
-      if(state.sort===k)state.dir=-state.dir;else{state.sort=k;state.dir=(k==='part'||k==='jg')?1:-1}
-      state.page=0;dash.draw('tbody');dash.draw('pager');
-    }));
-    return null;
-  },
-  update(body){
-    headMarks();
-    const p=pageRows();
-    if(!p){body.replaceChildren();return}
-    const frag=document.createDocumentFragment();
-    if(!p.rows.length){const tr0=document.createElement('tr');const td0=el('td',null,'No parts match these filters. Change the search or click Reset filters.');td0.colSpan=8+N;td0.style.padding='18px';tr0.append(td0);frag.append(tr0)}
-    for(const r of p.rows){
+function rowOf(r){
       const tr=document.createElement('tr');
       const t1=el('td','pd-sticky');const b=el('button','pd-link',r.part);b.type='button';b.setAttribute('data-key',r.key);b.title='Click for quarter-wise heat map';t1.append(b);
       const sm=STAT[r.status]||STAT.idle;const tds=el('td');tds.append(el('span','pd-badge '+sm[1]+' b-'+r.status,sm[0]));
@@ -958,21 +921,62 @@ dash.draw('tbody',{
       if(r.ratio===null){rt.textContent='–';rt.classList.add('eq')}
       else if(r.ratio===Infinity){rt.textContent='▲ NEW';rt.classList.add('up')}
       else{const x=Math.round(r.ratio);rt.textContent=(x>=110?'▲ ':x<90?'▼ ':'')+x+'%';rt.classList.add(x>=110?'up':x<90?'dn':'eq')}
-      tr.append(rt);frag.append(tr);
-    }
-    body.replaceChildren(frag);
+      tr.append(rt);return tr;
+}
+// the whole list scrolls; rows are added 150 at a time as the list nears its end, so 2,700+ parts stay fast
+function moreRows(body){
+  const L=state.list||[],end=Math.min(L.length,state.shown+150),f=document.createDocumentFragment();
+  for(let i=state.shown;i<end;i++)f.append(rowOf(L[i]));
+  state.shown=end;body.append(f);
+}
+function sorted(rows){
+  const k=state.sort,d=state.dir;
+  const val=(r)=>{const x=r[k];if(k==='ratio')return x===null?-1:(x===Infinity?1e12:x);return x};
+  return rows.slice().sort((a,b)=>{const x=val(a),y=val(b);if(typeof x==='string')return d*x.localeCompare(y);return d*(x-y)||a.part.localeCompare(b.part)});
+}
+function pageRows(){
+  const g=dash.data('stats');
+  if(g.status!=='ok')return null;
+  const all=sorted(g.data);
+  return {all:all,rows:all};
+}
+function headMarks(){
+  document.querySelectorAll('#ptable th[data-sort]').forEach(th=>{
+    th.classList.remove('sorted-asc','sorted-desc');
+    if(th.getAttribute('data-sort')===state.sort)th.classList.add(state.dir>0?'sorted-asc':'sorted-desc');
+  });
+}
+dash.draw('tbody',{
+  mount(body){
+    const wrap=document.querySelector('.pd-tablewrap');
+    wrap.addEventListener('scroll',()=>{if(state.list&&state.shown<state.list.length&&wrap.scrollTop+wrap.clientHeight>wrap.scrollHeight-400)moreRows(body)},{passive:true});
+    body.addEventListener('click',(ev)=>{
+      const b=ev.target.closest('button[data-key]');if(!b)return;
+      openKey(b.getAttribute('data-key'),ev);
+    });
+    document.querySelectorAll('#ptable th[data-sort]').forEach(th=>th.addEventListener('click',()=>{
+      const k=th.getAttribute('data-sort');
+      if(state.sort===k)state.dir=-state.dir;else{state.sort=k;state.dir=(k==='part'||k==='jg')?1:-1}
+      state.page=0;dash.draw('tbody');dash.draw('pager');
+    }));
+    return null;
+  },
+  update(body){
+    headMarks();
+    const p=pageRows();
+    if(!p){body.replaceChildren();return}
+    const frag=document.createDocumentFragment();
+    if(!p.rows.length){const tr0=document.createElement('tr');const td0=el('td',null,'No parts match these filters. Change the search or click Reset filters.');td0.colSpan=8+N;td0.style.padding='18px';tr0.append(td0);frag.append(tr0)}
+    state.list=p.all;state.shown=0;
+    body.replaceChildren(frag);moreRows(body);
+    document.querySelector('.pd-tablewrap').scrollTop=0;
   }
 });
 dash.draw('pager',(e)=>{
   const p=pageRows();
   e.replaceChildren();
   if(!p){e.textContent='—';return}
-  const a=el('button',null,'‹ Prev');a.type='button';a.disabled=state.page<=0;
-  const b=el('button',null,'Next ›');b.type='button';b.disabled=state.page>=p.pages-1;
-  a.addEventListener('click',()=>{state.page--;dash.draw('tbody');dash.draw('pager')});
-  b.addEventListener('click',()=>{state.page++;dash.draw('tbody');dash.draw('pager')});
-  const from=p.all.length?state.page*PS+1:0,to=Math.min(p.all.length,(state.page+1)*PS);
-  e.append(a,el('span',null,'Showing '+nf(from)+'–'+nf(to)+' of '+nf(p.all.length)+' parts · page '+(state.page+1)+' of '+p.pages),b);
+  e.append(el('span',null,nf(p.all.length)+' parts · scroll the list to see all'));
 });
 
 /* ---------- popup ---------- */
