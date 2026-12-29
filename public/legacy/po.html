@@ -152,7 +152,24 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 #tHeat td.h{min-width:74px;font-weight:600}#tHeat td.h small{display:block;font-size:10px;font-weight:500;opacity:.75}#tHeat th:first-child,#tHeat td:first-child{text-align:left}
 .h1{background:#1f9d5533}.h2{background:#1f9d551a}.h3{background:#d9a40026}.h4{background:#e8772e2e}.h5{background:#d6453d38}
 .opn{font:inherit;color:var(--accent-text,#1d4ed8);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.opn.neg{color:#d6453d}
-.lmw{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}.lmw select{min-height:34px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);font:inherit;padding:0 8px}
+.lmw{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+/* vendor lead time filter panel: labelled fields, toggle chips, actions on the right */
+.lf{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px;display:grid;gap:12px}
+.lf-row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.lf-f{display:grid;gap:5px}
+.lf-f[hidden],.lf button[hidden]{display:none}
+.lf-l{font-size:11.5px;color:var(--mut);font-weight:500}
+.lf .ms>button{background:var(--card)}
+.lf .lmw select{min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.lf-bot{align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.lf-t{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:12.5px;color:var(--ink);cursor:pointer}
+.lf-t:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--ink-text,#fff)}
+.lf-t input{accent-color:var(--accent);margin:0}
+.lf-sp{flex:1}
+.lf-n{font-size:12.5px;color:var(--mut);font-weight:500}
+.lf-bot button{min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.lf-bot button:hover{border-color:var(--accent)}
+.lf-bot #lxl{background:var(--accent);border-color:var(--accent);color:var(--ink-text,#fff)}.lmw select{min-height:34px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);font:inherit;padding:0 8px}
 .score{display:inline-block;min-width:34px;padding:1px 8px;border-radius:999px;font-weight:700;font-size:12px;text-align:center}.score.good{background:#1f9d5522;color:#1f9d55}.score.mid{background:#d9a40026;color:#b98a00}.score.low{background:#d6453d22;color:#d6453d}
 .fastv{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 #tLeadP tr.grp{cursor:pointer}#tLeadP tr.grp td:first-child:before{content:'▸ ';color:var(--mut)}#tLeadP tr.grp.open td:first-child:before{content:'▾ '}
@@ -216,13 +233,17 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 <div class="scroll" style="max-height:max(560px,calc(100vh - 90px))"><table id="tPend"><thead><tr id="hdrP"></tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="lead-c" data-page="3" hidden><h2>Vendor lead time — days from PO date to last MRN date</h2>
 <div id="leadAll"></div>
-<div class="ctl"><div class="ms" id="msV"></div><div class="ms" id="msP"></div><label><input type="checkbox" id="lmulti"> Only parts with 2+ vendors</label><label><input type="checkbox" id="lcrit"> Critical &amp; held parts only</label><span id="lmWrap" class="lmw">Compare <select id="lmA" aria-label="First month"></select> with <select id="lmB" aria-label="Second month"></select></span><button id="lclr">Clear</button><button id="lxl">Download Excel</button><span id="lcnt" style="font-size:12px;color:var(--mut)"></span></div>
+<div class="lf" role="group" aria-label="Vendor lead time filters">
+<div class="lf-row"><div class="lf-f"><span class="lf-l">Vendor</span><div class="ms" id="msV"></div></div><div class="lf-f"><span class="lf-l">Part</span><div class="ms" id="msP"></div></div><div class="lf-f" id="lmWrap"><span class="lf-l">Compare months</span><span class="lmw"><select id="lmA" aria-label="First month"></select> vs <select id="lmB" aria-label="Second month"></select></span></div></div>
+<div class="lf-row lf-bot"><span class="lf-l">Show only</span><label class="lf-t"><input type="checkbox" id="lmulti"> Parts with 2+ vendors</label><label class="lf-t"><input type="checkbox" id="lcrit"> Critical &amp; held parts</label><span class="lf-sp"></span><span id="lcnt" class="lf-n"></span><button id="lclr">Clear filters</button><button id="lxl">Download Excel</button></div>
+</div>
 <h3 class="lh">By vendor <span>· click a vendor to see its parts</span></h3>
 <div class="scroll" style="max-height:380px;margin-bottom:16px"><table id="tLeadV"><thead><tr></tr></thead><tbody></tbody></table></div>
-<h3 class="lh">Monthly heat map <span>· average days per month and the vendor's rank that month (#1 = fastest) · green fast, red slow</span></h3>
-<div class="scroll" style="max-height:420px;margin-bottom:16px"><table id="tHeat"><thead><tr></tr></thead><tbody></tbody></table></div>
 <h3 class="lh">By part <span id="lpart"></span></h3>
-<div class="scroll" style="max-height:max(460px,calc(100vh - 160px))"><table id="tLeadP"><thead><tr></tr></thead><tbody></tbody></table></div></div>
+<div class="scroll" style="max-height:max(460px,calc(100vh - 160px));margin-bottom:16px"><table id="tLeadP"><thead><tr></tr></thead><tbody></tbody></table></div>
+<h3 class="lh">Monthly heat map <span>· average days per month and the vendor's rank that month (#1 = fastest) · green fast, red slow</span></h3>
+<div class="scroll" style="max-height:420px;margin-bottom:0"><table id="tHeat"><thead><tr></tr></thead><tbody></tbody></table></div>
+</div>
 <div class="card" id="rise-c" data-page="2" hidden><h2>Rising demand — last 30 days running ahead of the 90 day rate</h2>
 <div class="ctl"><input type="search" id="rq" placeholder="Search part name, number or vendor"><button id="rclr">Clear column filters</button><button id="rxl" class="xlb">Download Excel</button>
 <span id="rcnt" style="font-size:12px;color:var(--mut)"></span></div>
@@ -368,7 +389,7 @@ setTimeout(function(){try{(function(){
   }).join('')||'<tr><td colspan="'+PC.length+'" style="color:var(--mut)">No part matches.</td></tr>';
   document.getElementById('lpart').textContent=(selV.size===1?'· '+[...selV][0]:selV.size?'· '+selV.size+' vendors':'· all vendors')+(crit?' · critical & held parts only':'')+' · '+ps.length.toLocaleString('en-IN')+' parts'+(ps.length>500?', showing the first 500':'')+' · click a part with several vendors to compare them';
   document.getElementById('lcnt').textContent=vs.length+' vendors';
-  document.getElementById('lclr').hidden=!selV.size&&!selP.size&&!crit;
+  document.getElementById('lclr').hidden=!selV.size&&!selP.size&&!crit&&!multi;
   facts();
  }
  document.getElementById('tLeadV').addEventListener('click',e=>{
@@ -385,7 +406,7 @@ setTimeout(function(){try{(function(){
  const byName=(a,b)=>a.t.localeCompare(b.t);
  const PV=picker('msV','Vendor',L.vendors.map(r=>({v:r[0],t:r[0],h:r[6]+' part'+(r[6]>1?'s':'')})).sort(byName),selV);
  const PP=picker('msP','Part',[...GROUPS].map(([k,a])=>({v:k,t:a[0][0],h:a.length>1?a.length+' vendors':a[0][1]})).sort(byName),selP);
- document.getElementById('lclr').addEventListener('click',()=>{selV.clear();selP.clear();crit=false;document.getElementById('lcrit').checked=false;PV.sum();PP.sum();draw();});
+ document.getElementById('lclr').addEventListener('click',()=>{selV.clear();selP.clear();crit=false;multi=false;document.getElementById('lcrit').checked=false;document.getElementById('lmulti').checked=false;PV.sum();PP.sum();draw();});
 
  // Excel download (ADR-054): what is on screen, both tables, as a CSV Excel opens; not offered to the guest
  const xl=document.getElementById('lxl');
