@@ -380,7 +380,7 @@ setTimeout(function(){try{(function(){
     '<td class="num h '+hc(r[2])+'">'+d(r[2])+' d</td></tr>').join('')||'<tr><td colspan="'+(months.length+3)+'" style="color:var(--mut)">No vendor matches.</td></tr>';}
   head('tLeadV',cols,st.v);head('tLeadP',PC,st.p);
   document.querySelector('#tLeadV tbody').innerHTML=vs.map(r=>'<tr data-v="'+r[0]+'"'+(selV.has(r[0])?' class="on"':'')+'>'+cols.map(c=>cell(r,c)).join('')+'</tr>').join('')||'<tr><td colspan="'+cols.length+'" style="color:var(--mut)">No vendor matches.</td></tr>';
-  document.querySelector('#tLeadP tbody').innerHTML=ps.slice(0,500).map(r=>{
+  document.querySelector('#tLeadP tbody').innerHTML=ps.map(r=>{
     if(r.rs.length<2){ // one vendor shown: a plain row (the tag still says when other vendors also supply it)
       return '<tr>'+PC.map((c,i)=>i===0?'<td>'+r[0]+(r.n>1?'<span class="vtag">'+r.n+' vendors</span>':'')+'</td>':cell(r,c)).join('')+'</tr>';}
     const open=OPEN.has(r.k);
@@ -695,7 +695,7 @@ function draw(){
   (Object.keys(O.flt).length?' · '+Object.keys(O.flt).length+' column filter(s) on':'')+
   (noNeed?' &nbsp;<span style="color:var(--bad)">— no part in '+band+' needs an order. Untick the box to see all '+
    I(P.filter(p=>p[col.CRIT]==band).length)+' parts in this band.</span>':'');
- document.querySelector('#tOrder tbody').innerHTML=rows.slice(0,400).map(p=>
+ document.querySelector('#tOrder tbody').innerHTML=rows.map(p=>
   holdTr(p[col.K])+'<td><span class="pn" data-k="'+p[col.K]+'">'+p[col.NAME]+'</span>'+holdTag(p[col.K])+'</td><td>'+p[col.NUM]+'</td><td>'+tag(p[col.CRIT])+'</td>'+
   '<td class="num'+(p[col.STOCK]<0?' neg':'')+'">'+F(p[col.STOCK])+'</td><td class="num">'+F(p[col.V3])+'</td>'+
   '<td class="num">'+F(p[col.D15])+'</td>'+
@@ -727,7 +727,7 @@ function draw(){
    I(new Set(pr.map(x=>x[0][col.K])).size)+' parts · '+F(pr.reduce((a,x)=>a+x[2],0),0)+' pcs'+
    (AGEB!==null?'  ·  '+BK[AGEB][0]:'')+
    (Object.keys(PND.flt).length?' · '+Object.keys(PND.flt).length+' column filter(s) on':'');
- document.querySelector('#tPend tbody').innerHTML=pr.length?pr.slice(0,400).map(x=>
+ document.querySelector('#tPend tbody').innerHTML=pr.length?pr.map(x=>
   holdTr(x[0][col.K])+'<td><span class="pn" data-k="'+x[0][col.K]+'">'+x[0][col.NAME]+'</span>'+holdTag(x[0][col.K])+'</td><td>'+x[0][col.NUM]+'</td>'+
   '<td>'+tag(x[0][col.CRIT])+'</td>'+
   '<td><span class="tag '+(x[1]=='KML'?'kml':'kmt')+'">'+x[1]+'</span></td>'+
@@ -741,7 +741,7 @@ function draw(){
  let rs=RIS.sortRows(RIS.apply(baseRise(),-1));RS=rs;
  document.getElementById('rcnt').innerHTML=I(rs.length)+' parts'+
    (Object.keys(RIS.flt).length?' · '+Object.keys(RIS.flt).length+' column filter(s) on':'');
- document.querySelector('#tRise tbody').innerHTML=rs.length?rs.slice(0,300).map(p=>
+ document.querySelector('#tRise tbody').innerHTML=rs.length?rs.map(p=>
   '<tr><td class="pn" data-k="'+p[col.K]+'">'+p[col.NAME]+'</td><td>'+p[col.NUM]+'</td>'+
   '<td>'+tag(p[col.CRIT])+'</td>'+
   '<td class="num'+(p[col.STOCK]<0?' neg':'')+'">'+F(p[col.STOCK])+'</td>'+
