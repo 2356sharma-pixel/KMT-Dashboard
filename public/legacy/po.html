@@ -123,6 +123,12 @@ th .sl.srt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .pop .list label{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:3px 4px;cursor:pointer;border-radius:6px}
 .pop .list label:hover{background:var(--card2)}
 .pop .btns{display:flex;gap:6px;margin-top:8px}
+/* date filter: months that open into their dates */
+.pop .mh{display:flex;align-items:center}
+.pop .mh button.tg{flex:none;border:0;background:none;cursor:pointer;width:20px;padding:0;font-size:12px;color:var(--mut)}
+.pop .mh label{flex:1;font-weight:600}
+.pop .mh label i{font-style:normal;font-weight:400;color:var(--mut);margin-left:auto}
+.pop .md{padding-left:18px}
 .pop .sortb{display:flex;flex-direction:column;gap:4px;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--line)}
 .pop .sortb button{text-align:left;padding:6px 10px;font-size:12.5px;background:var(--card2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .pop .sortb button:hover{border-color:var(--accent)}
@@ -567,6 +573,18 @@ function fmtv(c,p){const v=c.g(p);
  if(c.t=='num')return F(Number(v));
  if(c.t=='date')return v||'(never ordered)';
  return String(v===''||v===null?'(blank)':v);}
+// date filter list: one row per month (newest first) that opens into its dates; values stay the plain date text
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dateTree(vals,on){
+ const q=v=>String(v).replace(/"/g,'&quot;'), box=v=>'<label><input type="checkbox" value="'+q(v)+'"'+(on.includes(v)?' checked':'')+'><span>'+v+'</span></label>';
+ const g=new Map(), rest=[];
+ vals.forEach(v=>{const n=dnum(v); if(n===null){rest.push(v);return;} const k=Math.floor(n/100); (g.get(k)||g.set(k,[]).get(k)).push(v);});
+ return [...g].map(([k,ds])=>'<div class="mg"><div class="mh"><button type="button" class="tg" aria-expanded="false" title="Show dates">▸</button>'+
+   '<label><input type="checkbox" class="mc"><span>'+MON[k%100-1]+' '+Math.floor(k/100)+'</span><i>'+ds.length+'</i></label></div>'+
+   '<div class="md" hidden>'+ds.map(box).join('')+'</div></div>').join('')+rest.map(box).join('');}
+function dtOpen(g,open){g.querySelector('.md').hidden=!open; const b=g.querySelector('.tg'); b.textContent=open?'▾':'▸'; b.setAttribute('aria-expanded',open);}
+function dtSync(g){const ds=[...g.querySelectorAll('.md input')], n=ds.filter(x=>x.checked).length, mc=g.querySelector('.mc');
+ mc.checked=n===ds.length; mc.indeterminate=n>0&&n<ds.length;}
 function FX(ctx){
  ctx.flt={}; ctx.sort={c:ctx.sort0.c,dir:ctx.sort0.dir};
  ctx.apply=function(rows,skip){
@@ -608,8 +626,8 @@ function FX(ctx){
   let h='<h4>'+c.l+'</h4>'+
    '<div class="sortb"><button id="psa"'+((ctx.sort.c==i&&ctx.sort.dir>0)?' class="act"':'')+'>▲ '+SL[0]+'</button>'+
    '<button id="psd"'+((ctx.sort.c==i&&ctx.sort.dir<0)?' class="act"':'')+'>▼ '+SL[1]+'</button></div>';
-  if(c.t=='num'||c.t=='date'){
-   const ph=c.t=='num'?['min','max']:['from','to'], ty=c.t=='date'?'date':'text'; // dates: a calendar, so the format cannot go wrong
+  if(c.t=='num'){
+   const ph=['min','max'], ty='text';
    h+='<div class="two"><input type="'+ty+'" id="pmin" placeholder="'+ph[0]+'" title="'+ph[0]+'" value="'+((f&&f.aS)||'')+'">'+
       '<input type="'+ty+'" id="pmax" placeholder="'+ph[1]+'" title="'+ph[1]+'" value="'+((f&&f.bS)||'')+'"></div>'+
       '<div style="font-size:10.5px;color:var(--mut);margin:-2px 0 6px">or tick the values below</div>';}
@@ -617,20 +635,29 @@ function FX(ctx){
      '<label style="font-size:12px;display:flex;gap:6px;align-items:center;margin-bottom:4px">'+
      '<input type="checkbox" id="pall"'+(on.length===vals.length?' checked':'')+'><b>(Select all)</b> '+
      '<span style="color:var(--mut)">'+vals.length+'</span></label>'+
-     '<div class="list" id="plist">'+vals.map(v=>
+     '<div class="list" id="plist">'+(c.t=='date'?dateTree(vals,on):vals.map(v=>
        '<label><input type="checkbox" value="'+String(v).replace(/"/g,'&quot;')+'"'+
-       (on.includes(v)?' checked':'')+'><span>'+v+'</span></label>').join('')+'</div>'+
+       (on.includes(v)?' checked':'')+'><span>'+v+'</span></label>').join(''))+'</div>'+
      '<div class="btns"><button id="pclr">Clear</button><button class="pri" id="pok">Apply</button></div>';
   pop.innerHTML=h; pop.classList.add('on');
   document.getElementById('psa').onclick=()=>{ctx.sort={c:i,dir:1};pop.classList.remove('on');ctx.hdr();draw();};
   document.getElementById('psd').onclick=()=>{ctx.sort={c:i,dir:-1};pop.classList.remove('on');ctx.hdr();draw();};
   const fi=document.getElementById('pfind');
   fi.oninput=()=>{const t=fi.value.toLowerCase();
-    document.querySelectorAll('#plist label').forEach(l=>
-      l.style.display=l.textContent.toLowerCase().includes(t)?'':'none');};
+    document.querySelectorAll('#plist > label, #plist .md label').forEach(l=>
+      l.style.display=l.textContent.toLowerCase().includes(t)?'':'none');
+    document.querySelectorAll('#plist .mg').forEach(g=>{ // a month shows while any of its dates match, opened when searching
+      const any=[...g.querySelectorAll('.md label')].some(l=>l.style.display!=='none');
+      g.style.display=any?'':'none'; if(t)dtOpen(g,true);});};
+  document.querySelectorAll('#plist .mg').forEach(g=>{
+    g.querySelector('.tg').onclick=()=>dtOpen(g,g.querySelector('.md').hidden);
+    const mc=g.querySelector('.mc'), ds=[...g.querySelectorAll('.md input')];
+    mc.onchange=()=>ds.forEach(x=>x.checked=mc.checked);
+    ds.forEach(x=>x.onchange=()=>dtSync(g)); dtSync(g);});
   document.getElementById('pall').onclick=e=>{
     document.querySelectorAll('#plist label').forEach(l=>{
-      if(l.style.display!=='none')l.querySelector('input').checked=e.target.checked;});};
+      if(l.style.display!=='none'&&(l.closest('.mg')||{style:{}}).style.display!=='none')l.querySelector('input').checked=e.target.checked;});
+    document.querySelectorAll('#plist .mg').forEach(dtSync);};
   document.getElementById('pclr').onclick=()=>{delete ctx.flt[i];pop.classList.remove('on');ctx.hdr();draw();};
   document.getElementById('pok').onclick=()=>{
     const a=(document.getElementById('pmin')||{}).value,b=(document.getElementById('pmax')||{}).value;
@@ -638,8 +665,8 @@ function FX(ctx){
       if(c.t=='num')ctx.flt[i]={t:'num',min:a.trim()===''?null:+a,max:b.trim()===''?null:+b,aS:a,bS:b};
       else ctx.flt[i]={t:'date',from:a.trim()?dnum(a.trim()):null,to:b.trim()?dnum(b.trim()):null,aS:a,bS:b,blank:false};
     } else {
-      const v=[...document.querySelectorAll('#plist input:checked')].map(x=>x.value);
-      const all=[...document.querySelectorAll('#plist input')].length;
+      const v=[...document.querySelectorAll('#plist input:not(.mc):checked')].map(x=>x.value);
+      const all=[...document.querySelectorAll('#plist input:not(.mc)')].length;
       if(v.length===0||v.length===all)delete ctx.flt[i]; else ctx.flt[i]={t:'set',v};}
     pop.classList.remove('on'); ctx.hdr(); draw();};};
  return ctx;}
