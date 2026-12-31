@@ -310,18 +310,26 @@ export function buildPoData(
   }
   // KML back orders: by part number, else by name (as the ledger spells it)
   const kmlOf: BackOrder[][] = parts.map(() => []);
-  // a colour/variant suffix on the KML number (268081100139J1) still finds the ledger part 268081100139: longest prefix wins
-  const byPrefix = (k: string) => {
-    let best = "";
-    for (const n of byNo.keys()) if (n.length >= 10 && n.length > best.length && k.startsWith(n)) best = n;
-    return best ? byNo.get(best)?.[0] : undefined;
+  // numbers written inside a ledger part name, e.g. "CLUTCH PLATE 395 BS6 TATA 4625 ( 272425200247 )": 5+ digit tokens
+  const nameTokens = new Map<string, Set<number>>();
+  parts.forEach((p, i) => {
+    for (const t of new Set(String(p.name ?? "").match(/\d{5,}/g) ?? [])) (nameTokens.get(t) ?? nameTokens.set(t, new Set()).get(t)!).add(i);
+  });
+  // when the exact number and the name miss: a revision suffix (268081100139J1 → 268081100139), else a number found
+  // in exactly one ledger part name (two or more = ambiguous, no match)
+  const looseNo = (raw: unknown) => {
+    const k = key(raw);
+    const base = /^(\d{6,})[A-Z]{1,2}\d{0,2}$/.exec(k)?.[1];
+    if (base && byNo.has(base)) return byNo.get(base)![0];
+    const hit = nameTokens.get(k);
+    return hit?.size === 1 ? [...hit][0] : undefined;
   };
   for (const b of backOrders) {
-    const i = byNo.get(key(b.no))?.[0] ?? byName.get(key(b.desc))?.[0] ?? byPrefix(key(b.no));
+    const i = byNo.get(key(b.no))?.[0] ?? byName.get(key(b.desc))?.[0] ?? looseNo(b.no);
     if (i !== undefined) kmlOf[i].push(b);
   }
   const awOf: Awaiting[][] = parts.map(() => []);
-  const awPart = (a: Awaiting) => (a.no ? byNo.get(key(a.no))?.[0] : undefined) ?? byName.get(key(a.part))?.[0];
+  const awPart = (a: Awaiting) => (a.no ? byNo.get(key(a.no))?.[0] : undefined) ?? byName.get(key(a.part))?.[0] ?? (a.no ? looseNo(a.no) : undefined);
   for (const a of awaiting) {
     const i = awPart(a);
     if (i !== undefined) awOf[i].push(a);

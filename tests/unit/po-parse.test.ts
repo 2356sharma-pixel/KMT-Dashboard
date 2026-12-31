@@ -68,6 +68,13 @@ describe("KML back order", () => {
     const bo = parseBackOrder([header, ["KML", "BO/9", new Date("2026-12-01"), "New", "268081100139J1", "FRESH AIR GRILL ASSY INNER BS6-PH2", 1]]);
     expect(buildPoData(l, { to: "2026-11-21", lines: [], received: [] }, [], [], [], bo).parts[0][14]).toBe(1);
   });
+  it("finds the part by a number written in the ledger part name, only when one part has it", () => {
+    const P = (name: string, no: string) => ({ name, no, close: 0, tx: [] });
+    const l = { ...ledger(0, []), parts: [P("CLUTCH PLATE 395 BS6 TATA 4625 ( 272425200247 )", "272425200287"), P("SEAL KIT ( 55555 )", "A1"), P("SEAL KIT BIG ( 55555 )", "A2")] };
+    const bo = parseBackOrder([header, ["KML", "BO/7", new Date("2026-12-01"), "New", "272425200247", "CLUTCH DISC", 2], ["KML", "BO/8", new Date("2026-12-01"), "New", "55555", "SEAL", 4]]);
+    const parts = buildPoData(l, { to: "2026-11-21", lines: [], received: [] }, [], [], [], bo).parts;
+    expect(parts.map((p) => p[14])).toEqual([2, 0, 0]); // 55555 sits in two part names: ambiguous, not matched
+  });
 });
 
 describe("KMT pending window", () => {

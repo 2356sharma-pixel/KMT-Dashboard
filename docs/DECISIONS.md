@@ -254,3 +254,9 @@ price = value ÷ qty; a model bought in another year is its own row. This reprod
 11.78 Cr). The reference had Jan–Nov 2026 written in; the page now takes its months from the register period, so the latest month
 is the "current" one and the comparison is with the three before it. The Stock Ledger in that folder is not needed. The
 workflow imports it when the folder changes. Limited accounts open it only with the "demand" page.
+
+## ADR-060: Part number matching: revision suffix and numbers inside the ledger part name
+KML back order and part awaiting lines match a ledger part by exact number, then by name. When both miss: a revision
+suffix is dropped (`^(\d{6,})[A-Z]{1,2}\d{0,2}$`, 268081100139J1 → 268081100139) if that base number is in the ledger;
+else the number is looked up among 5+ digit tokens written in ledger part names ("CLUTCH PLATE … ( 272425200247 )"),
+used only when exactly one part carries it. Replaces the earlier longest-prefix rule. Bands, demand and order formulas unchanged.
