@@ -234,16 +234,18 @@ export function leadTimes(received: Receipt[], to = "", open: PoLine[] = []): Po
 export interface BackOrder { no: string; desc: string; d: string; orderNo: string; qty: number }
 
 /** KML "Back Order" export (OTC Sales Back Order): every line with a pending quantity (ADR-048). */
-/** A KML back order header row: "Part No" plus "Pending Qty", or "Requested Qty" in the pending-only export. */
-export const isBackOrderHeader = (r: Cell[]) => r.some((c) => text(c) === "Part No") && r.some((c) => text(c) === "Pending Qty" || text(c) === "Requested Qty");
+/** The quantity column of a KML back order: its name changes with the export ("Pending Qty", "Requested Qty", "QTY"). */
+const BO_QTY = ["Pending Qty", "Requested Qty", "QTY"];
+/** A KML back order header row: "Part No" plus one of the quantity columns. */
+export const isBackOrderHeader = (r: Cell[]) => r.some((c) => text(c) === "Part No") && r.some((c) => BO_QTY.includes(text(c)));
 
 export function parseBackOrder(rows: Cell[][]): BackOrder[] {
   const at = rows.findIndex(isBackOrderHeader);
-  if (at < 0) throw new Error('Back Order: header row with "Part No" and "Pending Qty" (or "Requested Qty") not found.');
+  if (at < 0) throw new Error(`Back Order: header row with "Part No" and a quantity column (${BO_QTY.join(", ")}) not found.`);
   const h = rows[at].map((c) => text(c));
   const [no, desc, d, orderNo, status] = ["Part No", "Part Desc", "Order Date", "Order Number", "Order Item Status"].map((n) => h.indexOf(n));
-  // the newer pending-only export has "Requested Qty" (everything in it is still pending) instead of "Pending Qty"
-  const qty = h.indexOf("Pending Qty") >= 0 ? h.indexOf("Pending Qty") : h.indexOf("Requested Qty");
+  // pending-only exports ("Requested Qty", "QTY") list only lines still pending
+  const qty = h.findIndex((c) => BO_QTY.includes(c));
   if ([no, qty].some((i) => i < 0)) throw new Error("Back Order: Part No or Pending Qty column missing.");
   const out: BackOrder[] = [];
   for (const r of rows.slice(at + 1)) {

@@ -29,7 +29,7 @@ async function main() {
   // KML back order (optional): the "...BACK ORDER <date>.xlsx" export of pending KML orders (ADR-048)
   const read = (f: string) => readFileSync(path.join(dir, f));
   // found by its columns, not its name (it has come as "KMT BACK ORDER <date>" and "KM BO <date>"): any other workbook
-  // in the folder whose header has "Part No" and "Pending Qty" (or "Requested Qty")
+  // in the folder whose header has "Part No" and a quantity column (see isBackOrderHeader)
   const known = new Set(Object.values(files));
   const boFiles: string[] = [];
   const boRows = new Map<string, Awaited<ReturnType<typeof readRows>>>();
